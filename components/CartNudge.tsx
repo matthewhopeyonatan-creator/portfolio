@@ -8,11 +8,10 @@ export default function CartNudge() {
   const { open } = useCart();
   return (
     <p className={styles.nudge} data-reveal="up">
-      Don’t forget to open{" "}
+      There’s a souvenir waiting for you in{" "}
       <button type="button" className={styles.cart} onClick={open}>
         your cart
-      </button>{" "}
-      and check out!
+      </button>
     </p>
   );
 }
