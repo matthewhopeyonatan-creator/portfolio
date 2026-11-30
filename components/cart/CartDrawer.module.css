@@ -98,23 +98,17 @@
 }
 
 .close {
+  /* never seen (Esc or a click outside closes the sheet); kept for screen readers only */
   position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 8px 14px;
-  border: 1.5px solid var(--color-ink);
-  background: var(--color-bg);
-  color: inherit;
-  font: inherit;
-  font-size: 15px;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.close:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  background: none;
 }
 
 /* ── rows (Figma 166:3396): framed boxes 611×124 at x27 from y201, 22 apart, 2px ink border;

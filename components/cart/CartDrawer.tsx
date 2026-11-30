@@ -127,7 +127,7 @@ export default function CartDrawer() {
                 ))}
               </div>
             </div>
-            {/* no visible close in the design — Esc / clicking outside close it; this shows on keyboard focus */}
+            {/* no visible close in the design — Esc / clicking outside close it; this one is for screen readers only, never shown */}
             <button
               ref={closeRef}
               type="button"

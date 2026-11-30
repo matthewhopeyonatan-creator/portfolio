@@ -95,7 +95,7 @@ export default function MenuDrawer() {
                 ))}
               </div>
             </div>
-            {/* like the cart: tap outside or Esc closes it; this one shows on keyboard focus */}
+            {/* like the cart: tap outside or Esc closes it; this one is for screen readers only, never shown */}
             <button ref={closeRef} type="button" className={styles.close} onClick={close}>
               close
             </button>
