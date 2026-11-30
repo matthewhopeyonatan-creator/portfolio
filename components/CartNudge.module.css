@@ -9,6 +9,82 @@
   text-box: trim-both cap alphabetic;
   text-align: center;
   color: var(--color-ink);
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* over the band the mouse pointer is the cart (below), so the system one hides */
+@media (hover: hover) and (pointer: fine) {
+  .nudge,
+  .nudge * {
+    cursor: none;
+  }
+}
+
+/* the watcher: a square drawn in the ink (1px, no fill) with two solid ink eyes, sat in the line */
+.face {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  margin: 0 0.06em;
+  vertical-align: -0.28em;
+  overflow: visible;
+  transform-origin: center;
+}
+
+.square {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.eye {
+  fill: var(--color-ink);
+}
+
+/* the navbar's cart drawing, following the mouse over the band (centred on the pointer) */
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.cursor::before {
+  content: "";
+  position: absolute;
+  width: 34px;
+  aspect-ratio: 227 / 146;
+  translate: -50% -50%;
+  background-color: var(--color-ink);
+  -webkit-mask: url("/home/cart.png") center / contain no-repeat;
+  mask: url("/home/cart.png") center / contain no-repeat;
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity var(--dur-exit) var(--ease-out),
+    scale var(--dur-exit) var(--ease-out);
+}
+
+.cursor[data-on]::before {
+  opacity: 1;
+  scale: 1;
+  transition-duration: var(--dur-hover);
+}
+
+.nudge:active .cursor::before {
+  scale: 0.9;
+  transition-duration: var(--dur-press);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor::before {
+    scale: 1;
+  }
 }
 
 /* reads as part of the sentence; the navbar cart's underline draws in under it on hover */
