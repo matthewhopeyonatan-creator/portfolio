@@ -29,6 +29,7 @@
   stroke: var(--color-ink);
   stroke-width: 1.5px; /* --rule */
   stroke-linejoin: miter;
+  shape-rendering: geometricPrecision;
 }
 
 .tab {
@@ -53,8 +54,11 @@
   font-family: var(--font-sans-stack);
   font-size: max(13px, calc(15.85px * var(--k, 1)));
   font-weight: 400;
-  line-height: calc(21px * var(--k, 1));
+  line-height: 1;
+  /* the labels are lowercase: trimmed to the x-height so the letters' bodies sit on the tab's middle */
+  text-box: trim-both ex alphabetic;
   white-space: nowrap;
+  translate: -50% -50%;
   transition: transform var(--dur-press) var(--ease-out);
 }
 
