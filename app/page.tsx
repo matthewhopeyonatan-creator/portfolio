@@ -23,12 +23,28 @@ export async function generateMetadata({
   const p = projects.find((x) => x.slug === slug);
   if (!p) return {};
   const title = `${p.title} — hope’s grocer`;
-  const image = { url: `/og/${p.slug}-v2.jpg`, width: 1200, height: 630, alt: `${p.title}: ${p.subtitle}` };
+  const image = {
+    url: `/og/${p.slug}-v2.jpg`,
+    width: 1200,
+    height: 630,
+    alt: `${p.title}: ${p.subtitle}`,
+  };
   return {
     title,
     description: p.subtitle,
-    openGraph: { title, description: p.subtitle, siteName: "hope’s grocer", type: "website", images: [image] },
-    twitter: { card: "summary_large_image", title, description: p.subtitle, images: [image] },
+    openGraph: {
+      title,
+      description: p.subtitle,
+      siteName: "hope’s grocer",
+      type: "website",
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: p.subtitle,
+      images: [image],
+    },
   };
 }
 
@@ -48,19 +64,31 @@ export default function Home() {
                 id: "product",
                 label: "product design",
                 panel: (
-                  <ul className={styles.grid}>
-                    {projects.map((project, i) => (
-                      <li key={project.slug} className={styles.cell}>
-                        {/* the card rises in, the right-hand one a beat after the left */}
-                        <div data-reveal="tray" style={{ "--i": i % 2 } as React.CSSProperties}>
-                          <ProjectCard project={project} />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
+                  <>
+                    <ul className={styles.grid}>
+                      {projects.map((project, i) => (
+                        <li key={project.slug} className={styles.cell}>
+                          {/* the card rises in, the right-hand one a beat after the left */}
+                          <div
+                            data-reveal="tray"
+                            style={{ "--i": i % 2 } as React.CSSProperties}
+                          >
+                            <ProjectCard project={project} />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className={styles.cartNudge} data-reveal="up">
+                      Don’t forget to see your cart and check out!
+                    </p>
+                  </>
                 ),
               },
-              { id: "visual", label: "visual design", panel: <GrocersSelects /> },
+              {
+                id: "visual",
+                label: "visual design",
+                panel: <GrocersSelects />,
+              },
             ]}
           />
         </section>
