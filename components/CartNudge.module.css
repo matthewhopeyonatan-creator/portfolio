@@ -1,7 +1,7 @@
-/* 24 Regular, centred, 120 above and below (trimmed to the letters so the 120 is measured from the type) */
+/* 24 Regular, centred, 250 above and below (trimmed to the letters so the 120 is measured from the type) */
 .nudge {
   margin: 0;
-  padding: 120px var(--gutter);
+  padding: 250px var(--gutter);
   font-family: var(--font-sans-stack);
   font-size: 24px;
   font-weight: 400;
