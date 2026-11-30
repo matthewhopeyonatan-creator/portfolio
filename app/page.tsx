@@ -4,6 +4,7 @@ import ProjectCard from "@/components/ProjectCard";
 import GrocersSelects from "@/components/GrocersSelects";
 import SiteHeader from "@/components/SiteHeader";
 import ShelfTabs from "@/components/ShelfTabs";
+import CartNudge from "@/components/CartNudge";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import type { Metadata } from "next";
 import { projects } from "@/data/site";
@@ -78,9 +79,7 @@ export default function Home() {
                         </li>
                       ))}
                     </ul>
-                    <p className={styles.cartNudge} data-reveal="up">
-                      Don’t forget to see your cart and check out!
-                    </p>
+                    <CartNudge />
                   </>
                 ),
               },

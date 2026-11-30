@@ -17,20 +17,6 @@
   border-right: var(--rule);
 }
 
-/* under the trays: a nudge toward the cart, 24 Regular, centred, 60 above and below (trimmed to
-   the letters so the 60 is measured from the type) */
-.cartNudge {
-  margin: 0;
-  padding: 60px var(--gutter);
-  font-family: var(--font-sans-stack);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.2;
-  text-box: trim-both cap alphabetic;
-  text-align: center;
-  color: var(--color-ink);
-}
-
 /* Empty space below the grid, as in the frame (row 2 ends ~y2650, frame ends y3090) */
 .footerSpace {
   height: calc(440 * var(--u));
