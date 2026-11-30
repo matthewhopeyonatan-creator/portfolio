@@ -8,14 +8,15 @@
 
 .bar {
   position: relative;
+  z-index: 2; /* over the shelf, so the baseline's full width shows rather than being half covered */
   /* 58 (Figma) + room for the line itself; the baseline is the rule above the shelf */
-  height: calc(58px * var(--k, 1) + 1px);
+  height: calc(var(--h, 58px) + 1px);
   overflow: visible;
 }
 
 .outline {
   position: absolute;
-  top: -1px;
+  top: -2px; /* the drawing's 0 sits at the bar's top (plus the pixel nudge) */
   left: 0;
   overflow: visible;
 }
@@ -29,11 +30,11 @@
   stroke: var(--color-ink);
   stroke-width: 1.5px; /* --rule */
   stroke-linejoin: miter;
-  shape-rendering: geometricPrecision;
 }
 
 .tab {
   position: absolute;
+  top: 0;
   bottom: 0;
   margin: 0;
   padding: 0;
