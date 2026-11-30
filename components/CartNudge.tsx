@@ -108,8 +108,8 @@ export default function CartNudge() {
       >
         <rect className={styles.square} x="0.5" y="0.5" width={VB - 1} height={VB - 1} />
         <g ref={eyesRef}>
-          <ellipse className={styles.eye} cx="11.5" cy="16" rx="2.6" ry="4.2" />
-          <ellipse className={styles.eye} cx="20.5" cy="16" rx="2.6" ry="4.2" />
+          <ellipse className={styles.eye} cx="11" cy="16" rx="3.3" ry="5.3" />
+          <ellipse className={styles.eye} cx="21" cy="16" rx="3.3" ry="5.3" />
         </g>
       </svg>{" "}
       {/* its click (mouse or keyboard) bubbles up to the band, which opens the cart */}
