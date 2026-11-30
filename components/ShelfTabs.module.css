@@ -1,0 +1,94 @@
+/* Folder tabs over the homepage shelves (Figma 558:742 / 558:1053). The outline is the site's
+   ink rule; the tabs are filled with the page so the tomatoes' overflow stops at their edges,
+   while the space beside them stays open. */
+.tabs {
+  position: relative;
+  z-index: 1; /* above the tomatoes' overflow */
+}
+
+.bar {
+  position: relative;
+  /* 58 (Figma) + room for the line itself; the baseline is the rule above the shelf */
+  height: calc(58px * var(--k, 1) + 1px);
+  overflow: visible;
+}
+
+.outline {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  overflow: visible;
+}
+
+.fill {
+  fill: var(--color-bg);
+}
+
+.ink {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5px; /* --rule */
+  stroke-linejoin: miter;
+}
+
+.tab {
+  position: absolute;
+  bottom: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab[aria-selected="true"] {
+  cursor: default;
+}
+
+/* Figma: Host Grotesk Regular 15.85 */
+.label {
+  position: absolute;
+  font-family: var(--font-sans-stack);
+  font-size: max(13px, calc(15.85px * var(--k, 1)));
+  font-weight: 400;
+  line-height: calc(21px * var(--k, 1));
+  white-space: nowrap;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.tab[aria-selected="false"]:active .label {
+  transform: scale(0.97);
+}
+
+.tab:focus-visible {
+  outline: none;
+}
+.tab:focus-visible .label {
+  outline: 1.5px solid var(--color-ink);
+  outline-offset: 4px;
+}
+
+/* the shelf that comes up: a soft rise into place */
+.tabs[data-switched] .panel:not([hidden]) {
+  animation: panelIn 420ms var(--ease-intro) both;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs[data-switched] .panel:not([hidden]) {
+    animation: panelFade 240ms ease both;
+  }
+  @keyframes panelFade {
+    from {
+      opacity: 0;
+    }
+  }
+}

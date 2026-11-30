@@ -3,11 +3,10 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { grocersSelects } from "@/data/site";
-import pageStyles from "@/app/page.module.css";
 import styles from "./GrocersSelects.module.css";
 
 /**
- * Grocer's Selects (Figma 111:697): the graphics shelf. Title row like Seasonal Picks, then the
+ * Grocer's Selects (Figma 111:697): the graphics shelf, the homepage's "visual design" tab. The
  * screen split into three equal columns by 2px ink rules that run edge to edge and meet; each
  * poster sits 40 from the rules on all four sides.
  */
@@ -57,19 +56,7 @@ export default function GrocersSelects() {
   }, []);
 
   return (
-    <section id="grocers-selects" aria-labelledby="grocers-selects-title">
-      <div className={`${pageStyles.sectionTitleRow} ${pageStyles.titleStack}`}>
-        <h2
-          id="grocers-selects-title"
-          className={`${pageStyles.sectionTitle} ${pageStyles.titleSmall}`}
-          data-reveal="up"
-        >
-          Grocer’s selects
-        </h2>
-        <p className={pageStyles.titleSub} data-reveal="up" style={{ "--i": 1 } as React.CSSProperties}>
-          Some of my favourite graphic design pieces I created for play and for function
-        </p>
-      </div>
+    <div id="grocers-selects">
       <div className={styles.shelf}>
         <ul ref={gridRef} className={styles.grid}>
           {grocersSelects.map((item, i) => (
@@ -116,6 +103,6 @@ export default function GrocersSelects() {
           ))}
         </ul>
       </div>
-    </section>
+    </div>
   );
 }
