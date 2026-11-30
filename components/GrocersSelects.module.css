@@ -14,9 +14,7 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   width: calc(100% + 1.5px);
-  /* the shelf is the last thing on the page: its bottom rule and the footer's top rule share the
-     same 1.5px, rather than stacking into a 3px line */
-  margin: 0 0 -1.5px;
+  margin: 0;
   padding: 0;
   list-style: none;
   background: var(--color-bg);

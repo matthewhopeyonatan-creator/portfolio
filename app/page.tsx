@@ -86,7 +86,12 @@ export default function Home() {
               {
                 id: "visual",
                 label: "visual design",
-                panel: <GrocersSelects />,
+                panel: (
+                  <>
+                    <GrocersSelects />
+                    <CartNudge />
+                  </>
+                ),
               },
             ]}
           />
