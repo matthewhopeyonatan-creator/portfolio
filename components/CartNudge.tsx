@@ -106,10 +106,11 @@ export default function CartNudge() {
         viewBox={`0 0 ${VB} ${VB}`}
         aria-hidden
       >
-        <rect className={styles.square} x="0.5" y="0.5" width={VB - 1} height={VB - 1} />
+        {/* 4px corners: the drawing is 32 units across 1.6em (38.4px at 24px), so 4px = 3.33 units */}
+        <rect className={styles.square} x="0.5" y="0.5" width={VB - 1} height={VB - 1} rx="3.33" />
         <g ref={eyesRef}>
-          <ellipse className={styles.eye} cx="11" cy="16" rx="3.3" ry="5.3" />
-          <ellipse className={styles.eye} cx="21" cy="16" rx="3.3" ry="5.3" />
+          <ellipse className={styles.eye} cx="12.1" cy="16" rx="2.6" ry="4.15" />
+          <ellipse className={styles.eye} cx="19.9" cy="16" rx="2.6" ry="4.15" />
         </g>
       </svg>{" "}
       {/* its click (mouse or keyboard) bubbles up to the band, which opens the cart */}

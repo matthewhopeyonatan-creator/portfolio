@@ -1,4 +1,4 @@
-/* 24 Regular, centred, 250 above and below (trimmed to the letters so the 120 is measured from the type) */
+/* 24 Regular, centred, 250 above and below (trimmed to the letters so the 250 is measured from the type) */
 .nudge {
   margin: 0;
   padding: 250px var(--gutter);
@@ -22,13 +22,13 @@
   }
 }
 
-/* the watcher: a square drawn in the ink (1px, no fill) with two solid ink eyes, sat in the line */
+/* the watcher: a square drawn in the ink (1px, no fill, 4px corners) with two solid ink eyes, sat in the line */
 .face {
   display: inline-block;
-  width: 1.25em;
-  height: 1.25em;
+  width: 1.6em; /* 38.4px at 24 */
+  height: 1.6em;
   margin: 0 0.06em;
-  vertical-align: -0.28em;
+  vertical-align: -0.45em;
   overflow: visible;
   transform-origin: center;
 }
