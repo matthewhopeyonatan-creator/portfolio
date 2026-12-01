@@ -46,6 +46,11 @@
   fill: var(--color-ink);
 }
 
+/* the calyx is filled in the ink as well as outlined */
+.leaf {
+  fill: var(--color-ink);
+}
+
 /* the navbar's cart drawing, following the mouse over the band (centred on the pointer) */
 .cursor {
   position: absolute;
