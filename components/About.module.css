@@ -1,7 +1,10 @@
 /* About page — Figma 122:925 (1728 wide), sizes in Figma px (--u). Vertical positions are measured
    from the navbar rule, with the first gap equal to the side margin like the homepage headline.
-   Type: Host Grotesk — Light 36 body (−3% tracking), Bold 174.51 titles (−5%). */
+   Type: Host Grotesk — Light 24 body (−2%), matching the case studies, Bold 174.51 titles (−5%). */
 .page {
+  /* text unit: the case studies' own (1 Figma px of the 1526 case-study frame, capped), so the
+     about page's text is exactly the size of theirs */
+  --bu: min(100vw / 1526, 1.15px);
   padding-bottom: calc(254 * var(--u)); /* to the footer's rule */
   color: var(--color-ink);
 }
@@ -18,15 +21,15 @@
   list-style: none;
 }
 
-/* body copy — Light 36 */
+/* body copy — Light 24, the same size as the case studies' text (it was 36 in Figma) */
 .intro,
 .storyText,
 .interests,
 .tip,
 .produce {
-  font-size: max(18px, calc(36 * var(--u)));
+  font-size: max(16px, calc(24 * var(--bu)));
   font-weight: 300;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 /* ── hello ── */
@@ -37,7 +40,7 @@
 
 .intro {
   width: calc(1038 * var(--u));
-  line-height: calc(35 * var(--u));
+  line-height: 1.25;
 }
 
 /* the big caps' letters start ~0.052em inside their box (the M's / P's side bearing), so they're
@@ -102,14 +105,14 @@
   left: var(--gutter);
   top: 0;
   width: calc(722 * var(--u));
-  line-height: calc(40 * var(--u));
+  line-height: 1.25;
 }
 
 .interests {
   right: calc(560 * var(--u));
   top: calc(140 * var(--u));
   text-align: right;
-  line-height: calc(55 * var(--u));
+  line-height: calc(37 * var(--bu));
 }
 
 .snap {
@@ -138,12 +141,13 @@
   right: var(--gutter);
   top: calc(734 * var(--u));
   text-align: right;
-  line-height: calc(40 * var(--u));
+  line-height: 1.25;
   font-weight: 400 !important;
 }
 
-/* ── experience + education (Figma 217:473–217:555) — a column of rows each: company Regular 36,
-   role Light 32 tucked 20 up under it, dates Light 32 on the right; 36 between rows. The two
+/* ── experience + education (Figma 217:473–217:555) — a column of rows each: company Regular 24,
+   role Light 20 tucked under it, dates Light 20 on the right; 24 between rows (scaled down from Figma
+   to match the case studies' text). The two
    section rules run off the page's edge on their outer side. ── */
 .career {
   position: relative;
@@ -156,9 +160,9 @@
 }
 
 .careerLabel {
-  font-size: max(18px, calc(36 * var(--u)));
+  font-size: max(16px, calc(24 * var(--bu)));
   font-weight: 300;
-  line-height: calc(40 * var(--u));
+  line-height: 1.25;
   letter-spacing: -0.03em;
 }
 
@@ -191,7 +195,7 @@
 .rows {
   display: flex;
   flex-direction: column;
-  gap: calc(36 * var(--u));
+  gap: calc(24 * var(--bu));
 }
 
 .workRows {
@@ -212,8 +216,8 @@
   grid-template-areas:
     "org dates"
     "role .";
-  line-height: calc(55 * var(--u));
-  letter-spacing: -0.03em;
+  line-height: calc(36 * var(--bu));
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
@@ -221,7 +225,7 @@
   grid-area: org;
   justify-self: start; /* the box hugs the name, so only the name itself opens the hover card */
   position: relative;
-  font-size: max(18px, calc(32 * var(--u)));
+  font-size: max(16px, calc(24 * var(--bu)));
   font-weight: 400;
 }
 
@@ -238,15 +242,15 @@
 
 .role {
   grid-area: role;
-  margin-top: calc(-18 * var(--u));
-  font-size: max(14px, calc(24 * var(--u)));
+  margin-top: calc(-8 * var(--bu));
+  font-size: max(13px, calc(20 * var(--bu)));
   font-weight: 300;
 }
 
 .dates {
   grid-area: dates;
   align-self: center;
-  font-size: max(14px, calc(24 * var(--u)));
+  font-size: max(13px, calc(20 * var(--bu)));
   font-weight: 300;
   text-align: right;
 }
@@ -373,8 +377,8 @@
   justify-content: space-between;
   margin-top: calc(127 * var(--u)) !important;
   padding: 0 var(--gutter) !important;
-  line-height: calc(47.819 * var(--u));
-  letter-spacing: -0.05em;
+  line-height: calc(32 * var(--bu));
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
