@@ -118,10 +118,12 @@ export default function CartNudge() {
         viewBox={`0 0 ${VW} ${VH}`}
         aria-hidden
       >
-        {/* a little tomato: the oval body, a short stem out of its top with one leaf off it */}
+        {/* a little tomato: the oval body with its calyx and stem on top */}
         <ellipse className={styles.square} cx={VW / 2} cy={VH / 2} rx={VW / 2 - 0.5} ry={VH / 2 - 0.5} />
-        <path className={styles.square} d="M18 0.5 C18 -1.8 18.6 -3.8 19.8 -5.4" />
-        <path className={styles.square} d="M19.8 -5.4 C21.8 -8.2 25.8 -8.6 28.4 -6.6 C26 -4.4 22.4 -4 19.8 -5.4 Z" />
+        {/* the calyx, solid ink like the eyes: a five-pointed star of sepals sitting on the top
+            with a short stem standing up out of it */}
+        <rect className={styles.eye} x="16.7" y="-6.5" width="2.6" height="8.5" rx="1" />
+        <path className={styles.eye} d="M9.82 0.34 L18.00 -0.40 L26.18 0.34 L20.56 3.45 L23.67 7.43 L19.04 5.38 L17.46 9.18 L16.76 5.28 L12.33 7.43 L15.44 3.45 Z" strokeLinejoin="round" />
         <g ref={eyesRef}>
           <ellipse className={styles.eye} cx="14.1" cy="15" rx="2.6" ry="4.15" />
           <ellipse className={styles.eye} cx="21.9" cy="15" rx="2.6" ry="4.15" />

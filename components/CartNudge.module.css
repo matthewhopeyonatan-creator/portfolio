@@ -22,7 +22,7 @@
   }
 }
 
-/* the watcher: a little tomato drawn in the ink (1px oval, no fill, a one-leaf sprout on top) with two solid ink eyes, sat in the line */
+/* the watcher: a little tomato drawn in the ink (1px oval, no fill, a solid star-shaped calyx and stem on top) with two solid ink eyes, sat in the line */
 .face {
   display: inline-block;
   width: 1.8em; /* 43.2 × 36px at 24 */
