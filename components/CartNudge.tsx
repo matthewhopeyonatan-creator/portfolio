@@ -13,8 +13,9 @@ import styles from "./CartNudge.module.css";
  * the keyboard, with the navbar's hover underline.
  */
 
-const VB = 32; // the square's drawing: 32 × 32
-const REACH = 4.4; // how far the eyes can look, in drawing units
+const VW = 36; // the tomato's drawing: an oval 36 × 30, its sprout drawn above it (outside the box)
+const VH = 30;
+const REACH = 4.2; // how far the eyes can look, in drawing units
 const TAU = 60; // ms — the eyes ease after the cart
 
 export default function CartNudge() {
@@ -114,14 +115,16 @@ export default function CartNudge() {
       <svg
         ref={faceRef}
         className={styles.face}
-        viewBox={`0 0 ${VB} ${VB}`}
+        viewBox={`0 0 ${VW} ${VH}`}
         aria-hidden
       >
-        {/* 4px corners: the drawing is 32 units across 1.6em (38.4px at 24px), so 4px = 3.33 units */}
-        <rect className={styles.square} x="0.5" y="0.5" width={VB - 1} height={VB - 1} rx="3.33" />
+        {/* a little tomato: the oval body, a short stem out of its top with one leaf off it */}
+        <ellipse className={styles.square} cx={VW / 2} cy={VH / 2} rx={VW / 2 - 0.5} ry={VH / 2 - 0.5} />
+        <path className={styles.square} d="M18 0.5 C18 -1.8 18.6 -3.8 19.8 -5.4" />
+        <path className={styles.square} d="M19.8 -5.4 C21.8 -8.2 25.8 -8.6 28.4 -6.6 C26 -4.4 22.4 -4 19.8 -5.4 Z" />
         <g ref={eyesRef}>
-          <ellipse className={styles.eye} cx="12.1" cy="16" rx="2.6" ry="4.15" />
-          <ellipse className={styles.eye} cx="19.9" cy="16" rx="2.6" ry="4.15" />
+          <ellipse className={styles.eye} cx="14.1" cy="15" rx="2.6" ry="4.15" />
+          <ellipse className={styles.eye} cx="21.9" cy="15" rx="2.6" ry="4.15" />
         </g>
       </svg>{" "}
       {/* its click (mouse or keyboard) bubbles up to the band, which does the rest */}
