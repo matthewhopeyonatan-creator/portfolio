@@ -5,10 +5,12 @@ import { useCart } from "@/components/cart/CartContext";
 import styles from "./CartNudge.module.css";
 
 /**
- * Under the project trays: "There's a souvenir waiting for you in [eyes] your cart". The whole
- * band is the cart's: over it the mouse pointer becomes the navbar's cart (drawn in the ink, so it
- * follows the theme), the little square's eyes follow it, and a click anywhere in the band opens
- * the cart. "your cart" stays a real button for the keyboard, with the navbar's hover underline.
+ * Under each shelf. With something in the cart: "There's a souvenir waiting for you in [eyes] your
+ * cart" — over the band the mouse pointer becomes the navbar's cart, and a click anywhere opens the
+ * cart. With the cart empty: "Add something to [eyes] your cart for a souvenir" — the pointer becomes
+ * an up arrowhead and a click anywhere glides up to the projects (opening the product design tab).
+ * Either way the little square's eyes follow the pointer, and "your cart" is the real control for
+ * the keyboard, with the navbar's hover underline.
  */
 
 const VB = 32; // the square's drawing: 32 × 32
@@ -16,7 +18,9 @@ const REACH = 4.4; // how far the eyes can look, in drawing units
 const TAU = 60; // ms — the eyes ease after the cart
 
 export default function CartNudge() {
-  const { open } = useCart();
+  const { open, count } = useCart();
+  const empty = count === 0;
+  const linkRef = useRef<HTMLAnchorElement>(null);
   const bandRef = useRef<HTMLParagraphElement>(null);
   const faceRef = useRef<SVGSVGElement>(null);
   const eyesRef = useRef<SVGGElement>(null);
@@ -81,12 +85,19 @@ export default function CartNudge() {
     tick();
   };
 
-  const press = () => {
+  const press = (e: React.MouseEvent) => {
     faceRef.current?.animate([{ scale: 1 }, { scale: 0.9, offset: 0.3 }, { scale: 1 }], {
       duration: 420,
       easing: "cubic-bezier(0.3, 1.6, 0.5, 1)", // --ease-pop
     });
-    open();
+    if (!empty) {
+      open();
+      return;
+    }
+    // empty cart: up to the projects. The link's own click glides there (SmoothScroll); a click
+    // elsewhere in the band is passed on to it
+    window.dispatchEvent(new CustomEvent("shelf:open", { detail: "product" }));
+    if (!linkRef.current?.contains(e.target as Node)) linkRef.current?.click();
   };
 
   return (
@@ -99,7 +110,7 @@ export default function CartNudge() {
       onPointerLeave={leave}
       onClick={press}
     >
-      There’s a souvenir waiting for you in{" "}
+      {empty ? "Add something to" : "There’s a souvenir waiting for you in"}{" "}
       <svg
         ref={faceRef}
         className={styles.face}
@@ -113,11 +124,20 @@ export default function CartNudge() {
           <ellipse className={styles.eye} cx="19.9" cy="16" rx="2.6" ry="4.15" />
         </g>
       </svg>{" "}
-      {/* its click (mouse or keyboard) bubbles up to the band, which opens the cart */}
-      <button type="button" className={styles.cart}>
-        your cart
-      </button>
-      <span ref={curRef} className={styles.cursor} aria-hidden />
+      {/* its click (mouse or keyboard) bubbles up to the band, which does the rest */}
+      {empty ? (
+        <>
+          <a ref={linkRef} href="#seasonal-picks" className={styles.cart}>
+            your cart
+          </a>{" "}
+          for a souvenir
+        </>
+      ) : (
+        <button type="button" className={styles.cart}>
+          your cart
+        </button>
+      )}
+      <span ref={curRef} className={styles.cursor} data-kind={empty ? "up" : "cart"} aria-hidden />
     </p>
   );
 }

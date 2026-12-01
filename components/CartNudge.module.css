@@ -70,6 +70,14 @@
     scale var(--dur-exit) var(--ease-out);
 }
 
+/* empty cart: an up arrowhead instead — just the tip, no stem, a 2px ink line */
+.cursor[data-kind="up"]::before {
+  width: 20px;
+  aspect-ratio: 20 / 11;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 11'%3E%3Cpath d='M1.4 10.3 10 1.7l8.6 8.6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 11'%3E%3Cpath d='M1.4 10.3 10 1.7l8.6 8.6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 .cursor[data-on]::before {
   opacity: 1;
   scale: 1;
@@ -91,6 +99,7 @@
 .cart {
   position: relative;
   display: inline;
+  text-decoration: none;
   margin: 0;
   padding: 0;
   border: 0;

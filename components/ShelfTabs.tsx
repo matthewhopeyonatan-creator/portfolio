@@ -81,7 +81,20 @@ export default function ShelfTabs({ tabs, hashFor }: { tabs: Tab[]; hashFor?: Re
     };
     sync();
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    // something on the page asks for a tab (e.g. the cart nudge sending an empty cart to the projects)
+    const ask = (e: Event) => {
+      const i = tabs.findIndex((t) => t.id === (e as CustomEvent<string>).detail);
+      if (i < 0) return;
+      setActiveRaw((cur) => {
+        if (cur !== i) setSwitched(true);
+        return i;
+      });
+    };
+    window.addEventListener("shelf:open", ask);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("shelf:open", ask);
+    };
   }, [hashFor, tabs]);
 
   // ease the shape toward the targets
