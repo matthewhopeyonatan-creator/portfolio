@@ -937,6 +937,11 @@ export default function ProjectOverlay({
   // the project's real case study when there is one, otherwise placeholder sections
   const study = caseStudies[project.slug];
   const sectionNames = study ? study.map((sec) => sec.name) : caseStudySections;
+  // a study made only of brand boards (Heirloom) reads as one continuous stack: no labels, no gaps
+  // between its sections (the directory still jumps to each)
+  const continuous = !!study?.every((sec) =>
+    sec.blocks.every((bl) => bl.type === "boards"),
+  );
 
   const f = project.facts;
   const facts: [string, string][] = [
@@ -1058,7 +1063,10 @@ export default function ProjectOverlay({
                 </ol>
               </nav>
             )}
-            <div className={styles.sections}>
+            <div
+              className={styles.sections}
+              data-continuous={continuous ? "" : undefined}
+            >
               {sectionNames.map((name, i) => (
                 <section
                   key={name}
@@ -1074,6 +1082,7 @@ export default function ProjectOverlay({
                     </p>
                   )}
                   {study &&
+                    !continuous &&
                     !study[i].ownLabel &&
                     study[i].blocks[0]?.type !== "placeholder" && (
                       <p className={styles.sectionLabel}>

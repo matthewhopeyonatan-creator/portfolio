@@ -308,6 +308,11 @@
   gap: 20px;
 }
 
+/* brand boards only: the sections run straight on into each other */
+.sections[data-continuous] {
+  gap: 0;
+}
+
 .section p {
   margin: 0;
   font-size: max(15px, calc(24 * var(--pu)));
