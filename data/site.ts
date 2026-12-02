@@ -167,6 +167,7 @@ export const visualProjects: Project[] = [
     subtitle: "Social media branding for NYC golf club",
     tags: [],
     href: "/#grocers-selects",
+    cover: { src: "/projects/founders/cover.webp", alt: "The Founders script wordmark over an aerial photo of a golf course" },
     soldOut: true,
   },
 ];
