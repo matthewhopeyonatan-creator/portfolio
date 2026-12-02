@@ -149,8 +149,8 @@ export const visualProjects: Project[] = [
     subtitle: "Branding for nurse-led home practice",
     tags: [],
     href: "/?project=heirloom",
-    // Figma 563:764 + 564:2902 + 564:2906: the photo with the white mark and wordmark over it
-    cover: { src: "/projects/heirloom/hero.webp", alt: "Heirloom’s tomato mark and wordmark over a photo of an older couple walking into an old home" },
+    // Figma 563:764 + 564:2902 + 564:2906: the red-and-green mark and red wordmark on greige
+    cover: { src: "/projects/heirloom/hero-v2.webp", alt: "Heirloom’s red tomato mark and wordmark on a greige panel" },
     intro:
       "Branding for Heirloom, a nurse-lead home practice solution, under 25madison. Heirloom operates in a legacy industry with an aging population and a less tech-savvy use group.",
     brief: "Create a light branding kit to use on a website. Include tomato imagery and a warm look.",

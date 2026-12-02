@@ -50,6 +50,12 @@
   background: #f90000;
 }
 
+/* the red is only the stand-in for a missing cover: under a cover it would show as a hairline at
+   the rounded corners (noticeable on a light cover like Heirloom's) */
+.content:has(.coverImage) {
+  background: none;
+}
+
 .coverImage {
   object-fit: cover;
 }
