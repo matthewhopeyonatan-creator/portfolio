@@ -33,7 +33,10 @@ function Preview({
 }) {
   return (
     <div className={styles.tray}>
-      <div className={styles.content} style={shot ? { background: shot } : undefined}>
+      <div
+        className={styles.content}
+        style={shot ? { background: shot } : undefined}
+      >
         {video ? (
           <video
             className={styles.coverVideo}
@@ -85,11 +88,17 @@ function Preview({
           <span className={styles.soldOutSmall} aria-hidden="true">
             on sale soon on sale soon on sale soon on sale soon
           </span>
-          <span className={styles.srOnly}>Sold out, case study on sale soon</span>
+          <span className={styles.srOnly}>
+            Sold out, case study on sale soon
+          </span>
         </div>
       ) : null}
       {/* the only hover / click zone: the preview itself */}
-      <span className={styles.trayHit} aria-hidden="true" data-cursor={soldOut ? undefined : "cart"} />
+      <span
+        className={styles.trayHit}
+        aria-hidden="true"
+        data-cursor={soldOut ? undefined : "cart"}
+      />
     </div>
   );
 }
@@ -97,7 +106,8 @@ function Preview({
 export default function ProjectCard({ project }: { project: Project }) {
   const warmEmbeds = () => {
     const blocks = JSON.stringify(caseStudies[project.slug] ?? []);
-    for (const m of blocks.matchAll(/"type":"embed","url":"([^"]+)"/g)) preconnect(new URL(m[1]).origin);
+    for (const m of blocks.matchAll(/"type":"embed","url":"([^"]+)"/g))
+      preconnect(new URL(m[1]).origin);
   };
   const external = project.href.startsWith("http");
   const { add } = useCart();
@@ -106,7 +116,10 @@ export default function ProjectCard({ project }: { project: Project }) {
   const [fromUrl, setFromUrl] = useState(false);
   useEffect(() => {
     if (project.soldOut) return;
-    if (new URLSearchParams(window.location.search).get("project") === project.slug) {
+    if (
+      new URLSearchParams(window.location.search).get("project") ===
+      project.slug
+    ) {
       setFromUrl(true);
       setOpen(true);
     }
@@ -128,25 +141,27 @@ export default function ProjectCard({ project }: { project: Project }) {
           <h3 className={styles.title}>{project.title}</h3>
           <p className={styles.subtitle}>{project.subtitle}</p>
         </div>
-        <ul className={styles.tags} aria-label="Tags">
-          {/* in pairs: on phones each pair is its own row (Figma 231:1707); elsewhere the pairs
+        {project.tags.length > 0 && (
+          <ul className={styles.tags} aria-label="Tags">
+            {/* in pairs: on phones each pair is its own row (Figma 231:1707); elsewhere the pairs
               dissolve into one wrapping row */}
-          {project.tags
-            .reduce<string[][]>((rows, tag, i) => {
-              if (i % 2 === 0) rows.push([tag]);
-              else rows[rows.length - 1].push(tag);
-              return rows;
-            }, [])
-            .map((pair) => (
-              <li key={pair[0]} className={styles.tagPair}>
-                {pair.map((tag) => (
-                  <span key={tag} className={styles.tag}>
-                    {tag}
-                  </span>
-                ))}
-              </li>
-            ))}
-        </ul>
+            {project.tags
+              .reduce<string[][]>((rows, tag, i) => {
+                if (i % 2 === 0) rows.push([tag]);
+                else rows[rows.length - 1].push(tag);
+                return rows;
+              }, [])
+              .map((pair) => (
+                <li key={pair[0]} className={styles.tagPair}>
+                  {pair.map((tag) => (
+                    <span key={tag} className={styles.tag}>
+                      {tag}
+                    </span>
+                  ))}
+                </li>
+              ))}
+          </ul>
+        )}
       </div>
     </>
   );

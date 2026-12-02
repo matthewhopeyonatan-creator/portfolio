@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal, preconnect } from "react-dom";
 import { useRouter } from "next/navigation";
 import Lenis from "lenis";
@@ -49,7 +44,11 @@ type Img = { src: string; w: number; h: number; alt: string };
  * [data-row] inside `ref` (or `ref` itself) gets data-revealed the moment its top edge reaches the
  * bottom of the screen, and every image inside starts loading well before it gets there.
  */
-function useRowReveal(ref: React.RefObject<HTMLElement | null>, on = true, layout = 0) {
+function useRowReveal(
+  ref: React.RefObject<HTMLElement | null>,
+  on = true,
+  layout = 0,
+) {
   useEffect(() => {
     const el = ref.current;
     if (!el || !on) return;
@@ -87,6 +86,30 @@ function useRowReveal(ref: React.RefObject<HTMLElement | null>, on = true, layou
   }, [ref, on, layout]);
 }
 
+/** A visual project's brand boards, stacked edge to edge; each rises out of a soft blur as it
+ *  reaches the screen (the same reveal as the case-study figures). */
+function Boards({ boards }: { boards: NonNullable<Project["boards"]> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useRowReveal(ref);
+  return (
+    <div ref={ref} className={styles.boards}>
+      {boards.map((b) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={b.src}
+          src={b.src}
+          width={b.w}
+          height={b.h}
+          alt={b.alt}
+          loading="lazy"
+          decoding="async"
+          data-row=""
+        />
+      ))}
+    </div>
+  );
+}
+
 /** marks an image's wrapper loaded (so a rising tile never comes in empty) */
 const markLoaded = (el: HTMLImageElement | null) => {
   if (el?.complete && el.naturalWidth) el.parentElement!.dataset.loaded = "";
@@ -107,7 +130,8 @@ function Gallery({ images }: { images: Img[] }) {
   }, []);
   useRowReveal(ref, true, perRow);
   const rows: Img[][] = [];
-  for (let i = 0; i < images.length; i += perRow) rows.push(images.slice(i, i + perRow));
+  for (let i = 0; i < images.length; i += perRow)
+    rows.push(images.slice(i, i + perRow));
   return (
     <div ref={ref} className={styles.cvGallery}>
       {rows.map((row, r) => (
@@ -138,7 +162,12 @@ function Dashboard() {
   const ref = useRef<HTMLDivElement>(null);
   useRowReveal(ref);
   return (
-    <div ref={ref} data-row="" className={styles.proto} style={{ "--n": 1 } as React.CSSProperties}>
+    <div
+      ref={ref}
+      data-row=""
+      className={styles.proto}
+      style={{ "--n": 1 } as React.CSSProperties}
+    >
       <div
         className={`${styles.protoItem} ${styles.cvRise}`}
         data-loaded=""
@@ -159,7 +188,12 @@ function Embed({ b }: { b: { url: string; title: string; ratio: number } }) {
   useRowReveal(ref);
   preconnect(new URL(b.url).origin);
   return (
-    <div ref={ref} data-row="" className={styles.proto} style={{ "--n": 1 } as React.CSSProperties}>
+    <div
+      ref={ref}
+      data-row=""
+      className={styles.proto}
+      style={{ "--n": 1 } as React.CSSProperties}
+    >
       <div
         className={`${styles.protoItem} ${styles.cvEmbed} ${styles.cvRise}`}
         data-loaded=""
@@ -197,7 +231,10 @@ function Figures({ b }: { b: Extract<CaseBlock, { type: "figures" }> }) {
           className={`${styles.cvFigure} ${styles.protoItem} ${b.rise ? styles.cvRise : ""}`}
           style={
             {
-              "--ar": f.live === "review-checkboxes" ? 1512 / 743 : f.image.w / f.image.h,
+              "--ar":
+                f.live === "review-checkboxes"
+                  ? 1512 / 743
+                  : f.image.w / f.image.h,
             } as React.CSSProperties
           }
         >
@@ -345,7 +382,10 @@ function Block({ b }: { b: CaseBlock }) {
       return <TicketmasterPhones screens={b.screens} />;
     case "screens":
       return (
-        <div className={styles.proto} style={{ "--n": b.screens.length } as React.CSSProperties}>
+        <div
+          className={styles.proto}
+          style={{ "--n": b.screens.length } as React.CSSProperties}
+        >
           <ShmoodScreens screens={b.screens} />
         </div>
       );
@@ -355,7 +395,9 @@ function Block({ b }: { b: CaseBlock }) {
       return <Gallery images={b.images} />;
     case "wins":
       return (
-        <div className={`${styles.cvWins} ${b.spaced ? styles.cvWinsSpaced : ""}`}>
+        <div
+          className={`${styles.cvWins} ${b.spaced ? styles.cvWinsSpaced : ""}`}
+        >
           {b.title ? <p className={styles.cvCallout}>{b.title}</p> : null}
           {b.items.map((t) => (
             <div key={t} className={styles.cvWin}>
@@ -385,7 +427,10 @@ function Block({ b }: { b: CaseBlock }) {
                 {r.value ? <b className={styles.nfValue}>{r.value}</b> : null}
               </li>,
               ...(r.sub ?? []).map((t) => (
-                <li key={r.label + t} className={`${styles.nfRow} ${styles.nfSub}`}>
+                <li
+                  key={r.label + t}
+                  className={`${styles.nfRow} ${styles.nfSub}`}
+                >
                   <span>{t}</span>
                 </li>
               )),
@@ -454,7 +499,10 @@ function Block({ b }: { b: CaseBlock }) {
       return (
         <div className={styles.cvChips}>
           {b.items.map((it) => (
-            <div key={it.text} className={`${styles.cvChip} ${it.on ? styles.cvChipOn : ""}`}>
+            <div
+              key={it.text}
+              className={`${styles.cvChip} ${it.on ? styles.cvChipOn : ""}`}
+            >
               <p>{it.text}</p>
             </div>
           ))}
@@ -763,11 +811,14 @@ export default function ProjectOverlay({
         history.replaceState(history.state, "", window.location.pathname);
       }
       setLeaving(true);
-      window.setTimeout(() => {
-        lockScroll(false);
-        onClose();
-        if (then) requestAnimationFrame(() => requestAnimationFrame(then));
-      }, window.matchMedia("(max-width: 767px)").matches ? 0 : 240); // = --dur-exit; phones: a page, so it just goes
+      window.setTimeout(
+        () => {
+          lockScroll(false);
+          onClose();
+          if (then) requestAnimationFrame(() => requestAnimationFrame(then));
+        },
+        window.matchMedia("(max-width: 767px)").matches ? 0 : 240,
+      ); // = --dur-exit; phones: a page, so it just goes
     },
     [leaving, onClose],
   );
@@ -777,28 +828,28 @@ export default function ProjectOverlay({
   const goTo = useCallback(
     (href: string) => {
       close(() => {
-                  // "/#section" or "#section": a section of the main page, glide to it
-                  const hash = href.startsWith("/#")
-                    ? href.slice(1)
-                    : href.startsWith("#")
-                      ? href
-                      : "";
-                  if (hash) {
-                    const t = document.createElement("a");
-                    t.href = hash;
-                    document.body.appendChild(t);
-                    t.click(); // SmoothScroll glides to the section
-                    t.remove();
-                  } else if (href === "/" || href === "") {
-                    const ask = new CustomEvent("scroll-to-top", {
-                      detail: { handled: false },
-                    });
-                    window.dispatchEvent(ask);
-                    if (!ask.detail.handled)
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                  } else {
-                    router.push(href); // another page of the site (e.g. the receipt)
-                  }
+        // "/#section" or "#section": a section of the main page, glide to it
+        const hash = href.startsWith("/#")
+          ? href.slice(1)
+          : href.startsWith("#")
+            ? href
+            : "";
+        if (hash) {
+          const t = document.createElement("a");
+          t.href = hash;
+          document.body.appendChild(t);
+          t.click(); // SmoothScroll glides to the section
+          t.remove();
+        } else if (href === "/" || href === "") {
+          const ask = new CustomEvent("scroll-to-top", {
+            detail: { handled: false },
+          });
+          window.dispatchEvent(ask);
+          if (!ask.detail.handled)
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          router.push(href); // another page of the site (e.g. the receipt)
+        }
       });
     },
     [close, router],
@@ -942,7 +993,15 @@ export default function ProjectOverlay({
             <div className={styles.introText}>
               <h2 className={styles.title}>{project.title}</h2>
               <p className={styles.lead}>{project.intro ?? LOREM}</p>
-              <dl className={styles.facts}>
+              {project.brief ? (
+                <div className={styles.brief}>
+                  <p className={styles.briefLabel}>Brief</p>
+                  <p className={styles.briefText}>{project.brief}</p>
+                </div>
+              ) : null}
+              <dl
+                className={`${styles.facts} ${project.brief ? styles.factsAfterBrief : ""}`}
+              >
                 {facts.map(([k, v]) => (
                   <div key={k} className={styles.fact}>
                     <dt>{k}</dt>
@@ -952,6 +1011,10 @@ export default function ProjectOverlay({
               </dl>
             </div>
             <div className={styles.hero} aria-hidden="true">
+              {!project.video && project.cover ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={project.cover.src} alt="" />
+              ) : null}
               {project.video ? (
                 <video autoPlay muted loop playsInline preload="auto">
                   <source
@@ -964,89 +1027,103 @@ export default function ProjectOverlay({
             </div>
           </section>
 
-          {/* full case study — scrolls in the card too; the tracker only shows full screen */}
-          <div className={styles.study}>
-            {expanded && (
-              <nav className={styles.toc} aria-label="On this page">
-                {/* Figma 64:591 (portfolio-v2: no "Aisle Directory" label, a size smaller): [n] markers,
+          {/* a visual project: its brand boards, stacked edge to edge, no section tracker */}
+          {project.boards ? (
+            <Boards boards={project.boards} />
+          ) : (
+            /* full case study — scrolls in the card too; the tracker only shows full screen */
+            <div className={styles.study}>
+              {expanded && (
+                <nav className={styles.toc} aria-label="On this page">
+                  {/* Figma 64:591 (portfolio-v2: no "Aisle Directory" label, a size smaller): [n] markers,
                     serif names, the current one larger in red */}
-                <ol>
-                  {sectionNames.map((name, i) => (
-                    <li key={name} className={styles.tocRow}>
-                      <span className={styles.tocNum} aria-hidden="true">
-                        [{i + 1}]
-                      </span>
-                      <button
-                        type="button"
-                        className={`${styles.tocItem} ${i === active ? styles.tocOn : ""}`}
-                        aria-current={i === active ? "true" : undefined}
-                        onClick={() => jump(i)}
-                      >
+                  <ol>
+                    {sectionNames.map((name, i) => (
+                      <li key={name} className={styles.tocRow}>
+                        <span className={styles.tocNum} aria-hidden="true">
+                          [{i + 1}]
+                        </span>
+                        <button
+                          type="button"
+                          className={`${styles.tocItem} ${i === active ? styles.tocOn : ""}`}
+                          aria-current={i === active ? "true" : undefined}
+                          onClick={() => jump(i)}
+                        >
+                          {name}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
+              <div className={styles.sections}>
+                {sectionNames.map((name, i) => (
+                  <section
+                    key={name}
+                    id={`${project.slug}-${slugify(name)}`}
+                    ref={(el) => {
+                      sectionRefs.current[i] = el;
+                    }}
+                    className={styles.section}
+                  >
+                    {study && study[i].blocks[0]?.type === "placeholder" && (
+                      <p className={`${styles.cvLabel} ${styles.cvAccent}`}>
                         {name}
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-            )}
-            <div className={styles.sections}>
-              {sectionNames.map((name, i) => (
-                <section
-                  key={name}
-                  id={`${project.slug}-${slugify(name)}`}
-                  ref={(el) => {
-                    sectionRefs.current[i] = el;
-                  }}
-                  className={styles.section}
-                >
-                  {study && study[i].blocks[0]?.type === "placeholder" && (
-                    <p className={`${styles.cvLabel} ${styles.cvAccent}`}>
-                      {name}
-                    </p>
-                  )}
-                  {study &&
-                    !study[i].ownLabel &&
-                    study[i].blocks[0]?.type !== "placeholder" && (
-                      <p className={styles.sectionLabel}>
-                        <span aria-hidden="true">[{i + 1}]</span> {name}
                       </p>
                     )}
-                  {study ? (
-                    study[i].blocks.map((b, j) => <Block key={j} b={b} />)
-                  ) : (
-                    <>
-                      <h3 className={styles.sectionTitle}>{name}</h3>
-                      <p>{LOREM}</p>
-                      <div className={styles.shot} aria-hidden="true" />
-                      <p>{LOREM}</p>
-                    </>
-                  )}
-                </section>
-              ))}
-              {!study && (
-                <a
-                  className={styles.more}
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Read the current case study ↗
-                </a>
-              )}
+                    {study &&
+                      !study[i].ownLabel &&
+                      study[i].blocks[0]?.type !== "placeholder" && (
+                        <p className={styles.sectionLabel}>
+                          <span aria-hidden="true">[{i + 1}]</span> {name}
+                        </p>
+                      )}
+                    {study ? (
+                      study[i].blocks.map((b, j) => <Block key={j} b={b} />)
+                    ) : (
+                      <>
+                        <h3 className={styles.sectionTitle}>{name}</h3>
+                        <p>{LOREM}</p>
+                        <div className={styles.shot} aria-hidden="true" />
+                        <p>{LOREM}</p>
+                      </>
+                    )}
+                  </section>
+                ))}
+                {!study && (
+                  <a
+                    className={styles.more}
+                    href={project.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Read the current case study ↗
+                  </a>
+                )}
+              </div>
             </div>
-          </div>
+          )}
           {/* the case study ends on a bed of tomatoes, the page extended so they sit under the last
               words rather than over them; after the study, so the tracker leaves before they come */}
-          {study && expanded ? <EndTomatoes /> : null}
+          {(study || project.boards) && expanded ? <EndTomatoes /> : null}
           {/* the site footer closes every case study too; its page links close the case study first */}
           {expanded ? (
             <div
               onClickCapture={(e) => {
                 const a = (e.target as HTMLElement).closest("a");
                 const href = a?.getAttribute("href");
-                if (!href || !href.startsWith("/") || e.metaKey || e.ctrlKey || e.shiftKey) return;
+                if (
+                  !href ||
+                  !href.startsWith("/") ||
+                  e.metaKey ||
+                  e.ctrlKey ||
+                  e.shiftKey
+                )
+                  return;
                 e.preventDefault();
-                window.dispatchEvent(new CustomEvent("overlay:navigate", { detail: href }));
+                window.dispatchEvent(
+                  new CustomEvent("overlay:navigate", { detail: href }),
+                );
               }}
             >
               <SiteFooter />
@@ -1071,7 +1148,11 @@ function EndTomatoes() {
   return (
     <div className={styles.endTomatoes} aria-hidden="true">
       {END_TOMATOES.map((t) => (
-        <div key={t.name} className="theme-pair theme-pair-filter" style={{ display: "contents" }}>
+        <div
+          key={t.name}
+          className="theme-pair theme-pair-filter"
+          style={{ display: "contents" }}
+        >
           <ThemedPair
             light={`/receipt/tomato-${t.name}-pad.svg`}
             dark={`/receipt/dark/tomato-${t.name}-pad.webp`}

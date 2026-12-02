@@ -7,7 +7,7 @@ import ShelfTabs from "@/components/ShelfTabs";
 import CartNudge from "@/components/CartNudge";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import type { Metadata } from "next";
-import { projects } from "@/data/site";
+import { projects, visualProjects } from "@/data/site";
 import styles from "./page.module.css";
 
 /**
@@ -88,6 +88,19 @@ export default function Home() {
                 label: "visual design",
                 panel: (
                   <>
+                    {/* a row of visual projects (trays, no tag pills) above the poster shelf */}
+                    <ul className={styles.grid}>
+                      {visualProjects.map((project, i) => (
+                        <li key={project.slug} className={styles.cell}>
+                          <div
+                            data-reveal="tray"
+                            style={{ "--i": i % 2 } as React.CSSProperties}
+                          >
+                            <ProjectCard project={project} />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
                     <GrocersSelects />
                     <CartNudge />
                   </>

@@ -43,6 +43,13 @@ export type Project = {
   /** project popup (Figma "project overlay"): intro paragraph + the four facts under it */
   intro?: string;
   facts?: { timeline: string; role: string; type: string; team: string };
+  /** a "Brief" line between the intro and the facts (Figma 564:2639) */
+  brief?: string;
+  /**
+   * A visual project's case study: its brand boards, stacked edge to edge at full width under the
+   * title section (Figma 563:794), in place of the written sections and their tracker.
+   */
+  boards?: { src: string; w: number; h: number; alt: string }[];
 };
 
 /** Sections of the full-screen case study, in order (also the "On this page" tracker). */
@@ -136,6 +143,57 @@ export const projects: Project[] = [
   },
 ];
 
+/**
+ * The visual design tab's row of projects (above the poster shelf): same trays as the product
+ * ones, without the tag pills; their case studies are brand boards (Figma 563:733).
+ */
+const hb = (n: string, h: number, alt: string) => ({
+  src: `/projects/heirloom/${n}.webp`,
+  w: 1625,
+  h,
+  alt,
+});
+export const visualProjects: Project[] = [
+  {
+    slug: "heirloom",
+    title: "Heirloom",
+    subtitle: "Branding for nurse-led home practice",
+    tags: [],
+    href: "/?project=heirloom",
+    // Figma 563:764 + 564:2902 + 564:2906: the photo with the white mark and wordmark over it
+    cover: { src: "/projects/heirloom/hero.webp", alt: "Heirloom’s tomato mark and wordmark over a photo of an older couple walking into an old home" },
+    intro:
+      "Branding for Heirloom, a nurse-lead home practice solution, under 25madison. Heirloom operates in a legacy industry with an aging population and a less tech-savvy use group.",
+    brief: "Create a light branding kit to use on a website. Include tomato imagery and a warm look.",
+    facts: {
+      timeline: "October 2026",
+      role: "Product Design Fellow",
+      type: "Professional",
+      team: "3 designers",
+    },
+    boards: [
+      hb("logo", 941, "Heirloom’s logo: a red tomato with a green calyx, its body two interlocked shapes — patient and nurse — that also read as an H"),
+      hb("logo-colours", 941, "The logo on deep dark red, dark red and greige"),
+      hb("type-newsreader", 941, "Header font: Newsreader Medium"),
+      hb("type-geist", 941, "Body font: Geist Regular and Medium"),
+      hb("photo-notes", 514, "Close-up of someone taking notes in red pen"),
+      hb("banner-dark", 381, "The Heirloom lockup on deep dark red"),
+      hb("banner-red", 381, "The Heirloom lockup on dark red"),
+      hb("banner-greige", 381, "The Heirloom lockup on greige"),
+      hb("colours", 941, "Colours: deep dark red #160202, dark ash brown #301408, pure greige #CCC3BE, dark red #8A180E, platinum #E7E4E3, off white #F2F2F2, white #FFFFFF"),
+      hb("room", 941, "The white Heirloom mark and wordmark over a warm, sunlit living room"),
+    ],
+  },
+  {
+    slug: "founders-golf-club",
+    title: "Founders Golf Club",
+    subtitle: "Social media branding for NYC golf club",
+    tags: [],
+    href: "/#grocers-selects",
+    soldOut: true,
+  },
+];
+
 /** Stickers that go in the cart when their story card is opened (keyed by their hero image). */
 export const stickerItems = [
   {
@@ -173,7 +231,7 @@ export const cartCatalog: {
   image?: string;
   sticker?: boolean;
 }[] = [
-  ...projects.map((p) => ({
+  ...[...projects, ...visualProjects].map((p) => ({
     key: p.slug,
     name: p.title,
     image: p.cover?.src,
