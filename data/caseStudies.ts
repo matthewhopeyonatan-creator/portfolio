@@ -1241,7 +1241,9 @@ const inquirer: CaseSection[] = [
   },
 ];
 
-// Heirloom (Figma 563:733): the brand boards, in the directory's three sections
+// Heirloom (Figma 563:733): the brand boards, in the directory's three sections. The vector boards
+// are rebuilt from Figma's coordinates (Newsreader / Geist, the logo's own vectors) and rendered at 2×;
+// the two photos are Figma's own renders
 const hb = (n: string, h: number, alt: string): CaseImage => ({
   src: `/projects/heirloom/${n}.webp`,
   w: 1625,
@@ -1250,24 +1252,24 @@ const hb = (n: string, h: number, alt: string): CaseImage => ({
 });
 
 const heirloom: CaseSection[] = [
-  { name: "Logo", blocks: [{ type: "boards", images: [hb("logo", 941, "Heirloom’s logo: a red tomato with a green calyx, its body two interlocked shapes — patient and nurse — that also read as an H"), hb("logo-colours", 941, "The logo on deep dark red, dark red and greige")] }] },
+  { name: "Logo", blocks: [{ type: "boards", images: [hb("logo-2x", 941, "Heirloom’s logo: a red tomato with a green calyx, its body two interlocked shapes — patient and nurse — that also read as an H"), hb("logo-colours-2x", 941, "The logo on deep dark red, dark red and greige")] }] },
   {
     name: "Typeface",
     blocks: [
       {
         type: "boards",
         images: [
-          hb("type-newsreader", 941, "Header font: Newsreader Medium"),
-          hb("type-geist", 941, "Body font: Geist Regular and Medium"),
+          hb("type-newsreader-2x", 941, "Header font: Newsreader Medium"),
+          hb("type-geist-2x", 941, "Body font: Geist Regular and Medium"),
           hb("photo-notes", 514, "Close-up of someone taking notes in red pen"),
-          hb("banner-dark", 381, "The Heirloom lockup on deep dark red"),
-          hb("banner-red", 381, "The Heirloom lockup on dark red"),
-          hb("banner-greige", 381, "The Heirloom lockup on greige"),
+          hb("banner-dark-2x", 381, "The Heirloom lockup on deep dark red"),
+          hb("banner-red-2x", 381, "The Heirloom lockup on dark red"),
+          hb("banner-greige-2x", 381, "The Heirloom lockup on greige"),
         ],
       },
     ],
   },
-  { name: "Color", blocks: [{ type: "boards", images: [hb("colours", 941, "Colours: deep dark red #160202, dark ash brown #301408, pure greige #CCC3BE, dark red #8A180E, platinum #E7E4E3, off white #F2F2F2, white #FFFFFF"), hb("room", 941, "The white Heirloom mark and wordmark over a warm, sunlit living room")] }] },
+  { name: "Color", blocks: [{ type: "boards", images: [hb("colours-2x", 941, "Colours: deep dark red #160202, dark ash brown #301408, pure greige #CCC3BE, dark red #8A180E, platinum #E7E4E3, off white #F2F2F2, white #FFFFFF"), hb("room-2x", 941, "The white Heirloom mark and wordmark over a warm, sunlit living room")] }] },
 ];
 
 export const caseStudies: Record<string, CaseSection[]> = { shmood, crowdvolt, inquirer, heirloom };
