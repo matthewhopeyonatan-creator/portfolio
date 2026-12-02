@@ -1039,7 +1039,7 @@ export default function ProjectOverlay({
           </section>
 
           {/* full case study — scrolls in the card too; the tracker only shows full screen */}
-          <div className={styles.study}>
+          <div className={styles.study} data-continuous={continuous ? "" : undefined}>
             {expanded && (
               <nav className={styles.toc} aria-label="On this page">
                 {/* Figma 64:591 (portfolio-v2: no "Aisle Directory" label, a size smaller): [n] markers,
@@ -1115,7 +1115,7 @@ export default function ProjectOverlay({
           </div>
           {/* the case study ends on a bed of tomatoes, the page extended so they sit under the last
               words rather than over them; after the study, so the tracker leaves before they come */}
-          {study && expanded ? <EndTomatoes /> : null}
+          {study && expanded && !continuous ? <EndTomatoes /> : null}
           {/* the site footer closes every case study too; its page links close the case study first */}
           {expanded ? (
             <div

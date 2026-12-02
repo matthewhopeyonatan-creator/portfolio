@@ -308,9 +308,14 @@
   gap: 20px;
 }
 
-/* brand boards only: the sections run straight on into each other */
+/* brand boards only: the sections run straight on into each other, and the footer follows the
+   last board 100 below (no tomato band) */
 .sections[data-continuous] {
   gap: 0;
+}
+
+.study[data-continuous] {
+  padding-bottom: 100px;
 }
 
 .section p {
