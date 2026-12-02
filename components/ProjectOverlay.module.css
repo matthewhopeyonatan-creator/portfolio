@@ -93,7 +93,7 @@
 
 .title {
   margin: 0;
-  font-size: max(22px, calc(40 * var(--pu)));
+  font-size: max(20px, calc(32 * var(--pu)));
   font-weight: 600;
   line-height: normal;
 }
@@ -101,9 +101,9 @@
 .lead {
   max-width: calc(487 * var(--pu));
   margin: calc(16 * var(--pu)) 0 0;
-  font-size: max(13px, calc(24 * var(--pu)));
+  font-size: max(13px, calc(20 * var(--pu)));
   font-weight: 300;
-  line-height: 1.0417;
+  line-height: 1.15;
   letter-spacing: -0.04em;
 }
 
@@ -115,17 +115,17 @@
 }
 
 .fact dt {
-  font-size: max(11px, calc(20 * var(--pu)));
+  font-size: max(11px, calc(16 * var(--pu)));
   font-weight: 300;
   font-style: italic;
-  line-height: calc(25 * var(--pu));
+  line-height: calc(21 * var(--pu));
   letter-spacing: -0.04em;
 }
 
 .fact dd {
   margin: 0;
-  font-size: max(13px, calc(24 * var(--pu)));
-  line-height: calc(25 * var(--pu));
+  font-size: max(13px, calc(20 * var(--pu)));
+  line-height: calc(23 * var(--pu));
   letter-spacing: -0.04em;
 }
 
@@ -152,17 +152,17 @@
 
 .briefLabel {
   margin: 0;
-  font-size: max(11px, calc(20 * var(--pu)));
+  font-size: max(11px, calc(16 * var(--pu)));
   font-weight: 300;
   font-style: italic;
-  line-height: calc(25 * var(--pu));
+  line-height: calc(21 * var(--pu));
   letter-spacing: -0.04em;
 }
 
 .briefText {
   margin: 0;
-  font-size: max(13px, calc(24 * var(--pu)));
-  line-height: calc(25 * var(--pu));
+  font-size: max(13px, calc(20 * var(--pu)));
+  line-height: calc(23 * var(--pu));
   letter-spacing: -0.04em;
 }
 
@@ -171,19 +171,15 @@
   margin-top: calc(118 * var(--pu));
 }
 
-/* a visual project's brand boards (Figma 563:794): 1625 of the 1728 frame, centred, edge to
-   edge, starting 87 under the rule that closes the title section */
+/* a visual project's brand boards (Figma 563:794): stacked edge to edge, the column's width */
 .boards {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: max(40px, calc(87 * var(--u))) 0 calc(160 * var(--pu));
-  border-top: 1.5px solid var(--color-ink);
 }
 
 .boards img {
   display: block;
-  width: calc(1625 * var(--u));
+  width: 100%;
   height: auto;
   opacity: 0;
   filter: blur(12px);
@@ -205,12 +201,6 @@
     filter: none;
     transform: none;
     transition: opacity 300ms ease;
-  }
-}
-
-@media (max-width: 767px) {
-  .boards img {
-    width: calc(100% - 2 * var(--gutter));
   }
 }
 

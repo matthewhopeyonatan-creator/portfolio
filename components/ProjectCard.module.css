@@ -95,13 +95,13 @@
 }
 
 .title {
-  font-size: max(20px, calc(32 * var(--u)));
+  font-size: max(18px, calc(26 * var(--u)));
   font-weight: 600;
   margin-bottom: -4px;
 }
 
 .subtitle {
-  font-size: max(15px, calc(24 * var(--u)));
+  font-size: max(14px, calc(20 * var(--u)));
   font-weight: 400;
 }
 
@@ -144,13 +144,13 @@
   }
 
   .title {
-    font-size: 24px;
+    font-size: 20px;
     margin-bottom: -2px;
   }
 
   .subtitle {
-    font-size: 20px;
-    line-height: 20px;
+    font-size: 16px;
+    line-height: 18px;
   }
 
   .tags {

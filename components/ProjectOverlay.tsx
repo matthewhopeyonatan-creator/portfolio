@@ -8,7 +8,11 @@ import PhillyForYou from "./PhillyForYou";
 import { FinalIsh, MidFi } from "./InquirerProcess";
 import ReviewCheckboxes from "@/components/ReviewCheckboxes";
 import { caseStudySections, type Project } from "@/data/site";
-import { caseStudies, type CaseBlock } from "@/data/caseStudies";
+import {
+  caseStudies,
+  type CaseBlock,
+  type CaseImage,
+} from "@/data/caseStudies";
 import SiteHeader from "@/components/SiteHeader";
 import ShmoodScreens from "@/components/ShmoodScreens";
 import ShmoodDashboard from "@/components/ShmoodDashboard";
@@ -88,7 +92,7 @@ function useRowReveal(
 
 /** A visual project's brand boards, stacked edge to edge; each rises out of a soft blur as it
  *  reaches the screen (the same reveal as the case-study figures). */
-function Boards({ boards }: { boards: NonNullable<Project["boards"]> }) {
+function Boards({ boards }: { boards: CaseImage[] }) {
   const ref = useRef<HTMLDivElement>(null);
   useRowReveal(ref);
   return (
@@ -322,6 +326,8 @@ function Block({ b }: { b: CaseBlock }) {
       return <Flow b={b} />;
     case "figures":
       return <Figures b={b} />;
+    case "boards":
+      return <Boards boards={b.images} />;
     case "blockers":
       return (
         <div
@@ -1027,85 +1033,80 @@ export default function ProjectOverlay({
             </div>
           </section>
 
-          {/* a visual project: its brand boards, stacked edge to edge, no section tracker */}
-          {project.boards ? (
-            <Boards boards={project.boards} />
-          ) : (
-            /* full case study — scrolls in the card too; the tracker only shows full screen */
-            <div className={styles.study}>
-              {expanded && (
-                <nav className={styles.toc} aria-label="On this page">
-                  {/* Figma 64:591 (portfolio-v2: no "Aisle Directory" label, a size smaller): [n] markers,
+          {/* full case study — scrolls in the card too; the tracker only shows full screen */}
+          <div className={styles.study}>
+            {expanded && (
+              <nav className={styles.toc} aria-label="On this page">
+                {/* Figma 64:591 (portfolio-v2: no "Aisle Directory" label, a size smaller): [n] markers,
                     serif names, the current one larger in red */}
-                  <ol>
-                    {sectionNames.map((name, i) => (
-                      <li key={name} className={styles.tocRow}>
-                        <span className={styles.tocNum} aria-hidden="true">
-                          [{i + 1}]
-                        </span>
-                        <button
-                          type="button"
-                          className={`${styles.tocItem} ${i === active ? styles.tocOn : ""}`}
-                          aria-current={i === active ? "true" : undefined}
-                          onClick={() => jump(i)}
-                        >
-                          {name}
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                </nav>
-              )}
-              <div className={styles.sections}>
-                {sectionNames.map((name, i) => (
-                  <section
-                    key={name}
-                    id={`${project.slug}-${slugify(name)}`}
-                    ref={(el) => {
-                      sectionRefs.current[i] = el;
-                    }}
-                    className={styles.section}
-                  >
-                    {study && study[i].blocks[0]?.type === "placeholder" && (
-                      <p className={`${styles.cvLabel} ${styles.cvAccent}`}>
+                <ol>
+                  {sectionNames.map((name, i) => (
+                    <li key={name} className={styles.tocRow}>
+                      <span className={styles.tocNum} aria-hidden="true">
+                        [{i + 1}]
+                      </span>
+                      <button
+                        type="button"
+                        className={`${styles.tocItem} ${i === active ? styles.tocOn : ""}`}
+                        aria-current={i === active ? "true" : undefined}
+                        onClick={() => jump(i)}
+                      >
                         {name}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+            <div className={styles.sections}>
+              {sectionNames.map((name, i) => (
+                <section
+                  key={name}
+                  id={`${project.slug}-${slugify(name)}`}
+                  ref={(el) => {
+                    sectionRefs.current[i] = el;
+                  }}
+                  className={styles.section}
+                >
+                  {study && study[i].blocks[0]?.type === "placeholder" && (
+                    <p className={`${styles.cvLabel} ${styles.cvAccent}`}>
+                      {name}
+                    </p>
+                  )}
+                  {study &&
+                    !study[i].ownLabel &&
+                    study[i].blocks[0]?.type !== "placeholder" && (
+                      <p className={styles.sectionLabel}>
+                        <span aria-hidden="true">[{i + 1}]</span> {name}
                       </p>
                     )}
-                    {study &&
-                      !study[i].ownLabel &&
-                      study[i].blocks[0]?.type !== "placeholder" && (
-                        <p className={styles.sectionLabel}>
-                          <span aria-hidden="true">[{i + 1}]</span> {name}
-                        </p>
-                      )}
-                    {study ? (
-                      study[i].blocks.map((b, j) => <Block key={j} b={b} />)
-                    ) : (
-                      <>
-                        <h3 className={styles.sectionTitle}>{name}</h3>
-                        <p>{LOREM}</p>
-                        <div className={styles.shot} aria-hidden="true" />
-                        <p>{LOREM}</p>
-                      </>
-                    )}
-                  </section>
-                ))}
-                {!study && (
-                  <a
-                    className={styles.more}
-                    href={project.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Read the current case study ↗
-                  </a>
-                )}
-              </div>
+                  {study ? (
+                    study[i].blocks.map((b, j) => <Block key={j} b={b} />)
+                  ) : (
+                    <>
+                      <h3 className={styles.sectionTitle}>{name}</h3>
+                      <p>{LOREM}</p>
+                      <div className={styles.shot} aria-hidden="true" />
+                      <p>{LOREM}</p>
+                    </>
+                  )}
+                </section>
+              ))}
+              {!study && (
+                <a
+                  className={styles.more}
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Read the current case study ↗
+                </a>
+              )}
             </div>
-          )}
+          </div>
           {/* the case study ends on a bed of tomatoes, the page extended so they sit under the last
               words rather than over them; after the study, so the tracker leaves before they come */}
-          {(study || project.boards) && expanded ? <EndTomatoes /> : null}
+          {study && expanded ? <EndTomatoes /> : null}
           {/* the site footer closes every case study too; its page links close the case study first */}
           {expanded ? (
             <div
