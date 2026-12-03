@@ -30,6 +30,8 @@ export type Project = {
    * 487×274). Leave it out to show the red placeholder from the design.
    */
   cover?: { src: string; alt: string };
+  /** the case study's header image when it differs from the tray's cover */
+  heroImage?: string;
   /** looping, muted video: fills the tray on the homepage and the popup's header image */
   video?: string;
   /** colour of the shot when there's no cover or video (default: the design's red) */
@@ -140,7 +142,8 @@ export const projects: Project[] = [
 
 /**
  * The visual design tab's row of projects (above the poster shelf): same trays as the product
- * ones, without the tag pills; Heirloom's case study is its brand boards (caseStudies.ts, Figma 563:733).
+ * ones, without the tag pills; each case study is its brand boards (caseStudies.ts: Heirloom
+ * Figma 563:733, Founders 571:3188).
  */
 export const visualProjects: Project[] = [
   {
@@ -166,9 +169,19 @@ export const visualProjects: Project[] = [
     title: "Founders Golf Club",
     subtitle: "Social media branding for NYC golf club",
     tags: [],
-    href: "/#grocers-selects",
+    href: "/?project=founders-golf-club",
     cover: { src: "/projects/founders/cover.webp", alt: "The Founders script wordmark over an aerial photo of a golf course" },
-    soldOut: true,
+    // Figma 571:3371: the magazines on slate
+    heroImage: "/projects/founders/hero.webp",
+    intro:
+      "Founders is a NY based golf club aimed to welcome people of all experience levels with the ultimate goal of finding a community in the city.",
+    brief: "Create a social media branding kit that is elegant, timeless, and plays on classic fonts and colors.",
+    facts: {
+      timeline: "September 2026",
+      role: "Brand Designer",
+      type: "Freelance",
+      team: "Individual",
+    },
   },
 ];
 

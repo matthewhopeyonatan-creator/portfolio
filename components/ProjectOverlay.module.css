@@ -318,6 +318,20 @@
   padding-bottom: 100px;
 }
 
+/* brand boards get more of the screen: quarters instead of thirds (text / tracker 1/4, preview /
+   boards 3/4), the title section on the same columns so the edges still line up */
+@media (min-width: 768px) {
+  .intro[data-continuous],
+  .expanded .study[data-continuous] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+
+  .intro[data-continuous] .facts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: calc(20 * var(--pu));
+  }
+}
+
 .section p {
   margin: 0;
   font-size: max(15px, calc(24 * var(--pu)));
@@ -1140,6 +1154,19 @@
     font-size: 20px;
     line-height: 25px;
     letter-spacing: -0.04em;
+  }
+  /* the brief reads like the facts: 20/25, under the intro */
+  .brief {
+    max-width: none;
+    margin-top: 32px;
+  }
+  .briefLabel,
+  .briefText {
+    font-size: 20px;
+    line-height: 25px;
+  }
+  .factsAfterBrief {
+    margin-top: 32px;
   }
   /* one column the full width (the tracker is hidden, so its column mustn't stay behind) */
   .study,

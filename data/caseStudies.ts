@@ -1272,4 +1272,74 @@ const heirloom: CaseSection[] = [
   { name: "Color", blocks: [{ type: "boards", images: [hb("colours-2x", 941, "Colours: deep dark red #160202, dark ash brown #301408, pure greige #CCC3BE, dark red #8A180E, platinum #E7E4E3, off white #F2F2F2, white #FFFFFF"), hb("room-2x", 941, "The white Heirloom mark and wordmark over a warm, sunlit living room")] }] },
 ];
 
-export const caseStudies: Record<string, CaseSection[]> = { shmood, crowdvolt, inquirer, heirloom };
+
+// Founders (Figma 571:3188): one continuous stack of boards. The script (Atelier Fleur Script) is
+// Figma's own outlines; Newsreader / Geist are live text at Figma's optical sizes; all rendered at 2×.
+// The colours board names Founders' real colours. The photo and the three mock-ups are Figma's renders
+const fb = (n: string, h: number, alt: string): CaseImage => ({
+  src: `/projects/founders/${n}.webp`,
+  w: 1625,
+  h,
+  alt,
+});
+
+const foundersGolfClub: CaseSection[] = [
+  {
+    name: "Logo",
+    blocks: [
+      {
+        type: "boards",
+        images: [
+          fb("logo-2x", 941, "Founders’ logo: an F submark and the Founders script wordmark over “Golf Club”, the dot of each F a golf ball"),
+          fb("marks-2x", 941, "The F submark on cream, fairway green and walnut"),
+          fb("photo", 1782, "A golfer mid-swing against a blue sky, the cream F over the blur"),
+        ],
+      },
+    ],
+  },
+  {
+    name: "Typeface",
+    blocks: [
+      {
+        type: "boards",
+        images: [
+          fb("type-atelier-2x", 941, "Wordmark font: Atelier Fleur Script"),
+          fb("type-newsreader-2x", 941, "Header font: Newsreader Regular"),
+          fb("type-geist-2x", 941, "Body font: Geist Light and Extra Light"),
+        ],
+      },
+    ],
+  },
+  {
+    name: "Color",
+    blocks: [
+      {
+        type: "boards",
+        images: [
+          fb("colours-2x", 941, "Colours: oxblood #600A0B, fairway green #1F361C, walnut #25150A, bunker sand #E9CB9B, cream #F5EEE1, off white #F2F2F2, white #FFFFFF"),
+        ],
+      },
+    ],
+  },
+  {
+    name: "Implementation",
+    blocks: [
+      {
+        type: "boards",
+        images: [
+          fb("poster-1", 1219, "Founders magazines on a slab of slate"),
+          fb("poster-2", 1219, "A Founders poster pasted on a sunlit stone wall"),
+          fb("poster-3", 1219, "Founders cards in cream and green leaning on a stone block"),
+        ],
+      },
+    ],
+  },
+];
+
+export const caseStudies: Record<string, CaseSection[]> = {
+  shmood,
+  crowdvolt,
+  inquirer,
+  heirloom,
+  "founders-golf-club": foundersGolfClub,
+};

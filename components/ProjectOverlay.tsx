@@ -1000,7 +1000,7 @@ export default function ProjectOverlay({
           ) : null}
 
           {/* title section — Figma: title 40 SemiBold, intro Light 24/25 (487 wide), four facts; image 860×532 r24 */}
-          <section className={styles.intro}>
+          <section className={styles.intro} data-continuous={continuous ? "" : undefined}>
             <div className={styles.introText}>
               <h2 className={styles.title}>{project.title}</h2>
               <p className={styles.lead}>{project.intro ?? LOREM}</p>
@@ -1024,7 +1024,7 @@ export default function ProjectOverlay({
             <div className={styles.hero} aria-hidden="true">
               {!project.video && project.cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={project.cover.src} alt="" />
+                <img src={project.heroImage ?? project.cover.src} alt="" />
               ) : null}
               {project.video ? (
                 <video autoPlay muted loop playsInline preload="auto">
