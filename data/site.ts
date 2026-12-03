@@ -30,8 +30,6 @@ export type Project = {
    * 487×274). Leave it out to show the red placeholder from the design.
    */
   cover?: { src: string; alt: string };
-  /** the case study's header image when it differs from the tray's cover */
-  heroImage?: string;
   /** looping, muted video: fills the tray on the homepage and the popup's header image */
   video?: string;
   /** colour of the shot when there's no cover or video (default: the design's red) */
@@ -170,9 +168,8 @@ export const visualProjects: Project[] = [
     subtitle: "Social media branding for NYC golf club",
     tags: [],
     href: "/?project=founders-golf-club",
-    cover: { src: "/projects/founders/cover.webp", alt: "The Founders script wordmark over an aerial photo of a golf course" },
     // Figma 571:3371: the magazines on slate
-    heroImage: "/projects/founders/hero.webp",
+    cover: { src: "/projects/founders/hero.webp", alt: "Founders magazines on a slab of slate, the cream F on the cover" },
     intro:
       "Founders is a NY based golf club aimed to welcome people of all experience levels with the ultimate goal of finding a community in the city.",
     brief: "Create a social media branding kit that is elegant, timeless, and plays on classic fonts and colors.",

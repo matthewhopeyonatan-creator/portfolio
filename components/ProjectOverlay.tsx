@@ -1024,7 +1024,7 @@ export default function ProjectOverlay({
             <div className={styles.hero} aria-hidden="true">
               {!project.video && project.cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={project.heroImage ?? project.cover.src} alt="" />
+                <img src={project.cover.src} alt="" />
               ) : null}
               {project.video ? (
                 <video autoPlay muted loop playsInline preload="auto">

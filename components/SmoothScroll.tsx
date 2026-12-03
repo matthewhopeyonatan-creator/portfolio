@@ -87,18 +87,18 @@ export default function SmoothScroll() {
 
   // a new page starts at the top, unless its #hash names a section on it (a hash that isn't a
   // place on the page still starts at the top)
-  const firstPath = useRef(true);
   useEffect(() => {
-    const first = firstPath.current;
-    firstPath.current = false;
-    const id = window.location.hash.slice(1);
+    // #grocers-selects opens the visual design tab (ShelfTabs); land on the tabs above it, so the
+    // visit starts at the tab's top (its trays), not halfway down on the poster shelf
+    const hash = window.location.hash.slice(1);
+    const id = hash === "grocers-selects" ? "seasonal-picks" : hash;
     const target = id ? document.getElementById(id) : null;
     if (target) {
       // land on the section; tell the smooth scroller too, or it would drift back to where the
       // previous page was scrolled
-      if (first) return; // the browser handles a fresh load
-      // the new page is still laying out (the hero sizes itself once it's mounted), so aim at the
-      // section a few times as it settles; stop the moment the visitor scrolls themselves
+      // the page is still laying out (the hero sizes itself once it's mounted) — on a fresh load
+      // too, where the browser's own jump lands before that and ends up at the top — so aim at
+      // the section a few times as it settles; stop the moment the visitor scrolls themselves
       let stop = false;
       const halt = () => (stop = true);
       const aim = () => {
