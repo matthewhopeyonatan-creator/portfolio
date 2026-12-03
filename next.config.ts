@@ -8,8 +8,9 @@ const nextConfig: NextConfig = {
       { source: "/crowdvolt", destination: "/?project=crowdvolt", permanent: true },
       { source: "/shmood", destination: "/?project=shmood", permanent: true },
       { source: "/inky", destination: "/#seasonal-picks", permanent: true },
-      // the shareable link to the homepage's visual design tab
-      { source: "/visualdesign", destination: "/#grocers-selects", permanent: false },
+      // the shareable link to the visual design tab: the landing page from the top, with the tabs
+      // already on visual design (ShelfTabs reads ?tab=)
+      { source: "/visualdesign", destination: "/?tab=visual", permanent: false },
     ];
   },
 };

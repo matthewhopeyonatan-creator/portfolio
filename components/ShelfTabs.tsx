@@ -72,7 +72,18 @@ export default function ShelfTabs({ tabs, hashFor }: { tabs: Tab[]; hashFor?: Re
     if (!hashFor) return;
     const sync = () => {
       const h = window.location.hash.slice(1);
-      const i = tabs.findIndex((t) => hashFor[t.id] === h);
+      let i = tabs.findIndex((t) => hashFor[t.id] === h);
+      // ?tab=visual (the hopesgrocer.com/visualdesign short link): the visit starts at the top of
+      // the landing page as usual, with that tab already open further down; the address is tidied
+      // back to the plain page
+      const params = new URLSearchParams(window.location.search);
+      const asked = params.get("tab");
+      if (i < 0 && asked) {
+        i = tabs.findIndex((t) => t.id === asked);
+        params.delete("tab");
+        const q = params.toString();
+        history.replaceState(history.state, "", window.location.pathname + (q ? `?${q}` : "") + window.location.hash);
+      }
       if (i >= 0) {
         setActiveRaw(i);
         animRef.current.t = i; // arriving on a tab: no movement
