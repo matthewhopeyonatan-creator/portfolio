@@ -615,10 +615,7 @@ const HANDOFF = [
   "08-review",
   "09-results",
 ];
-const CARSON_END = { x: 1601, y: 57, s: 81 / 216 };
 function TeamSlide({ phase }: { phase: number }) {
-  const cx = CARSON_END.x + 40.5;
-  const cy = CARSON_END.y + 41;
   return (
     <div className={st.team} data-phase={phase}>
       <p className={`${st.copy} ${st.teamLabel}`} style={{ left: fx(467), top: y(396) }}>
@@ -628,24 +625,19 @@ function TeamSlide({ phase }: { phase: number }) {
         Carson
       </p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/casestudy/madison/me.webp"
-        alt="Me"
-        className={`${st.head} ${st.headMe}`}
-        style={{ left: fx(382), top: y(477), "--dx": 35 - 382, "--dy": 57 - 477 } as CSS}
-      />
-      <div
-        className={`${st.head} ${st.headCarson}`}
-        style={{
-          left: fx(1129),
-          top: y(477),
-          "--dx": CARSON_END.x - 1129,
-          "--dy": CARSON_END.y - 477,
-          "--s": CARSON_END.s,
-        } as CSS}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/casestudy/madison/carson.webp" alt="Carson" className={st.carsonImg} />
+      {/* the outer layer moves between steps; the entrance plays on an inner one, so it never holds
+          the outer transform (which made the move jump) */}
+      <div className={`${st.head} ${st.headMe}`} style={{ left: fx(382), top: y(477) }}>
+        <div className={st.headIn}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/casestudy/madison/me.webp" alt="Me" className={st.headImg} />
+        </div>
+      </div>
+      <div className={`${st.head} ${st.headCarson}`} style={{ left: fx(1129), top: y(477) }}>
+        <div className={st.headIn}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/casestudy/madison/carson.webp" alt="Carson" className={`${st.headImg} ${st.carsonImg}`} />
+        </div>
       </div>
       {(phase === 1 || phase === 2) &&
         SOURCES.map((f, i) => (
@@ -656,9 +648,9 @@ function TeamSlide({ phase }: { phase: number }) {
               left: fx(f.x),
               top: y(f.y),
               "--d": i,
-              // the way to the middle of Carson's headshot
-              "--tx": cx - (f.x + FOLDER / 2),
-              "--ty": cy - (f.y + FOLDER / 2),
+              // the folder's middle, in frame units from the window's middle / the top margin
+              "--fx": f.x + FOLDER / 2 - 864,
+              "--fy": f.y + FOLDER / 2 - 40,
             } as CSS}
           >
             <div className={st.sourcePop}>

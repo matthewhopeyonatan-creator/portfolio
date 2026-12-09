@@ -647,14 +647,22 @@
 .head {
   width: calc(216 * var(--k));
   height: calc(216 * var(--k));
-  border-radius: 50%;
   transform-origin: 0 0;
   transition:
-    transform 1100ms var(--ease-in-out),
-    opacity 1100ms var(--ease-in-out);
+    transform 1400ms var(--ease-in-out),
+    opacity 1400ms var(--ease-in-out);
+  will-change: transform;
 }
 
-.in .head {
+.headIn,
+.headImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.in .headIn {
   animation: aIn 900ms var(--ease-intro) calc(300ms + var(--i, 0) * 120ms) both;
 }
 
@@ -662,30 +670,36 @@
   --i: 1;
 }
 
+/* steps 2–4: I glide into the top-left corner and Carson into the top-right one, both on the 40px
+   margins (asked for) — the moves are worked out from where each starts: x on the window's middle,
+   y from the top margin */
 .team[data-phase="1"] .headMe,
 .team[data-phase="2"] .headMe,
 .team[data-phase="3"] .headMe {
-  transform: translate(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k)));
+  transform: translate(calc(40px - 50vw + 482 * var(--k)), calc(-437 * var(--k)));
 }
 
 .team[data-phase="1"] .headCarson,
 .team[data-phase="2"] .headCarson,
 .team[data-phase="3"] .headCarson {
-  transform: translate(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k))) scale(var(--s));
+  transform: translate(calc(50vw - 40px - 346 * var(--k)), calc(-437 * var(--k))) scale(0.375);
   opacity: 0.8;
-}
-
-.carsonImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
 }
 
 /* as the last folder lands, the headshot takes it in: a small swell and settle */
 .team[data-phase="2"] .headCarson,
 .team[data-phase="3"] .headCarson {
   opacity: 1;
+}
+
+.team[data-phase="2"] .carsonImg {
+  animation: absorb 700ms var(--ease-out) 1500ms both;
+}
+
+@keyframes absorb {
+  40% {
+    transform: scale(1.18);
+  }
 }
 
 /* Figma 594:48700 — the front-end handoff title */
@@ -704,16 +718,6 @@
   animation: riseUp 1300ms var(--ease-intro) 400ms both;
 }
 
-.team[data-phase="2"] .carsonImg {
-  animation: absorb 700ms var(--ease-out) 1500ms both;
-}
-
-@keyframes absorb {
-  40% {
-    transform: scale(1.18);
-  }
-}
-
 .source {
   width: calc(213 * var(--k));
   transition:
@@ -723,7 +727,11 @@
 
 /* phase 2: each folder shrinks into the middle of Carson's headshot, one after another */
 .team[data-phase="2"] .source {
-  transform: translate(calc(var(--tx) * var(--k)), calc(var(--ty) * var(--k))) scale(0.04);
+  transform: translate(
+      calc(50vw - 40px - 40.5 * var(--k) - var(--fx) * var(--k)),
+      calc((40.5 - var(--fy)) * var(--k))
+    )
+    scale(0.04);
   opacity: 0;
 }
 
@@ -775,7 +783,7 @@
   .handoffTitle,
   .in .shot,
   .in .teamLabel,
-  .in .head,
+  .in .headIn,
   .sourcePop,
   .branch {
     animation: fade 800ms ease both;
