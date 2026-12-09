@@ -1,0 +1,354 @@
+/* hopesgrocer.com/casestudy — slides fill the window edge to edge on one axis, centred on the
+   other, on a page the colour of the slide's own background (no frame, no shadow, no radius). */
+
+.root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* each view is a full-window layer; switching views crossfades them, so the page colour changes
+   with the slide (light title → dark CrowdVolt) without animating a background colour */
+.layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 420ms var(--ease-out),
+    visibility 0s linear 420ms;
+}
+
+.layer[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 420ms var(--ease-out),
+    visibility 0s;
+}
+
+.light {
+  background: #edece9; /* the deck's light slide background */
+}
+
+.dark {
+  background: #191919; /* the CrowdVolt slides' background */
+}
+
+/* the slide: 16:9, as large as the window allows. --s = 1 slide px (the deck is 1920 wide). */
+.slide {
+  position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  --s: calc(100cqw / 1920);
+}
+
+.dark .slide {
+  cursor: pointer;
+}
+
+/* the title slide's tomatoes run off its bottom edge: when the window is taller than 16:9 the slide
+   sits on the window's bottom so they still run off the page, and the spare room goes to the plain
+   top instead of a hard edge under the fruit */
+.home {
+  align-items: end;
+}
+
+/* portrait phones: too much spare room for that, so it centres like the rest */
+@media (max-aspect-ratio: 1 / 1) {
+  .home {
+    align-items: center;
+  }
+}
+
+.img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  -webkit-user-drag: none;
+}
+
+/* CrowdVolt slides stack and crossfade */
+.frame {
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.frame[data-on="true"] {
+  opacity: 1;
+}
+
+/* ---------- opening pills (under "Portfolio Slide Deck", centred on the slide) ---------- */
+
+.pills {
+  position: absolute;
+  left: 50%;
+  top: calc(690 * var(--s));
+  display: flex;
+  gap: calc(16 * var(--s));
+  transform: translateX(-50%);
+}
+
+.pill {
+  display: grid;
+  place-items: center;
+  width: max(52px, calc(120 * var(--s)));
+  height: max(28px, calc(64 * var(--s)));
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: max(14px, calc(28 * var(--s)));
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    transform var(--dur-hover) var(--ease-out),
+    opacity var(--dur-hover) var(--ease-out);
+}
+
+.pillWhite {
+  background: #fff;
+  color: #282828;
+}
+
+.pillInk {
+  background: #282828;
+  color: #edece9;
+}
+
+.pill:focus-visible {
+  outline: 1.5px solid #282828;
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.pill:active {
+  transform: scale(0.97);
+  transition-duration: var(--dur-press);
+}
+
+/* the pills rise in under the subtitle when the opening shows */
+.layer[data-on="true"] .pills {
+  animation: pillsIn 700ms var(--ease-intro) 160ms both;
+}
+
+@keyframes pillsIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+/* ---------- 25Madison placeholder ---------- */
+
+.soon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: calc(16 * var(--s));
+  text-align: center;
+  color: #282828;
+}
+
+.soonTitle {
+  margin: 0;
+  font-size: max(28px, calc(96 * var(--s)));
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.soonLine {
+  margin: 0;
+  font-size: max(15px, calc(28 * var(--s)));
+  font-weight: 300;
+  color: rgba(40, 40, 40, 0.6);
+}
+
+/* ---------- controls ---------- */
+
+.chrome {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(237, 236, 233, 0.92);
+  color: #282828;
+  font-size: 13px;
+  transform: translate(-50%, 8px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-exit) var(--ease-out),
+    transform var(--dur-exit) var(--ease-out);
+}
+
+.chrome[data-on="true"] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+  transition-duration: var(--dur-hover);
+}
+
+.chromeDark {
+  background: rgba(40, 40, 40, 0.92);
+  color: #edece9;
+}
+
+.chromeBtn {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity var(--dur-hover) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chromeBtn:hover {
+    opacity: 0.6;
+  }
+}
+
+.chromeBtn:active {
+  transform: scale(0.97);
+}
+
+.count {
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+/* ---------- overview ---------- */
+
+.overview {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow-y: auto;
+  background: #191919;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-exit) var(--ease-out),
+    visibility 0s linear var(--dur-exit);
+}
+
+.overview[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 320ms var(--ease-out),
+    visibility 0s;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 40px 24px;
+  padding: 40px 40px 96px;
+}
+
+.thumb {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(237, 236, 233, 0.5);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.thumb img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  outline: 1.5px solid transparent;
+  outline-offset: 4px;
+  transition: outline-color var(--dur-hover) var(--ease-out);
+}
+
+.thumb[data-current="true"] {
+  color: #edece9;
+}
+
+.thumb[data-current="true"] img {
+  outline-color: #edece9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .thumb:hover {
+    color: #edece9;
+  }
+}
+
+.overview[data-on="true"] .thumb {
+  animation: thumbIn 480ms var(--ease-intro) both;
+}
+
+@keyframes thumbIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 12px;
+    padding: 20px 20px 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer[data-on="true"] .pills,
+  .overview[data-on="true"] .thumb {
+    animation-name: fadeIn;
+  }
+
+  .pill:hover,
+  .pill:active,
+  .chrome,
+  .chrome[data-on="true"] {
+    transform: translateX(-50%);
+  }
+
+  .pill:hover,
+  .pill:active {
+    transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
