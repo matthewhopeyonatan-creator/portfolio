@@ -482,6 +482,16 @@
 .lift {
   position: absolute;
   inset: 0;
+  transition: transform 900ms var(--ease-in-out);
+}
+
+.lift[data-phase="0"] {
+  transform: translate(var(--fx), var(--fy));
+}
+
+.sketch {
+  object-fit: cover;
+  border-radius: calc(24 * var(--k));
 }
 
 
@@ -757,6 +767,7 @@
   .chore,
   .split,
   .dim,
+  .lift,
   .liftTitle {
     transition-duration: 0s;
   }

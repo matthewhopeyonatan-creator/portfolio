@@ -260,25 +260,38 @@ function NeedsSlide({ phase }: { phase: number }) {
 }
 
 /**
- * Figma 582:3459 — Operations, Design and Engineering branching from one point. One slide: without
- * the sketch photos there's nothing for 582:3482's step (the lift and the photo growing) to show.
+ * Figma 582:3459 → 582:3482, one group over two steps. Operations, Design and Engineering branch from
+ * one point; the next step lifts the diagram up and to the left (−204, −223) and the big sketch
+ * photo comes in beside it. Each step's composition is centred above the bar on its own: the
+ * diagram is laid out where 582:3482 has it and, on the first step, shifted back to the centre.
  */
-function SketchSlide() {
+function SketchSlide({ phase }: { phase: number }) {
   const label = (t: string, x: number, y: number, o: number) => (
-    <p className={`${st.a} ${st.branch}`} style={{ ...mid(x, y), ...d(o) }}>
+    <p className={`${st.a} ${st.branch}`} style={{ ...mid(x - 204, y - 223), ...d(o) }}>
       {t}
     </p>
   );
+  // the first step's own centre is y 586 (diagram 347–825); the second's is 514 (124–904)
+  const from = { "--fx": kw(204), "--fy": fk(347 - 586 - (124 - 514)) } as CSS;
   return (
-    <div className={st.cover} style={{ "--ref": 586 } as CSS}>
-      <div className={st.lift}>
-        <svg className={st.wipe} style={{ ...mid(566, 395, 627, 350), ...d(0) }} viewBox="0 0 627 350" preserveAspectRatio="none" aria-hidden="true">
+    <div className={st.cover} style={{ "--ref": 514 } as CSS}>
+      <div className={st.lift} data-phase={phase} style={from}>
+        <svg className={st.wipe} style={{ ...mid(362, 172, 627, 350), ...d(0) }} viewBox="0 0 627 350" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 0L339.5 97.5L627 54.5M339.5 97.5L74 350" strokeWidth={1} vectorEffect="non-scaling-stroke" className={st.branchLine} />
         </svg>
         {label("Operations", 316, 347, 1)}
         {label("Design", 1253, 420, 2)}
         {label("Engineering", 420, 776, 3)}
       </div>
+      {phase === 1 && (
+        <img
+          className={`${st.a} ${st.photo} ${st.sketch}`}
+          style={{ ...mid(845, 451, 738, 453), ...d(4) }}
+          src="/casestudy/crowdvolt/sketch-2.webp"
+          alt="Paper sketches of the batching screens"
+          draggable={false}
+        />
+      )}
     </div>
   );
 }
@@ -571,7 +584,8 @@ export const SLIDES: Slide[] = [
   })),
   { label: "The needs", step: 2, group: "needs", phase: 0, el: (p) => <NeedsSlide phase={p.phase} /> },
   { label: "The needs", step: 2, group: "needs", phase: 1, el: (p) => <NeedsSlide phase={p.phase} /> },
-  { label: "Get to designing", step: 3, el: () => <SketchSlide /> },
+  { label: "Get to designing", step: 3, group: "sketch", phase: 0, el: (p) => <SketchSlide phase={p.phase} /> },
+  { label: "Get to designing", step: 3, group: "sketch", phase: 1, el: (p) => <SketchSlide phase={p.phase} /> },
   ...[0, 1, 2].map((phase): Slide => ({ label: "Iteration 1", step: 3, group: "iter1", phase, el: (p) => <Iter1Slide phase={p.phase} /> })),
   { label: "The optimal user", step: 3, el: () => <OptimalSlide /> },
   { label: "Iteration 2", step: 3, el: () => <Iter2Slide /> },
