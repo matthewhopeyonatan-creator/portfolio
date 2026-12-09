@@ -49,27 +49,69 @@
   transform: translate(-50%, -50%);
 }
 
-/* ---------- tomatoes + stickers ---------- */
+/* ---------- tomatoes + stickers: the shop landing's artboard (Hero.module.css) ----------
+   1728 × 961, the full window width (--u), grown on windows that are tall for their width (up to
+   1.25×) and sat on the window's bottom edge, the fruit running off the sides and bottom. */
 
-.tomato {
+.canvas {
+  /* as if under the shop's navbar, so the fruit lands exactly where it does there */
+  --screen-h: calc(100dvh - var(--header-h));
+  --u: calc(100vw / 1728);
+  --hl-bottom: calc(40px + 2.7425 * max(20px, 64 * var(--u)));
+  --hu: max(
+    var(--u),
+    min(var(--u) * 1.25, var(--screen-h) / 961, (var(--screen-h) - var(--hl-bottom) - 16px) / 740)
+  );
   position: absolute;
+  top: calc(var(--header-h) + max(0px, var(--screen-h) - 961 * var(--hu)));
+  left: calc(864 * (var(--u) - var(--hu)));
+  width: calc(1728 * var(--hu));
+  height: calc(961 * var(--hu));
   pointer-events: none;
 }
 
-/* a slow float — each tomato at its own pace, its stickers riding along */
-.float {
+.tomato {
   position: absolute;
-  inset: 0;
-  animation: float var(--dur) var(--ease-in-out) infinite alternate;
-  animation-delay: calc(var(--i) * -2.3s);
+  opacity: var(--o);
+  --bob: max(10px, calc(16 * var(--hu)));
+  --bob-dur: 3s;
+  --delay: calc(var(--i) * 140ms);
+  animation:
+    tomatoIn 1500ms var(--ease-intro) var(--delay) both,
+    tomatoFloat var(--bob-dur) linear calc(var(--delay) + 650ms) infinite;
 }
 
-@keyframes float {
-  from {
-    translate: 0 calc(var(--amp) * -0.5);
+.tomato:nth-child(1) {
+  --bob-dur: 2.9s;
+}
+
+.tomato:nth-child(2) {
+  --bob-dur: 3.1s;
+}
+
+.tomato:nth-child(4) {
+  --bob-dur: 3.2s;
+}
+
+/* bottom-heavy, like the shop: a lighter rise (40%), a slower, heavier sink (60%) */
+@keyframes tomatoFloat {
+  0% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
   }
-  to {
-    translate: 0 calc(var(--amp) * 0.5);
+  40% {
+    translate: 0 calc(-1 * var(--bob));
+    animation-timing-function: cubic-bezier(0.37, 0, 0.2, 1);
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes tomatoIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-60 * var(--hu)));
   }
 }
 
@@ -77,6 +119,7 @@
 .sticker {
   position: absolute;
   display: block;
+  max-width: none;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -87,8 +130,23 @@
   height: 100%;
 }
 
+/* as in Hero: 0.88 of the Figma size around its centre; if the fruit is scaled past the window
+   width, a sticker that would run off a side is slid inward only as far as it has to */
 .sticker {
-  height: auto;
+  --ss: 0.88;
+  --a: calc(var(--x) + var(--sx) + var(--sw) * (1 - var(--ss)) / 2);
+  --b: calc(var(--a) + var(--sw) * var(--ss));
+  left: clamp(
+    calc(min(var(--a), 16) * var(--u) - 864 * (var(--u) - var(--hu)) - var(--x) * var(--hu)),
+    calc((var(--sx) + var(--sw) * (1 - var(--ss)) / 2) * var(--hu)),
+    calc(
+      max(var(--b), 1712) * var(--u) - var(--sw) * var(--ss) * var(--hu) -
+        864 * (var(--u) - var(--hu)) - var(--x) * var(--hu)
+    )
+  );
+  top: calc((var(--sy) + var(--sh) * (1 - var(--ss)) / 2) * var(--hu));
+  width: calc(var(--sw) * var(--ss) * var(--hu));
+  height: calc(var(--sh) * var(--ss) * var(--hu));
 }
 
 /* ---------- name, subtitle, pills ---------- */
@@ -172,18 +230,6 @@
 
 /* ---------- arrival: tomatoes settle in, then the name, subtitle and pills rise ---------- */
 
-.tomato {
-  animation: tomatoIn 1100ms var(--ease-intro) both;
-  animation-delay: calc(var(--i) * 90ms);
-}
-
-@keyframes tomatoIn {
-  from {
-    opacity: 0;
-    scale: 0.94;
-  }
-}
-
 .name,
 .sub,
 .pills {
@@ -222,11 +268,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .float {
-    animation: none;
+  .tomato {
+    animation: fade 600ms ease both;
   }
 
-  .tomato,
+
   .name,
   .sub,
   .pills {

@@ -3,61 +3,57 @@ import styles from "./CaseStudyLanding.module.css";
 
 /**
  * The /casestudy opening page — the deck's title slide (Figma Slides r3rMWYUcp2aXOS6PhlEjSD, 1:103)
- * built as a page rather than a picture: the shop's own tomato and sticker cut-outs
- * (public/home), "Matthew Hope" in Atelier Fleur, "Portfolio Slide Deck" in Host Grotesk, and the
- * two case-study pills under it. Everything sits on a 1920 × 1080 stage (--s = 1 stage px) scaled
- * to fit the window, so the fruit and stickers are always whole — never cut by the window's edge.
- * The contact row runs along the top of the window on the side margins.
+ * built as a page rather than a picture: the tomatoes and stickers composed as on the shop's
+ * landing page, "Matthew Hope" in Atelier Fleur, "Portfolio Slide Deck" in Host Grotesk, and the
+ * two case-study pills under it, on a 1920 × 1080 stage (--s) centred in the window. The contact
+ * row runs along the top of the window on the side margins.
  */
 
-type Sticker = { src: string; x: number; y: number; w: number; alt: string };
-type Tomato = {
-  src: string;
-  /** image box on the stage, stage px; height follows the image */
-  x: number;
-  y: number;
-  w: number;
-  ar: number;
-  opacity?: number;
-  /** float: seconds per swing, and how far (stage px) */
-  float: [number, number];
-  /** stickers, stage px from the tomato box's top-left — they ride along with the float */
-  stickers?: Sticker[];
-};
+/* The tomatoes and stickers are laid out exactly as on the shop's landing page (Hero.tsx): the same
+   1728 × 961 artboard, the same boxes (artboard px), paint order small → right → mid → left, each
+   sticker at 0.88 of its size around its own centre, and the same bottom-heavy float. */
+type Sticker = { src: string; x: number; y: number; w: number; h: number; alt: string };
+type Tomato = { src: string; x: number; y: number; w: number; h: number; opacity: number; stickers?: Sticker[] };
 
 const TOMATOES: Tomato[] = [
-  // the faded one behind, top right of the name
-  { src: "/home/tomato-small.webp", x: 1000, y: 60, w: 640, ar: 1243 / 1290, opacity: 0.7, float: [9.5, 10] },
+  { src: "/home/tomato-small.webp", x: 1047.68, y: -20, w: 621.5, h: 645, opacity: 0.7 },
   {
     src: "/home/tomato-right-base.webp",
-    x: 1150,
-    y: 300,
-    w: 720,
-    ar: 1438 / 1347,
+    x: 1108.82,
+    y: 145.84,
+    w: 719,
+    h: 673.5,
     opacity: 0.9,
-    float: [8.2, 14],
     stickers: [
-      { src: "/home/sticker-design-meetup.webp", x: 400, y: 520, w: 220, alt: "Design meetup sticker" },
-      { src: "/home/sticker-fatboy.webp", x: 290, y: 430, w: 220, alt: "Fatboy supperclub sticker" },
-      { src: "/home/sticker-nyu-2.webp", x: 500, y: 330, w: 190, alt: "NYU design sticker" },
+      { src: "/home/sticker-fatboy.webp", x: 314.18, y: 363.16, w: 213.5, h: 203.5, alt: "Fatboy supperclub sticker" },
+      { src: "/home/sticker-design-meetup.webp", x: 383.18, y: 213.16, w: 280.5, h: 280.5, alt: "Design meetup sticker" },
     ],
   },
   {
+    src: "/home/tomato-mid-base.webp",
+    x: 644.75,
+    y: 275.77,
+    w: 750.5,
+    h: 789.5,
+    opacity: 1,
+    stickers: [{ src: "/home/sticker-nyu-2.webp", x: 397.07, y: 184.87, w: 223, h: 235, alt: "NYU design sticker" }],
+  },
+  {
     src: "/home/tomato-left-base.webp",
-    x: 30,
-    y: 250,
-    w: 820,
-    ar: 1782 / 1697,
-    float: [7, 16],
+    x: -195,
+    y: 136.44,
+    w: 891,
+    h: 848.5,
+    opacity: 1,
     stickers: [
-      { src: "/home/sticker-crowdvolt-ycw24.webp", x: 40, y: 220, w: 240, alt: "CrowdVolt sticker" },
-      { src: "/home/sticker-cornell.webp", x: 370, y: 390, w: 150, alt: "Cornell Agriculture sticker" },
-      { src: "/home/sticker-jakarta.webp", x: 200, y: 520, w: 240, alt: "Jakarta sticker" },
+      { src: "/home/sticker-crowdvolt-ycw24.webp", x: 200, y: 258.56, w: 225.1, h: 192.1, alt: "CrowdVolt sticker" },
+      { src: "/home/sticker-jakarta.webp", x: 438, y: 463.77, w: 256.3, h: 250, alt: "Jakarta sticker" },
+      { src: "/home/sticker-cornell.webp", x: 599, y: 377.56, w: 140, h: 176.7, alt: "Cornell Agriculture sticker" },
     ],
   },
 ];
 
-const px = (n: number) => `calc(${n} * var(--s))`;
+const hu = (n: number) => `calc(${n} * var(--hu))`;
 
 export default function CaseStudyLanding({
   active,
@@ -77,40 +73,39 @@ export default function CaseStudyLanding({
         <span>2026</span>
       </header>
 
-      <div className={styles.stage}>
+      <div className={styles.canvas} aria-hidden="true">
         {TOMATOES.map((t, i) => (
           <div
             key={t.src}
             className={styles.tomato}
             style={
               {
-                left: px(t.x),
-                top: px(t.y),
-                width: px(t.w),
-                height: px(t.w / t.ar),
-                opacity: t.opacity ?? 1,
+                left: hu(t.x),
+                top: hu(t.y),
+                width: hu(t.w),
+                height: hu(t.h),
+                "--x": t.x,
+                "--o": t.opacity,
                 "--i": i,
-                "--dur": `${t.float[0]}s`,
-                "--amp": px(t.float[1]),
               } as React.CSSProperties
             }
           >
-            <div className={styles.float}>
-              <img className={styles.fruit} src={t.src} alt="" draggable={false} />
-              {t.stickers?.map((s) => (
-                <img
-                  key={s.src}
-                  className={styles.sticker}
-                  src={s.src}
-                  alt={s.alt}
-                  draggable={false}
-                  style={{ left: px(s.x), top: px(s.y), width: px(s.w) }}
-                />
-              ))}
-            </div>
+            <img className={styles.fruit} src={t.src} alt="" draggable={false} />
+            {t.stickers?.map((s) => (
+              <img
+                key={s.src}
+                className={styles.sticker}
+                src={s.src}
+                alt=""
+                draggable={false}
+                style={{ "--sx": s.x, "--sy": s.y, "--sw": s.w, "--sh": s.h } as React.CSSProperties}
+              />
+            ))}
           </div>
         ))}
+      </div>
 
+      <div className={styles.stage}>
         <div className={styles.title}>
           <h1 className={styles.name}>Matthew Hope</h1>
           <p className={styles.sub}>Portfolio Slide Deck</p>
