@@ -151,8 +151,9 @@
   stroke-width: 1;
 }
 
+/* the two lines of copy come in first, then the oval, then its pills one by one */
 .in .ovalLine {
-  animation: fadeIn 900ms var(--ease-out) 250ms both;
+  animation: fadeIn 900ms var(--ease-out) 1100ms both;
 }
 
 .pill {
@@ -184,7 +185,7 @@
 
 /* each pops onto the path in turn */
 .in .pill {
-  animation: pillIn 700ms var(--ease-out) calc(300ms + var(--d, 0) * 70ms) both;
+  animation: pillIn 700ms var(--ease-out) calc(1100ms + var(--d, 0) * 70ms) both;
 }
 
 @keyframes pillIn {

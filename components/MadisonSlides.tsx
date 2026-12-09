@@ -88,16 +88,18 @@ function IncubateSlide() {
   const start = -0.0194 * P;
   const spots = INDUSTRIES.map((_, i) => at(start + (i * P) / INDUSTRIES.length));
 
-  // the pills' boxes, cut out of the line
+  // the pills' boxes, cut out of the line — from their layout size, not their on-screen box,
+  // which is still scaled down while they pop in (that left the line showing through their ends)
   useEffect(() => {
     if (!size.w) return;
-    const b = box.current!.getBoundingClientRect();
     setHoles(
-      pills.current.map((p) => {
-        const r = p!.getBoundingClientRect();
-        return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height };
+      pills.current.map((p, i) => {
+        const w = p!.offsetWidth + 2;
+        const h = p!.offsetHeight + 2;
+        return { x: spots[i].x - w / 2, y: spots[i].y - h / 2, w, h };
       }),
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size]);
 
   return (
