@@ -383,6 +383,73 @@
   text-transform: uppercase;
 }
 
+
+/* Figma 594:8141 — KAI's logo, into focus out of a blur */
+.kai {
+  width: calc(303.34 * var(--k));
+  height: calc(122.39 * var(--k));
+}
+
+.kaiMark,
+.kaiWord {
+  position: absolute;
+  display: block;
+}
+
+.kaiMark {
+  left: 0;
+  top: 0;
+  width: calc(134.57 * var(--k));
+  height: calc(122.39 * var(--k));
+}
+
+.kaiWord {
+  left: calc(167.34 * var(--k));
+  top: calc(25.26 * var(--k));
+  width: calc(136 * var(--k));
+  height: calc(64 * var(--k));
+}
+
+.in .kai {
+  animation: focusIn 1400ms var(--ease-intro) 150ms both;
+}
+
+@keyframes focusIn {
+  from {
+    opacity: 0;
+    filter: blur(calc(28 * var(--k)));
+    transform: scale(1.06);
+  }
+}
+
+/* Figma 594:8184 / 594:42311 — KAI's screens, up from below the window */
+.screen {
+  display: block;
+  border-radius: calc(24 * var(--k));
+}
+
+.results {
+  width: calc(1512 * var(--k));
+  height: calc(991 * var(--k));
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.voice {
+  width: calc(1440 * var(--k));
+  height: calc(900 * var(--k));
+}
+
+.in .screen {
+  animation: riseUp 1300ms var(--ease-intro) 120ms both;
+}
+
+@keyframes riseUp {
+  from {
+    transform: translateY(100dvh);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sun,
   .titleText,
@@ -395,6 +462,8 @@
   .in .neckLabel,
   .in .route,
   .in .ball,
+  .in .kai,
+  .in .screen,
   .branch {
     animation: fade 800ms ease both;
   }

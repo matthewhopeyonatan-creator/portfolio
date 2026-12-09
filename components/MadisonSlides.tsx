@@ -26,6 +26,8 @@ const SUN: { cx: number; dy: number; w: number; h: number; c: string; b: number 
 ];
 
 const y = (n: number) => `calc(40px + ${n - 40} * var(--k))`;
+/** a frame x about the window's middle, on the uniform `--k` (for compositions that must keep their shape) */
+const fx = (n: number) => `calc(50% + ${n - 864} * var(--k))`;
 
 /** the progress steps (Figma 594:7939's note) */
 export const MADISON_STEPS = ["understanding", "the problem", "the needs", "front end", "back end", "whats next", "what i learned"];
@@ -359,12 +361,59 @@ function BottleneckSlide() {
   );
 }
 
+/**
+ * Figma 594:8141 — the product: KAI's mark and wordmark (Figma's own outlines), in the frame's
+ * place about the window's middle, coming into focus out of a blur.
+ */
+function KaiSlide() {
+  return (
+    <div className={st.kai} style={{ left: fx(709), top: y(498) }} aria-label="KAI">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/casestudy/madison/kai-mark.svg" alt="" className={st.kaiMark} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/casestudy/madison/kai-word.svg" alt="" className={st.kaiWord} />
+    </div>
+  );
+}
+
+/**
+ * Figma 594:8184 / 594:42311 — KAI's screens (Figma renders at 2×), rising up from below the
+ * window. The results page runs off the bottom edge as in Figma: it sits at the frame's y 126,
+ * lowered on a tall window so it always reaches the bottom.
+ */
+function ResultsSlide() {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/casestudy/madison/results.webp"
+      alt="KAI's results page: three brand directions for Heirloom, the first, Quiet Shelter, opened"
+      className={`${st.screen} ${st.results}`}
+      style={{ left: fx(99), top: `max(${y(126)}, calc(100dvh - 991 * var(--k)))` }}
+    />
+  );
+}
+function VoiceSlide() {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/casestudy/madison/voice.webp"
+      alt="KAI's Voice step: tones to pick, sliders for the brand's tone, and words to avoid"
+      className={`${st.screen} ${st.voice}`}
+      style={{ left: fx(144), top: y(109) }}
+    />
+  );
+}
+
 const SLIDES: MSlide[] = [
   { sun: 220, el: () => <TitleSlide /> },
   { step: 0, sun: 715, el: () => <IncubateSlide /> },
   { step: 0, sun: 748, group: "chain", phase: 0, el: (p) => <ChainSlide phase={p} /> },
   { step: 0, sun: 748, group: "chain", phase: 1, el: (p) => <ChainSlide phase={p} /> },
   { step: 1, sun: 748, el: () => <BottleneckSlide /> },
+  // no progress bar on these three (asked for)
+  { sun: 220, el: () => <KaiSlide /> },
+  { sun: 220, el: () => <ResultsSlide /> },
+  { sun: 220, el: () => <VoiceSlide /> },
 ];
 export const MADISON_COUNT = SLIDES.length;
 
