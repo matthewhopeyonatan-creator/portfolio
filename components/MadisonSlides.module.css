@@ -538,9 +538,14 @@
 /* Figma 594:45934 — the iterations carousel: 636 × 691 widgets 80 apart, right to left, endless
    (the list twice over; the track slides one list's length, then repeats) */
 .carousel {
+  /* card width / height / gap and the frame x of the first card in view (defaults: iterations) */
+  --cw: 636;
+  --ch: 691;
+  --cg: 80;
+  --x0: 299;
   left: 0;
   right: 0;
-  height: calc(691 * var(--k));
+  height: calc(var(--ch) * var(--k));
 }
 
 .in .carousel {
@@ -550,24 +555,24 @@
 .carouselTrack {
   position: absolute;
   top: 0;
-  left: calc(50% + (299 - 864 - 2 * 716) * var(--k));
+  left: calc(50% + (var(--x0) - 864 - 2 * (var(--cw) + var(--cg))) * var(--k));
   display: flex;
-  gap: calc(80 * var(--k));
+  gap: calc(var(--cg) * var(--k));
   animation: marquee calc(var(--n) * 8s) linear infinite;
 }
 
 .iteration {
   display: block;
   flex: none;
-  width: calc(636 * var(--k));
-  height: calc(691 * var(--k));
+  width: calc(var(--cw) * var(--k));
+  height: calc(var(--ch) * var(--k));
   border-radius: calc(24 * var(--k));
   background: #fff;
 }
 
 @keyframes marquee {
   to {
-    transform: translateX(calc(-1 * var(--n) * 716 * var(--k)));
+    transform: translateX(calc(-1 * var(--n) * (var(--cw) + var(--cg)) * var(--k)));
   }
 }
 
@@ -634,7 +639,8 @@
 }
 
 .team[data-phase="1"] .teamLabel,
-.team[data-phase="2"] .teamLabel {
+.team[data-phase="2"] .teamLabel,
+.team[data-phase="3"] .teamLabel {
   opacity: 0;
 }
 
@@ -657,12 +663,14 @@
 }
 
 .team[data-phase="1"] .headMe,
-.team[data-phase="2"] .headMe {
+.team[data-phase="2"] .headMe,
+.team[data-phase="3"] .headMe {
   transform: translate(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k)));
 }
 
 .team[data-phase="1"] .headCarson,
-.team[data-phase="2"] .headCarson {
+.team[data-phase="2"] .headCarson,
+.team[data-phase="3"] .headCarson {
   transform: translate(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k))) scale(var(--s));
   opacity: 0.8;
 }
@@ -675,8 +683,25 @@
 }
 
 /* as the last folder lands, the headshot takes it in: a small swell and settle */
-.team[data-phase="2"] .headCarson {
+.team[data-phase="2"] .headCarson,
+.team[data-phase="3"] .headCarson {
   opacity: 1;
+}
+
+/* Figma 594:48700 — the front-end handoff title */
+.handoffTitle {
+  margin: 0;
+  color: #282828;
+  font-size: calc(36 * var(--k));
+  font-weight: 300;
+  line-height: normal;
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: aIn 900ms var(--ease-intro) 150ms both;
+}
+
+.team .carousel {
+  animation: riseUp 1300ms var(--ease-intro) 400ms both;
 }
 
 .team[data-phase="2"] .carsonImg {
@@ -746,6 +771,8 @@
   .coverPill,
   .in .lofi,
   .in .carousel,
+  .team .carousel,
+  .handoffTitle,
   .in .shot,
   .in .teamLabel,
   .in .head,

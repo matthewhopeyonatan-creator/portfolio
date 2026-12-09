@@ -602,6 +602,19 @@ const SOURCES = [
   { name: "claude brief", x: 1196, y: 613 },
 ];
 const FOLDER = 213;
+/** Figma 594:48700's carousel: the front end Carson built from the handoff (Figma renders, 1440 × 900
+    each, cropped from the top to one 960 × 600 card) */
+const HANDOFF = [
+  "01-login",
+  "02-input-context",
+  "03-projects",
+  "04-general",
+  "05-audience",
+  "06-branding",
+  "07-voice",
+  "08-review",
+  "09-results",
+];
 const CARSON_END = { x: 1601, y: 57, s: 81 / 216 };
 function TeamSlide({ phase }: { phase: number }) {
   const cx = CARSON_END.x + 40.5;
@@ -634,7 +647,7 @@ function TeamSlide({ phase }: { phase: number }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/casestudy/madison/carson.webp" alt="Carson" className={st.carsonImg} />
       </div>
-      {phase >= 1 &&
+      {(phase === 1 || phase === 2) &&
         SOURCES.map((f, i) => (
           <div
             key={f.name}
@@ -655,6 +668,30 @@ function TeamSlide({ phase }: { phase: number }) {
             </div>
           </div>
         ))}
+      {phase === 3 && (
+        <>
+          <p className={st.handoffTitle} style={{ left: fx(864), top: y(118) }}>
+            front-end handoff
+          </p>
+          <div
+            className={st.carousel}
+            style={{ top: y(310), "--n": HANDOFF.length, "--cw": 960, "--ch": 600, "--cg": 80, "--x0": 384 } as CSS}
+          >
+            <div className={st.carouselTrack}>
+              {[...HANDOFF, ...HANDOFF].map((n, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={i}
+                  src={`/casestudy/madison/handoff/${n}.webp`}
+                  alt={i < HANDOFF.length ? `KAI's front end: ${n.slice(3).replace(/-/g, " ")}` : ""}
+                  aria-hidden={i >= HANDOFF.length || undefined}
+                  className={st.iteration}
+                />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -720,6 +757,7 @@ const SLIDES: MSlide[] = [
   { step: 4, sun: 220, group: "team", phase: 0, el: (p) => <TeamSlide phase={p} /> },
   { step: 4, sun: 220, group: "team", phase: 1, el: (p) => <TeamSlide phase={p} /> },
   { step: 4, sun: 220, group: "team", phase: 2, el: (p) => <TeamSlide phase={p} /> },
+  { step: 4, sun: 220, group: "team", phase: 3, el: (p) => <TeamSlide phase={p} /> },
 ];
 export const MADISON_COUNT = SLIDES.length;
 
