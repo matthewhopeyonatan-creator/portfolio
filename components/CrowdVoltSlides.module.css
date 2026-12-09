@@ -1,0 +1,350 @@
+/* CrowdVolt case study slides (/casestudy), built from the deck in its own coordinates.
+   --s = 1 deck px: the deck's 1840 × 1000 content area (inside its 40px margin) scaled to fit the
+   window inside a fixed 40px margin. Type, boxes and lines are the deck's: Host Grotesk, #edece9
+   on #191919, grey #8b8b8b, red #f93636, green #33a433. */
+
+.root {
+  --s: min((100vw - 80px) / 1840, (100dvh - 80px) / 1000);
+  --dir: 1;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #edece9;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.stage {
+  position: absolute;
+  top: 40px;
+  left: max(40px, (100vw - 1840 * var(--s)) / 2);
+  width: calc(1840 * var(--s));
+  height: calc(1000 * var(--s));
+}
+
+.stage > *,
+.stage :where(p, h2, dl, dd, ol) {
+  margin: 0;
+}
+
+.stage > :where(p, h2, div, img, svg, span, dl, ol) {
+  position: absolute;
+}
+
+/* ---------- type ---------- */
+
+.kicker {
+  font-size: calc(36 * var(--s));
+  line-height: 1.32;
+  color: #8b8b8b;
+  white-space: nowrap;
+}
+
+.title {
+  font-size: calc(128 * var(--s));
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap; /* the deck's own line breaks */
+}
+
+.text {
+  font-weight: 400;
+}
+
+.red {
+  color: #f93636;
+}
+
+.it {
+  font-style: italic;
+}
+
+.b {
+  font-weight: 700;
+}
+
+.green {
+  color: #33a433;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- cover / thank you ---------- */
+
+.bigLine {
+  overflow: hidden;
+  /* room for the italic's overhang so the clip doesn't nick it */
+  padding-right: calc(40 * var(--s));
+}
+
+.rise {
+  display: block;
+  font-size: calc(200 * var(--s));
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.coverName {
+  font-size: calc(64 * var(--s));
+  font-weight: 300;
+  line-height: 1.32;
+  white-space: nowrap;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: calc(571 * var(--s)) calc(624 * var(--s)) calc(476 * var(--s)) 1fr;
+  color: #8b8b8b;
+}
+
+.meta dt {
+  font-size: calc(24 * var(--s));
+  font-weight: 600;
+  line-height: 1.32;
+  text-transform: uppercase;
+}
+
+.meta dd {
+  font-size: calc(40 * var(--s));
+  line-height: 1.2;
+  white-space: pre-line;
+}
+
+.para {
+  overflow: visible;
+}
+
+/* ---------- diagram pieces ---------- */
+
+.box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: calc(2 * var(--s)) solid currentColor;
+  font-size: calc(32 * var(--s));
+  line-height: 1.32;
+  white-space: nowrap;
+}
+
+.redBox {
+  color: #f93636;
+}
+
+.stage svg {
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+}
+
+.redLine {
+  color: #f93636;
+}
+
+.num {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: calc(2.12 * var(--s)) solid currentColor;
+  border-radius: 50%;
+  font-size: calc(34 * var(--s));
+  font-style: italic;
+  line-height: 1;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(49 * var(--s));
+  list-style: none;
+  padding: 0;
+}
+
+.list li {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(38 * var(--s));
+}
+
+.list .num {
+  flex: none;
+  margin-top: calc(-0.5 * var(--s));
+}
+
+.listText {
+  flex: 1;
+  padding-top: calc(12 * var(--s));
+  font-size: calc(36 * var(--s));
+  line-height: 1.32;
+}
+
+/* ---------- pictures ---------- */
+
+.photo {
+  display: block;
+  object-fit: cover;
+  user-select: none;
+}
+
+.logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.logos > .logo {
+  position: absolute;
+}
+
+/* ---------- CrowdVolt phones (TicketmasterPhones, out of its case-study box) ---------- */
+
+.phones > div {
+  justify-content: flex-start;
+}
+
+.phones {
+  --proto-h: 100000px; /* never shrink: the slide sizes them (--pu) */
+}
+
+.spread > div {
+  justify-content: space-around;
+}
+
+.phones > div {
+  align-items: flex-start;
+  gap: var(--gap);
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+/* ---------- footer: section · MATTHEW HOPE · CROWDVOLT · 2026 (deck: Regular 20, grey) ---------- */
+
+.footer {
+  position: absolute;
+  bottom: 40px;
+  left: max(40px, (100vw - 1840 * var(--s)) / 2);
+  width: calc(1840 * var(--s));
+  display: flex;
+  justify-content: space-between;
+  font-size: max(11px, calc(20 * var(--s)));
+  line-height: 1.34;
+  letter-spacing: -0.005em;
+  color: #8b8b8b;
+  pointer-events: none;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.footer[data-on="false"] {
+  opacity: 0;
+}
+
+.footer > :first-child {
+  min-width: 8em;
+}
+
+/* ================= motion ================= */
+
+/* arriving: each piece rises into place in turn (--d), lines wipe on in reading order */
+.in .a {
+  animation: aIn 900ms var(--ease-intro) calc(120ms + var(--d, 0) * 70ms) both;
+}
+
+.in .wipe {
+  animation: wipe 800ms var(--ease-in-out) calc(160ms + var(--d, 0) * 70ms) both;
+}
+
+.in .wipeRtl {
+  animation-name: wipeRtl;
+}
+
+.in .rise {
+  animation: rise 1000ms var(--ease-intro) calc(80ms + var(--d, 0) * 90ms) both;
+}
+
+/* the logo cluster keeps a gentle float once it's in */
+.in .logo {
+  animation:
+    aIn 900ms var(--ease-intro) calc(120ms + var(--d, 0) * 70ms) both,
+    bob var(--float, 3.4s) var(--ease-in-out) calc(1s + var(--d, 0) * 70ms) infinite alternate;
+}
+
+/* leaving: quicker than arriving, a short drift the other way */
+.out {
+  pointer-events: none;
+  animation: out 280ms var(--ease-out) forwards;
+}
+
+.footLabel {
+  animation: fade 500ms var(--ease-out) both;
+}
+
+@keyframes aIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--dir) * 28 * var(--s)));
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+
+@keyframes wipeRtl {
+  from {
+    clip-path: inset(-20% 0 -20% 100%);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes bob {
+  from {
+    translate: 0 calc(-5 * var(--s));
+  }
+  to {
+    translate: 0 calc(5 * var(--s));
+  }
+}
+
+@keyframes out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--dir) * -16 * var(--s)));
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .in .a,
+  .in .wipe,
+  .in .rise,
+  .in .logo {
+    animation: fade 500ms ease both;
+  }
+
+  .out {
+    animation: fade 200ms ease reverse forwards;
+  }
+}

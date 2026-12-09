@@ -49,29 +49,6 @@
   --s: calc(100cqw / 1920);
 }
 
-.dark .slide {
-  cursor: pointer;
-}
-
-.img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  -webkit-user-drag: none;
-}
-
-/* CrowdVolt slides stack and crossfade */
-.frame {
-  opacity: 0;
-  transition: opacity 260ms var(--ease-out);
-}
-
-.frame[data-on="true"] {
-  opacity: 1;
-}
-
 /* ---------- 25Madison placeholder ---------- */
 
 .soon {
@@ -99,99 +76,9 @@
   color: rgba(40, 40, 40, 0.6);
 }
 
-/* ---------- overview ---------- */
-
-.overview {
-  position: fixed;
+/* the CrowdVolt slides fill the window; a click moves on (left third: back) */
+.deck {
+  position: absolute;
   inset: 0;
-  z-index: 2;
-  overflow-y: auto;
-  background: #191919;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity var(--dur-exit) var(--ease-out),
-    visibility 0s linear var(--dur-exit);
-}
-
-.overview[data-on="true"] {
-  opacity: 1;
-  visibility: visible;
-  transition:
-    opacity 320ms var(--ease-out),
-    visibility 0s;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 40px 24px;
-  padding: 40px 40px 96px;
-}
-
-.thumb {
-  display: grid;
-  gap: 12px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: rgba(237, 236, 233, 0.5);
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
   cursor: pointer;
-}
-
-.thumb img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  display: block;
-  outline: 1.5px solid transparent;
-  outline-offset: 4px;
-  transition: outline-color var(--dur-hover) var(--ease-out);
-}
-
-.thumb[data-current="true"] {
-  color: #edece9;
-}
-
-.thumb[data-current="true"] img {
-  outline-color: #edece9;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .thumb:hover {
-    color: #edece9;
-  }
-}
-
-.overview[data-on="true"] .thumb {
-  animation: thumbIn 480ms var(--ease-intro) both;
-}
-
-@keyframes thumbIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-@media (max-width: 767px) {
-  .grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 24px 12px;
-    padding: 20px 20px 96px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .overview[data-on="true"] .thumb {
-    animation-name: fadeIn;
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
 }

@@ -3,47 +3,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./CaseStudyDeck.module.css";
 import Landing from "./CaseStudyLanding";
+import CrowdVoltSlides, { SLIDES } from "./CrowdVoltSlides";
 
 /**
  * hopesgrocer.com/casestudy — the interview presenter. Opens on the deck's title slide (the
  * tomatoes) with two pills under "Portfolio Slide Deck": 1 (white) → 25Madison (still to be
- * built), 2 (ink) → the CrowdVolt case study. Every slide is a 1920×1080 render from Figma Slides
- * (r3rMWYUcp2aXOS6PhlEjSD, public/casestudy/slide-NN.webp), shown borderless and centred on a page
- * the colour of the slide's own background.
+ * built), 2 (ink) → the CrowdVolt case study, its slides built as elements (CrowdVoltSlides) on
+ * the deck's own #191919.
  *
- * Keys: → / space next · ← back · esc home (or closes the overview) · G overview · F full screen ·
+ * Keys: → / space next · ← back · esc home · F full screen ·
  * on the opening page 1 / 2 pick a case study. No on-screen controls for now. The address keeps the place (#crowdvolt/4), so a
  * refresh mid-interview lands on the same slide.
  */
 
 type View = "home" | "crowdvolt" | "25madison";
 
-// CrowdVolt, in deck order (Figma slides 4–21); the label is the slide's own kicker
-const CROWDVOLT = [
-  "Title",
-  "Context",
-  "The problem",
-  "The problem",
-  "A shift",
-  "Goals",
-  "Understanding the problem",
-  "Iteration 1",
-  "Iteration 1",
-  "Iteration 2",
-  "Iteration 3",
-  "Iteration 3",
-  "Iteration 3",
-  "Iteration 4",
-  "Final designs",
-  "Post-launch care",
-  "What I learned",
-  "Thank you",
-].map((label, i) => ({ label, src: `/casestudy/slide-${String(i + 1).padStart(2, "0")}.webp` }));
+const COUNT = SLIDES.length;
 
 function readHash(): { view: View; index: number } {
   const [view, n] = window.location.hash.replace(/^#/, "").split("/");
   if (view === "crowdvolt") {
-    const i = Math.min(Math.max((parseInt(n, 10) || 1) - 1, 0), CROWDVOLT.length - 1);
+    const i = Math.min(Math.max((parseInt(n, 10) || 1) - 1, 0), COUNT - 1);
     return { view, index: i };
   }
   if (view === "25madison") return { view, index: 0 };
@@ -53,7 +33,6 @@ function readHash(): { view: View; index: number } {
 export default function CaseStudyDeck() {
   const [view, setView] = useState<View>("home");
   const [index, setIndex] = useState(0);
-  const [overview, setOverview] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
   // restore the place from the address, and follow back / forward
@@ -62,7 +41,6 @@ export default function CaseStudyDeck() {
       const h = readHash();
       setView(h.view);
       setIndex(h.index);
-      setOverview(false);
     };
     sync();
     window.addEventListener("hashchange", sync);
@@ -78,13 +56,12 @@ export default function CaseStudyDeck() {
     else window.history.pushState(null, "", url);
     setView(v);
     setIndex(i);
-    setOverview(false);
   }, []);
 
   const step = useCallback(
     (d: number) => {
       if (view !== "crowdvolt") return;
-      const i = Math.min(Math.max(index + d, 0), CROWDVOLT.length - 1);
+      const i = Math.min(Math.max(index + d, 0), COUNT - 1);
       if (i !== index) go("crowdvolt", i);
     },
     [view, index, go],
@@ -107,13 +84,10 @@ export default function CaseStudyDeck() {
       }
       if (k === "Escape") {
         e.preventDefault();
-        if (overview) setOverview(false);
-        else go("home");
+        go("home");
         return;
       }
       if (view !== "crowdvolt") return;
-      if (k === "g" || k === "G") return setOverview((o) => !o);
-      if (overview) return;
       if (k === "ArrowRight" || k === "ArrowDown" || k === " " || k === "PageDown" || k === "Enter") {
         e.preventDefault();
         step(1);
@@ -121,11 +95,11 @@ export default function CaseStudyDeck() {
         e.preventDefault();
         step(-1);
       } else if (k === "Home") go("crowdvolt", 0);
-      else if (k === "End") go("crowdvolt", CROWDVOLT.length - 1);
+      else if (k === "End") go("crowdvolt", COUNT - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [view, overview, step, go]);
+  }, [view, step, go]);
 
   // a click on the slide moves on; the left third goes back
   const onStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -168,58 +142,24 @@ export default function CaseStudyDeck() {
         </div>
       </section>
 
-      {/* 2 — CrowdVolt */}
+      {/* 2 — CrowdVolt: the deck's slides built as elements (CrowdVoltSlides) */}
       <section
         className={`${styles.layer} ${styles.dark}`}
         data-on={view === "crowdvolt"}
         aria-hidden={view !== "crowdvolt"}
       >
         <div
-          className={styles.slide}
+          className={styles.deck}
           onClick={onStageClick}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
           role="region"
           aria-roledescription="slide deck"
-          aria-label={`CrowdVolt case study, slide ${index + 1} of ${CROWDVOLT.length}`}
+          aria-label={`CrowdVolt case study, slide ${index + 1} of ${COUNT}`}
         >
-          {view === "crowdvolt" &&
-            CROWDVOLT.map((s, i) => (
-              <img
-                key={s.src}
-                className={`${styles.img} ${styles.frame}`}
-                data-on={i === index}
-                src={s.src}
-                alt={i === index ? `${s.label} — slide ${i + 1}` : ""}
-                decoding="async"
-                draggable={false}
-              />
-            ))}
+          {view === "crowdvolt" && <CrowdVoltSlides index={index} />}
         </div>
       </section>
-
-      {/* overview: every CrowdVolt slide, click one to jump there */}
-      {view === "crowdvolt" && (
-        <div className={styles.overview} data-on={overview} aria-hidden={!overview}>
-          <div className={styles.grid}>
-            {CROWDVOLT.map((s, i) => (
-              <button
-                key={s.src}
-                type="button"
-                className={styles.thumb}
-                data-current={i === index}
-                onClick={() => go("crowdvolt", i)}
-                tabIndex={overview ? 0 : -1}
-              >
-                <img src={s.src} alt="" loading="lazy" />
-                <span>
-                  {String(i + 1).padStart(2, "0")} · {s.label}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </main>
   );
 }

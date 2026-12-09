@@ -1,0 +1,895 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element */
+import { Fragment, useEffect, useRef, useState } from "react";
+import TicketmasterPhones from "./TicketmasterPhones";
+import st from "./CrowdVoltSlides.module.css";
+
+/**
+ * The CrowdVolt case study for /casestudy, built from the portfolio deck (Figma Slides
+ * r3rMWYUcp2aXOS6PhlEjSD, slides 4–21) as real elements — type, boxes, lines, the logo cluster, the
+ * sketch photos and the CrowdVolt phone screens (TicketmasterPhones, already rebuilt in code).
+ *
+ * Every slide is laid out in the deck's own coordinates (1920 × 1080, content from x/y 40) on a
+ * stage that keeps a fixed 40px margin to the window and scales everything inside by --s
+ * (1 deck px). Elements rise in one after another (--d = their order); lines and connectors wipe
+ * on in reading order; the outgoing slide fades away quicker than the new one arrives. Direction
+ * (--dir) flips the rise when going back.
+ */
+
+type Screens = React.ComponentProps<typeof TicketmasterPhones>["screens"];
+type CSS = React.CSSProperties & Record<`--${string}`, string | number>;
+
+const O = 40; // the deck's margin: deck coords → stage coords
+const s = (n: number) => `calc(${n} * var(--s))`;
+const at = (x: number, y: number, w?: number, h?: number): CSS => ({
+  left: s(x - O),
+  top: s(y - O),
+  ...(w !== undefined ? { width: s(w) } : {}),
+  ...(h !== undefined ? { height: s(h) } : {}),
+});
+const d = (n: number): CSS => ({ "--d": n });
+
+// ── inline text styles ───────────────────────────────────────────────────────────────
+const Red = ({ children, i = true }: { children: React.ReactNode; i?: boolean }) => (
+  <span className={`${st.red} ${i ? st.it : ""}`}>{children}</span>
+);
+const B = ({ children }: { children: React.ReactNode }) => <strong className={st.b}>{children}</strong>;
+
+// ── building blocks ────────────────────────────────────────────────────────────────
+function Kicker({ children, x = 40, o = 0 }: { children: React.ReactNode; x?: number; o?: number }) {
+  return (
+    <p className={`${st.a} ${st.kicker}`} style={{ ...at(x, 41), ...d(o) }}>
+      {children}
+    </p>
+  );
+}
+
+function Title({ children, w, y = 111, o = 1 }: { children: React.ReactNode; w: number; y?: number; o?: number }) {
+  return (
+    <h2 className={`${st.a} ${st.title}`} style={{ ...at(40, y, w), ...d(o) }}>
+      {children}
+    </h2>
+  );
+}
+
+function Text({
+  children,
+  x,
+  y,
+  w,
+  size = 48,
+  lh = 1.32,
+  color,
+  weight,
+  italic,
+  nowrap,
+  o,
+}: {
+  children: React.ReactNode;
+  x: number;
+  y: number;
+  w: number;
+  size?: number;
+  lh?: number;
+  color?: string;
+  weight?: number;
+  italic?: boolean;
+  nowrap?: boolean;
+  o: number;
+}) {
+  return (
+    <p
+      className={`${st.a} ${st.text}`}
+      style={{
+        ...at(x, y, w),
+        ...d(o),
+        fontSize: s(size),
+        lineHeight: lh,
+        color,
+        fontWeight: weight,
+        fontStyle: italic ? "italic" : undefined,
+        whiteSpace: nowrap ? "nowrap" : undefined,
+      }}
+    >
+      {children}
+    </p>
+  );
+}
+
+function Box({
+  children,
+  x,
+  y,
+  w,
+  red,
+  o,
+}: {
+  children: React.ReactNode;
+  x: number;
+  y: number;
+  w: number;
+  red?: boolean;
+  o: number;
+}) {
+  return (
+    <div className={`${st.a} ${st.box} ${red ? st.redBox : ""}`} style={{ ...at(x, y, w, 70), ...d(o) }}>
+      {children}
+    </div>
+  );
+}
+
+/** a straight connector; draws on left to right. `arrow` puts a head on its right end */
+function Line({
+  x,
+  y,
+  w,
+  o,
+  red,
+  arrow,
+  sw = 2,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  o: number;
+  red?: boolean;
+  arrow?: boolean;
+  sw?: number;
+}) {
+  return (
+    <svg
+      className={`${st.wipe} ${red ? st.redLine : ""}`}
+      style={{ ...at(x, y - 10, w, 20), ...d(o) }}
+      viewBox={`0 0 ${w} 20`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path d={`M0 10H${w}`} strokeWidth={sw} />
+      {arrow && <path d={`M${w - 11} 2L${w} 10L${w - 11} 18`} strokeWidth={sw} />}
+    </svg>
+  );
+}
+
+/** an elbow connector, Figma's own vector path in its own box */
+function Path({
+  x,
+  y,
+  w,
+  h,
+  path,
+  o,
+  color,
+  sw = 2,
+  className = "",
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  path: string;
+  o: number;
+  color?: string;
+  sw?: number;
+  className?: string;
+}) {
+  return (
+    <svg
+      className={`${st.wipe} ${className}`}
+      style={{ ...at(x, y, w, h), ...d(o), color }}
+      viewBox={`0 0 ${w} ${h}`}
+      aria-hidden="true"
+    >
+      <path d={path} strokeWidth={sw} />
+    </svg>
+  );
+}
+
+function Num({ n, x, y, o, green }: { n: number; x: number; y: number; o: number; green?: boolean }) {
+  return (
+    <span className={`${st.a} ${st.num} ${green ? st.green : ""}`} style={{ ...at(x, y, 72, 72), ...d(o) }}>
+      {n}
+    </span>
+  );
+}
+
+/** the deck's numbered annotation lists (circle, then the point); they flow, so a long point
+    pushes the next one down instead of running into it */
+function List({
+  x,
+  y,
+  w = 680,
+  items,
+  o,
+  light,
+}: {
+  x: number;
+  y: number;
+  w?: number;
+  items: { t: React.ReactNode; green?: boolean }[];
+  o: number;
+  light?: boolean;
+}) {
+  return (
+    <ol className={st.list} style={at(x, y, w)}>
+      {items.map((it, i) => (
+        <li
+          key={i}
+          className={`${st.a} ${it.green ? st.green : ""}`}
+          style={d(o + i)}
+        >
+          <span className={st.num} style={{ width: s(72), height: s(72) }}>
+            {i + 1}
+          </span>
+          <span className={st.listText} style={{ fontWeight: light ? 300 : 400 }}>
+            {it.t}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** three numbered points across the slide (circles at 463, text at ~560) */
+function Three({ items, y = 463, o }: { items: React.ReactNode[]; y?: number; o: number }) {
+  const xs = [40, 663, 1294];
+  return (
+    <>
+      {items.map((t, i) => (
+        <Fragment key={i}>
+          <Num n={i + 1} x={xs[i]} y={y} o={o + i} />
+          <Text x={xs[i] === 1294 ? 1293 : xs[i]} y={y + (i === 0 ? 99 : 94)} w={497} o={o + i}>
+            {t}
+          </Text>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** CrowdVolt phone screens (built in code), sized so the tallest is `h` deck px */
+function Phones({
+  x,
+  y,
+  h,
+  screens,
+  gap,
+  o,
+  spread,
+}: {
+  x: number;
+  y: number;
+  h: number;
+  screens: Screens;
+  gap: number;
+  o: number;
+  /** lay the screens out across this width (deck px), evenly around each */
+  spread?: number;
+}) {
+  const tall = Math.max(
+    ...screens.map((sc) => (sc.startsWith("status") ? 981 : sc.startsWith("final") ? 790 : 873)),
+  );
+  return (
+    <div
+      className={`${st.a} ${st.phones} ${spread ? st.spread : ""}`}
+      style={{ ...at(x, y, spread), ...d(o), "--pu": `calc(var(--s) * ${h / tall})`, "--gap": s(gap) } as CSS}
+    >
+      <TicketmasterPhones screens={screens} />
+    </div>
+  );
+}
+
+/** the deck's outlined parallelogram (Figma path, 308 × 141, 4 stroke, rounded joins) */
+function Para({ x, y, o }: { x: number; y: number; o: number }) {
+  return (
+    <svg className={`${st.wipe} ${st.para}`} style={{ ...at(x, y, 308, 141), ...d(o) }} viewBox="-2 -2 312 145" aria-hidden="true">
+      <path d="M67 0H308L241 141H0L67 0Z" strokeWidth={4} />
+    </svg>
+  );
+}
+
+/** a cover line that rises out of its own baseline */
+function Big({ children, x, y, w = 1857, weight, italic, o }: { children: React.ReactNode; x: number; y: number; w?: number; weight: number; italic?: boolean; o: number }) {
+  return (
+    <p className={st.bigLine} style={{ ...at(x, y, w, 180) }}>
+      <span className={st.rise} style={{ ...d(o), fontWeight: weight, fontStyle: italic ? "italic" : undefined }}>
+        {children}
+      </span>
+    </p>
+  );
+}
+
+/** counts up to its number when the slide arrives */
+function CountUp({ to }: { to: number }) {
+  const [n, setN] = useState(0);
+  const raf = useRef(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setN(to);
+      return;
+    }
+    const start = performance.now() + 450;
+    const dur = 1400;
+    const tick = (now: number) => {
+      const t = Math.min(Math.max((now - start) / dur, 0), 1);
+      setN(Math.round(to * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf.current);
+  }, [to]);
+  return <span className={st.tabular}>{n}</span>;
+}
+
+// the transfer rows' boxes (frame at x 420, boxes 63 apart)
+const ROW = [
+  { label: "Seller’s Wallet", w: 248 },
+  { label: "Open Ticketmaster", w: 322 },
+  { label: "Find Ticket", w: 205 },
+  { label: "Input Info", w: 184 },
+  { label: "Buyer’s Wallet", w: 251 },
+];
+function FlowRow({ y, redSteps, o }: { y: number; redSteps?: boolean; o: number }) {
+  let x = 420;
+  const out: React.ReactNode[] = [];
+  ROW.forEach((b, i) => {
+    const red = redSteps && i >= 1 && i <= 3;
+    out.push(
+      <Box key={b.label} x={x} y={y} w={b.w} red={red} o={o + i * 2}>
+        {b.label}
+      </Box>,
+    );
+    x += b.w;
+    if (i < ROW.length - 1) {
+      const redLine = redSteps && i >= 1 && i <= 2;
+      out.push(<Line key={`l${i}`} x={x} y={y + 35} w={63} o={o + i * 2 + 1} red={redLine} arrow={i === ROW.length - 2} />);
+      x += 63;
+    }
+  });
+  return <>{out}</>;
+}
+
+// ── the slides ──────────────────────────────────────────────────────────────────────
+export type Slide = { label: string; section?: string; el: () => React.ReactElement };
+
+export const SLIDES: Slide[] = [
+  {
+    label: "Title",
+    el: () => (
+      <>
+        <Big x={31} y={20} weight={500} o={0}>
+          MAKING MANUAL
+        </Big>
+        <Para x={117} y={219} o={3} />
+        <Big x={425} y={200} w={1460} weight={600} italic o={1}>
+          TICKET RESALE
+        </Big>
+        <Big x={31} y={380} weight={600} o={2}>
+          MAKE SENSE
+        </Big>
+        <Para x={1232} y={391} o={4} />
+        <Para x={1248} y={407} o={5} />
+        <p className={`${st.a} ${st.coverName}`} style={{ ...at(31, 615, 480, 84), ...d(5) }}>
+          MATTHEW HOPE
+        </p>
+        <Line x={573} y={657} w={272} o={6} />
+        <p className={`${st.a} ${st.coverName}`} style={{ ...at(907, 615, 381, 84), ...d(7) }}>
+          CROWDVOLT
+        </p>
+        <dl className={st.meta} style={at(31, 879, 1857, 157)}>
+          {[
+            ["Role", "Product Design Intern"],
+            ["Collaborators", "Individual with supervision"],
+            ["Tools", "Figma\nClaude Code\nPostHog"],
+            ["Timeline", "Jun 2026,\n1 week"],
+          ].map(([k, v], i) => (
+            <div key={k} className={st.a} style={d(8 + i)}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </>
+    ),
+  },
+  {
+    label: "Context",
+    section: "CONTEXT",
+    el: () => (
+      <>
+        <Kicker>CONTEXT</Kicker>
+        <Text x={40} y={111} w={810} size={36} o={1}>
+          CrowdVolt is a bid–ask marketplace for electronic music, where fans buy and sell tickets directly
+          between their <Red>external ticket wallets.</Red>
+        </Text>
+        <div className={st.logos} style={at(203, 373, 483, 486)}>
+          {[
+            { src: "logo-4", alt: "AXS", x: 206, y: 373, w: 158 },
+            { src: "logo-2", alt: "Ticketing app", x: 528, y: 435, w: 158 },
+            { src: "logo-crowdvolt", alt: "CrowdVolt", x: 307, y: 484, w: 260 },
+            { src: "logo-3", alt: "Ticketmaster", x: 203, y: 700, w: 160 },
+            { src: "logo-5", alt: "Ticketing app", x: 528, y: 701, w: 158 },
+          ].map((l, i) => (
+            <span
+              key={l.src}
+              className={`${st.a} ${st.logo}`}
+              style={{
+                left: s(l.x - 203),
+                top: s(l.y - 373),
+                width: s(l.w),
+                height: s(l.w),
+                ...d(2 + i),
+                "--float": `${3.2 + i * 0.35}s`,
+              } as CSS}
+            >
+              <img src={`/casestudy/crowdvolt/${l.src}.webp`} alt={l.alt} draggable={false} />
+            </span>
+          ))}
+        </div>
+        <Kicker x={960} o={3}>
+          SUMMARY
+        </Kicker>
+        <Text x={960} y={111} w={848} size={36} o={4}>
+          CrowdVolt does not hold its own ticket inventory. When primary sellers like <Red>Ticketmaster</Red>{" "}
+          require a manual transfer, sellers would need to exit the app and work a complicated system.
+        </Text>
+        <Text x={960} y={373} w={848} size={36} o={5}>
+          I intercept to create a manual ticket transfer flow that prioritizes{" "}
+          <Red>efficiency, ease of use, and trust.</Red>
+        </Text>
+      </>
+    ),
+  },
+  {
+    label: "The problem",
+    section: "CONTEXT",
+    el: () => (
+      <>
+        <Kicker>THE PROBLEM</Kicker>
+        <Title w={1730}>
+          AUTO-TRANSFER
+          <br />
+          IS THE GOLD STANDARD
+        </Title>
+        <Text x={40} y={374} w={1730} lh={1} o={2}>
+          (that doesn’t always happen)
+        </Text>
+        <Text x={40} y={646} w={340} size={32} weight={500} o={3}>
+          AUTO TRANSFER
+        </Text>
+        <Box x={420} y={632} w={248} o={4}>
+          Seller’s Wallet
+        </Box>
+        <Line x={668} y={667} w={276} o={5} />
+        <Text x={960} y={651} w={360} size={24} italic nowrap o={6}>
+          (never leaving the CrowdVolt app)
+        </Text>
+        <Line x={1340} y={667} w={289} o={7} arrow />
+        <Box x={1629} y={632} w={251} o={8}>
+          Buyer’s Wallet
+        </Box>
+        <Text x={40} y={812} w={340} size={32} weight={500} o={9}>
+          MANUAL TRANSFER
+        </Text>
+        <FlowRow y={784} redSteps o={10} />
+      </>
+    ),
+  },
+  {
+    label: "The problem",
+    section: "CONTEXT",
+    el: () => (
+      <>
+        <Kicker>THE PROBLEM</Kicker>
+        <Title w={1544}>
+          MANUAL TRANSFERS ON
+          <br />
+          TICKETMASTER MEAN
+        </Title>
+        <Three
+          o={2}
+          items={[
+            <>
+              Sellers leave CrowdVolt
+              <br />
+              to complete the sale
+            </>,
+            "Every transfer looks different depending on quantity",
+            "Ticketmaster only sells in bundles they arrive in (if one transfer contains 6, they can only be sold as 6)",
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    label: "A shift",
+    section: "CONTEXT",
+    el: () => (
+      <>
+        <Kicker>A SHIFT</Kicker>
+        <Title w={1544}>
+          A NEED FOR A NEW FLOW
+          <br />
+          TO REDUCE ERRORS
+        </Title>
+        <Text x={40} y={498} w={360} size={32} weight={500} o={2}>
+          CURRENT FLOW
+        </Text>
+        <FlowRow y={470} o={3} />
+        <Text x={40} y={699} w={360} size={32} weight={500} o={12}>
+          PROPOSED FLOW
+        </Text>
+        <Path x={1147} y={540} w={330} h={145} path="M330 0V66H0V145" sw={3} className={st.redLine} o={13} />
+        <Box x={984} y={685} w={337} red o={14}>
+          CrowdVolt Inventory
+        </Box>
+        <Path x={1320} y={540} w={431} h={181} path="M0 179.5H431V0M423 9.5L431 0L439 9.5" sw={3} className={st.redLine} o={15} />
+        <Text x={1350} y={755} w={500} size={24} o={16}>
+          Quantity control
+          <br />
+          Increased safety
+          <br />
+          Mitigates errors with cancelled/changed events
+          <br />
+          Avoids direct user-user contact
+        </Text>
+      </>
+    ),
+  },
+  {
+    label: "Goals",
+    section: "CONTEXT",
+    el: () => (
+      <>
+        <Kicker>GOALS</Kicker>
+        <Text x={40} y={111} w={718} o={1}>
+          How might we create this new flow in a way that informs and directs users to do a manual transfer that
+          is{" "}
+          <span className={`${st.red} ${st.it}`} style={{ fontWeight: 500 }}>
+            efficient, easily understood, and maximizes their chances of getting tickets sold?
+          </span>
+        </Text>
+        <Path
+          x={260}
+          y={352}
+          w={1328}
+          h={306}
+          path="M0 306V254.62H664M1328 306V254.62H664M664 254.62V306V0H536.54"
+          sw={3}
+          color="#2f2f2f"
+          className={st.wipeRtl}
+          o={5}
+        />
+        <Path x={797} y={339} w={11} h={28} path="M11 0L0 14L11 27.5" sw={3} color="#434343" o={7} />
+        <Text x={960} y={540} w={352} size={32} weight={300} italic color="#2f2f2f" o={6}>
+          (user pain point to goals)
+        </Text>
+        <Text x={40} y={695} w={497} size={36} color="#2f2f2f" o={2}>
+          Sellers leave CrowdVolt
+          <br />
+          to complete the sale
+        </Text>
+        <Text x={711} y={690} w={497} size={36} color="#2f2f2f" o={3}>
+          Every transfer looks different depending on quantity
+        </Text>
+        <Text x={1383} y={690} w={497} size={36} color="#2f2f2f" o={4}>
+          Ticketmaster only sells in bundles they arrive in (if one transfer contains 6, they can only be sold as 6)
+        </Text>
+      </>
+    ),
+  },
+  {
+    label: "Understanding the problem",
+    section: "DESIGN",
+    el: () => (
+      <>
+        <Kicker>UNDERSTANDING THE PROBLEM</Kicker>
+        <Title w={1544}>
+          DRAWING, SKETCHING,
+          <br />
+          TALKING
+        </Title>
+        {[40, 980].map((x, i) => (
+          <img
+            key={x}
+            className={`${st.a} ${st.photo}`}
+            style={{ ...at(x, 434, 900, 511), ...d(2 + i) }}
+            src={`/casestudy/crowdvolt/sketch-${i + 1}.webp`}
+            alt="Paper sketches of the manual transfer flow"
+            draggable={false}
+          />
+        ))}
+      </>
+    ),
+  },
+  {
+    label: "Iteration 1",
+    section: "DESIGN",
+    el: () => (
+      <>
+        <Kicker>ITERATION 1</Kicker>
+        <Phones x={40} y={116} h={858} gap={48} screens={["explore-4", "explore-6"]} o={1} />
+        <List
+          x={1043}
+          y={274}
+          light
+          o={3}
+          items={[
+            { t: <>Visual based UI to increase <B>user understanding</B></> },
+            { t: <>Giving users <B>full autonomy</B> over their tickets</> },
+            { t: <>Adding <B>intentional friction</B> to make sure users understand</>, green: true },
+            { t: "Making sure users understand how manual transfers work" },
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    label: "Iteration 1",
+    section: "DESIGN",
+    el: () => (
+      <>
+        <Kicker>ITERATION 1</Kicker>
+        <Title w={1880}>
+          DESIGNING FOR 1PM <Red>AND</Red>
+          <Red i={false}> 1AM</Red>
+        </Title>
+        <Text x={40} y={326} w={916} o={2}>
+          Full autonomy and comprehension seem intuitive, but what about
+        </Text>
+        <Three y={525} o={3} items={["Sellers at a crowded venue", "Sellers who are a few drinks in", "Sellers who have to sell quickly"]} />
+      </>
+    ),
+  },
+  {
+    label: "Iteration 2",
+    section: "DESIGN",
+    el: () => (
+      <>
+        <Kicker>ITERATION 2</Kicker>
+        <Phones x={40} y={139} h={801} gap={75} screens={["final-sell", "final-delivery"]} o={1} />
+        <List
+          x={1086}
+          y={274}
+          o={3}
+          items={[
+            { t: "Simplified visual artifacts to improve visual hierarchy", green: true },
+            { t: <>Removal of custom grouping to <B>avoid unnecessary decision making</B></>, green: true },
+            { t: <>Intentional friction to ensure <B>user comprehension</B></>, green: true },
+            { t: <>Direct and <B>plain language</B> to give users needed information</>, green: true },
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    label: "Iteration 3",
+    section: "DESIGN",
+    el: () => (
+      <>
+        <Kicker>ITERATION 3</Kicker>
+        <Title w={1788}>
+          A HUGE KNOWLEDGE GAP
+          <br />
+          STILL EXISTS: FEEDBACK FOR
+          <br />
+          THE USERS
+        </Title>
+        <Text x={40} y={516} w={1730} lh={1} color="#5a5a5a" o={2}>
+          Crucial to maintain trust and reduce user error
+        </Text>
+        <Box x={40} y={719} w={402} o={3}>
+          Conduct manual transfer
+        </Box>
+        <Line x={442} y={754} w={202} o={4} />
+        <Box x={644} y={719} w={249} red o={5}>
+          Success/Error
+        </Box>
+        <Path x={894} y={693} w={291} h={134} path="M0 65.5H178V0M178 0H290.5M178 0V133.5H290.5" o={6} />
+        <Box x={1184} y={649} w={147} o={7}>
+          Payout
+        </Box>
+        <Box x={1184} y={789} w={250} o={8}>
+          Transfer failed
+        </Box>
+      </>
+    ),
+  },
+  {
+    label: "Iteration 3",
+    section: "DESIGN",
+    el: () => (
+      <>
+        <Kicker>ITERATION 3</Kicker>
+        <Phones x={42} y={100} h={860} gap={0} screens={["status-one"]} o={1} />
+        <List
+          x={847}
+          y={344}
+          o={3}
+          items={[
+            { t: "Prompting seller to complete this flow as fast as possible", green: true },
+            { t: <>Transfer instructions accessible at any time to <B>increase information availability</B></>, green: true },
+            { t: <>Ticket transfer status as user feedback to <B>increase trust</B></>, green: true },
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    label: "Iteration 3",
+    section: "DESIGN",
+    el: () => (
+      <>
+        <Kicker>ITERATION 3</Kicker>
+        <Title w={1788}>
+          A FEEDBACK CENTER SHOULD
+          <br />
+          BE COMPREHENSIVE
+        </Title>
+        <Text x={40} y={389} w={1346} lh={1} o={2}>
+          This is not a mandatory step but ensures there is something users can always look back on
+        </Text>
+        <Box x={50} y={584} w={291} o={3}>
+          Transfer initiation
+        </Box>
+        <Line x={341} y={619} w={352} sw={3} arrow o={4} />
+        <Text x={745} y={592} w={1100} lh={1.1} o={5}>
+          Quick and easy to follow
+        </Text>
+        <Box x={50} y={753} w={417} o={6}>
+          Feedback and completion
+        </Box>
+        <Line x={467} y={788} w={226} sw={3} arrow o={7} />
+        <Text x={745} y={761} w={1100} lh={1.1} o={8}>
+          Comprehensive, directing, and reassuring
+        </Text>
+      </>
+    ),
+  },
+  {
+    label: "Iteration 4",
+    section: "DESIGN",
+    el: () => (
+      <>
+        <Kicker>ITERATION 4</Kicker>
+        <Phones x={40} y={104} h={874} gap={0} screens={["status-batch"]} o={1} />
+        <List
+          x={847}
+          y={272}
+          o={3}
+          items={[
+            { t: "Prompt seller to complete this flow as fast as possible", green: true },
+            { t: <>Transfer instructions accessible at any time to <B>increase information availability</B></>, green: true },
+            { t: <>Simplified visual hierarchy to <B>avoid divided user attention</B></>, green: true },
+            { t: <>Hyper specific error message to <B>push users to required action</B></>, green: true },
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    label: "Final designs",
+    section: "DESIGN",
+    el: () => (
+      <>
+        <Kicker>FINAL DESIGNS</Kicker>
+        <Phones x={372} y={104} h={749} gap={23} spread={1175} screens={["final-sell", "final-delivery", "status-batch"]} o={1} />
+        <Box x={394} y={876} w={320} o={3}>
+          Choose how to sell
+        </Box>
+        <Line x={713} y={911} w={129} o={4} />
+        <Box x={842} y={876} w={233} o={5}>
+          Send Tickets
+        </Box>
+        <Line x={1075} y={912} w={173} o={6} />
+        <Box x={1248} y={876} w={236} o={7}>
+          Check status
+        </Box>
+      </>
+    ),
+  },
+  {
+    label: "Post-launch care",
+    section: "DESIGN",
+    el: () => (
+      <>
+        <Kicker>POST-LAUNCH CARE</Kicker>
+        <Title w={1668}>
+          HELP CENTER COMPLAINTS
+          <br />
+          REDUCED BY <CountUp to={50} />%
+        </Title>
+        <Text x={40} y={389} w={1346} lh={1} o={2}>
+          Analysis on PostHog shows the flow worked and the complaints on our help center about manual transfers
+          reduced significantly by 50%
+        </Text>
+      </>
+    ),
+  },
+  {
+    label: "What I learned",
+    section: "REFLECTION",
+    el: () => (
+      <>
+        <Kicker>WHAT I LEARNED</Kicker>
+        <Title w={1544}>
+          THE BEST UX HITS A
+          <br />
+          SWEET SPOT
+        </Title>
+        <Three
+          o={2}
+          items={[
+            "I thought giving the users full autonomy was the obvious choice, but this proved me wrong",
+            "I had to understand that real users rarely match the ideal user",
+            "In a ticketing system, just the right amount of feedback and friction communicates trust and security",
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    label: "Thank you",
+    el: () => (
+      <>
+        <Big x={31} y={20} weight={500} o={0}>
+          MANUAL TRANSFER
+        </Big>
+        <Para x={117} y={219} o={2} />
+        <Big x={425} y={200} w={1460} weight={600} italic o={1}>
+          MADE BETTER
+        </Big>
+        <Para x={235} y={383} o={3} />
+        <Para x={251} y={399} o={4} />
+        <Big x={31} y={873} weight={600} o={5}>
+          THANK YOU
+        </Big>
+      </>
+    ),
+  },
+];
+
+/**
+ * Shows slide `index`, keeping the previous one on screen just long enough to fade out under it.
+ * The footer (section · MATTHEW HOPE · CROWDVOLT · 2026) stays put and only swaps its label.
+ */
+export default function CrowdVoltSlides({ index }: { index: number }) {
+  const [shown, setShown] = useState<{ cur: number; prev: number | null; dir: number }>({
+    cur: index,
+    prev: null,
+    dir: 1,
+  });
+  useEffect(() => {
+    setShown((v) => (v.cur === index ? v : { cur: index, prev: v.cur, dir: index > v.cur ? 1 : -1 }));
+  }, [index]);
+  useEffect(() => {
+    if (shown.prev === null) return;
+    const t = window.setTimeout(() => setShown((v) => ({ ...v, prev: null })), 320);
+    return () => window.clearTimeout(t);
+  }, [shown.prev, shown.cur]);
+
+  const section = SLIDES[shown.cur].section;
+  const El = SLIDES[shown.cur].el;
+  const Prev = shown.prev !== null ? SLIDES[shown.prev].el : null;
+
+  return (
+    <div className={st.root} style={{ "--dir": shown.dir } as CSS}>
+      {Prev && (
+        <div key={`p${shown.prev}`} className={`${st.stage} ${st.out}`} aria-hidden="true">
+          <Prev />
+        </div>
+      )}
+      <div key={`c${shown.cur}`} className={`${st.stage} ${st.in}`}>
+        <El />
+      </div>
+      <footer className={st.footer} data-on={!!section}>
+        <span key={section} className={st.footLabel}>
+          {section}
+        </span>
+        <span>MATTHEW HOPE</span>
+        <span>CROWDVOLT</span>
+        <span>2026</span>
+      </footer>
+    </div>
+  );
+}
