@@ -555,7 +555,7 @@
 .in .logo {
   animation:
     aIn 900ms var(--ease-intro) calc(120ms + var(--d, 0) * 70ms) both,
-    bob var(--float, 3.4s) var(--ease-in-out) calc(1s + var(--d, 0) * 70ms) infinite alternate;
+    bob calc(var(--float, 3.4s) * 2) cubic-bezier(0.37, 0, 0.63, 1) calc(1s + var(--d, 0) * 70ms) infinite;
 }
 
 /* the cover's ticket stubs: the left one slides in from off screen on the left, then the stacked
@@ -617,11 +617,16 @@
   }
 }
 
+/* starts and ends at rest, so it picks up from the entrance without a jump */
 @keyframes bob {
-  from {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
     translate: 0 calc(-5 * var(--s));
   }
-  to {
+  75% {
     translate: 0 calc(5 * var(--s));
   }
 }
