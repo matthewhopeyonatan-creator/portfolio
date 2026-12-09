@@ -364,11 +364,14 @@ function FlowRow({ y, redSteps, o }: { y: number; redSteps?: boolean; o: number 
 
 /** shared by the Figma-revised slides: 1 px of the 1728 × 1117 frame (--k), centred on the window */
 const fk = (n: number) => `calc(${n} * var(--k))`;
-/** frame position with the frame's vertical centre (558.5) on the middle of the space above the
-    progress bar (its top sits 55 frame px above the window's bottom edge) */
-const mid = (x: number, y: number, w?: number, h?: number): CSS => ({
-  left: fk(x - 40),
-  top: `calc((var(--H) - 55 * var(--k)) / 2 + ${fk(y - 558.5)})`,
+/** frame position for the Figma-revised slides. --k is the frame's px scaled to fit both the width
+    and the room above the progress bar, so a whole composition always shows; it centres
+    horizontally on the stage (--kx) and vertically in the space between the 40px top margin and
+    24px above the bar, with the frame's `ref` y (its centre, 558.5, unless a slide says otherwise)
+    on that centre */
+const mid = (x: number, y: number, w?: number, h?: number, ref = 558.5): CSS => ({
+  left: `calc(var(--kx) + ${fk(x - 40)})`,
+  top: `calc((var(--H) - 55 * var(--kw) - 24px) / 2 + ${fk(y - ref)})`,
   ...(w !== undefined ? { width: fk(w) } : {}),
   ...(h !== undefined ? { height: fk(h) } : {}),
 });
@@ -447,7 +450,7 @@ const SO = "soooooooo";
 
 /**
  * Figma 581:3251 → 581:3363, one group over 13 steps. "soooooooo" types itself out; then each click
- * drops in the next chore card on top of the pile (the ones under it ease to 85%); the last step
+ * drops in the next chore card on top of the pile; the last step
  * slides the cards away left and right (and the "sooo" with them), showing "Just send us the
  * tickets!" underneath (581:3363).
  */
@@ -466,16 +469,16 @@ function ChoresSlide({ phase }: { phase: number }) {
   return (
     <div className={st.cover}>
       {out && (
-        <p className={`${st.centreLine} ${st.reveal}`} style={mid(40, 476, 1648)}>
+        <p className={`${st.centreLine} ${st.reveal}`} style={mid(40, 476, 1648, undefined, 537)}>
           JUST SEND US THE TICKETS!
         </p>
       )}
-      <p className={`${st.statement} ${st.soLine}`} data-out={out} style={mid(71, 67, 1408)} aria-label={SO}>
+      <p className={`${st.statement} ${st.soLine}`} data-out={out} style={mid(71, 67, 1408, undefined, 537)} aria-label={SO}>
         <span aria-hidden="true">{SO.slice(0, typed)}</span>
       </p>
       {CHORES.map((c, i) => {
         const cx = c.x + c.w / 2;
-        const state = out ? "out" : i < shown - 1 ? "behind" : i === shown - 1 ? "top" : "hidden";
+        const state = out ? "out" : i < shown ? "dealt" : "hidden";
         return (
           <div
             key={i}
@@ -483,7 +486,7 @@ function ChoresSlide({ phase }: { phase: number }) {
             data-state={state}
             style={
               {
-                ...mid(cx, c.y + c.h / 2),
+                ...mid(cx, c.y + c.h / 2, undefined, undefined, 537),
                 "--r": `${c.r}deg`,
                 "--side": cx < 864 ? -1 : 1,
                 "--lag": `${(i % 4) * 60}ms`,
@@ -536,7 +539,7 @@ function CoverSlide() {
     </p>
   );
   return (
-    <div className={st.cover}>
+    <div className={`${st.cover} ${st.wide}`}>
       {line("making manual", 31, 20, 0, 500)}
       {line("ticket resale", 402.38, 189.67, 1, 600, true)}
       {line("MAKE SENSE", 31, 359.33, 2, 600)}
@@ -568,16 +571,20 @@ export type Slide = {
   el: (p: { phase: number }) => React.ReactElement;
 };
 
+/** the presentation's slides as the audience sees them: a group of steps is one slide */
+const SECTIONS: { first: number; count: number }[] = [];
+const sectionOf: number[] = [];
+
 export const STEPS = ["understanding", "the problem", "the needs", "get to designing!", "making sure it works", "what i learned"];
 
 export const SLIDES: Slide[] = [
   { label: "Title", el: () => <CoverSlide /> },
   { label: "Understanding", step: 0, el: () => <MarketSlide /> },
-  { label: "Understanding", step: 0, group: "tm", phase: 0, el: (p) => <TicketmasterSlide phase={p.phase} /> },
-  { label: "Understanding", step: 0, group: "tm", phase: 1, el: (p) => <TicketmasterSlide phase={p.phase} /> },
+  { label: "The problem", step: 1, group: "tm", phase: 0, el: (p) => <TicketmasterSlide phase={p.phase} /> },
+  { label: "The problem", step: 1, group: "tm", phase: 1, el: (p) => <TicketmasterSlide phase={p.phase} /> },
   ...Array.from({ length: CHORES.length + 2 }, (_, phase): Slide => ({
-    label: "Understanding",
-    step: 0,
+    label: "The problem",
+    step: 1,
     group: "chores",
     phase,
     el: (p) => <ChoresSlide phase={p.phase} />,
@@ -956,11 +963,19 @@ export const SLIDES: Slide[] = [
   },
 ];
 
+SLIDES.forEach((sl, i) => {
+  const last = SECTIONS[SECTIONS.length - 1];
+  if (last && sl.group !== undefined && SLIDES[last.first].group === sl.group) last.count++;
+  else SECTIONS.push({ first: i, count: 1 });
+  sectionOf[i] = SECTIONS.length - 1;
+});
+
 /**
  * Shows slide `index`, keeping the previous one on screen just long enough to fade out under it.
  * Slides of one `group` stay mounted and only change `phase`. The progress bar along the bottom
- * (Figma 580:3168, made smaller) fills a little with every slide and names the step it's in; hovering
- * it shows a preview of the slide under the pointer, and a click jumps there. Its chevrons step.
+ * (Figma 580:3168, made smaller) fills over the length of the whole presentation (a stepped slide
+ * counts once, its steps filling its share) and names the step it's in; hovering it shows a preview
+ * of the slide under the pointer, and a click jumps to its start. Its chevrons step.
  */
 export default function CrowdVoltSlides({
   index,
@@ -996,6 +1011,10 @@ export default function CrowdVoltSlides({
   const keyOf = (i: number) => SLIDES[i].group ?? `s${i}`;
   const step = cur.step;
   const N = SLIDES.length;
+  const M = SECTIONS.length;
+  // how far through the presentation: whole slides, and the steps within a stepped one
+  const sec = SECTIONS[sectionOf[shown.cur]];
+  const progress = (sectionOf[shown.cur] + (shown.cur - sec.first + 1) / sec.count) / M;
   const nav = (d: number) => (e: React.MouseEvent) => {
     e.stopPropagation();
     onNav(d);
@@ -1004,7 +1023,7 @@ export default function CrowdVoltSlides({
   const at = (e: React.PointerEvent | React.MouseEvent) => {
     const r = e.currentTarget.getBoundingClientRect();
     const f = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 0.9999);
-    return { i: Math.floor(f * N), x: e.clientX };
+    return { i: SECTIONS[Math.floor(f * M)].first, x: e.clientX };
   };
   const hovered = hover ? SLIDES[hover.i] : null;
 
@@ -1038,7 +1057,7 @@ export default function CrowdVoltSlides({
             onJump(at(e).i);
           }}
         >
-          <span className={st.fill} style={{ transform: `scaleX(${(shown.cur + 1) / N})` }} />
+          <span className={st.fill} style={{ transform: `scaleX(${progress})` }} />
           <span key={step} className={st.barLabel}>
             {STEPS[step ?? 0]}
           </span>

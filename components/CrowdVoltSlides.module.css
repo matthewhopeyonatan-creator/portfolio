@@ -8,7 +8,11 @@
      the deck's shape shrinks it (and then it centres) */
   --s: min((100vw - 80px) / 1840, (100dvh - 80px) / 870);
   --H: calc(100dvh - 80px); /* the stage's height: the window inside its 40px margin */
-  --k: calc(var(--s) * 1840 / 1648); /* 1 px of the 1728-wide Figma frames */
+  /* 1 px of the 1728-wide Figma frames: --kw across the width (the progress bar, the cover); --k for
+     the centred compositions, also held to the room above the bar (980 frame px tall at most) */
+  --kw: calc(var(--s) * 1840 / 1648);
+  --k: min(var(--kw), (100dvh - 64px - 55 * var(--kw)) / 980);
+  --kx: calc((1840 * var(--s) - 1648 * var(--k)) / 2);
   --dir: 1;
   position: absolute;
   inset: 0;
@@ -124,6 +128,11 @@
 .cover {
   position: absolute;
   inset: 0;
+}
+
+.wide {
+  --k: var(--kw);
+  --kx: 0px;
 }
 
 .cover > * {
@@ -303,10 +312,10 @@
 /* a slimmer bar than Figma's 47: 28 tall, its bottom where Figma's is (27 above the window's edge) */
 .bar {
   position: absolute;
-  left: calc(var(--x0) + 11.5 * var(--k));
-  top: calc(40px + var(--H) - 15 * var(--k));
-  width: calc(1625 * var(--k));
-  height: calc(28 * var(--k));
+  left: calc(var(--x0) + 11.5 * var(--kw));
+  top: calc(40px + var(--H) - 15 * var(--kw));
+  width: calc(1625 * var(--kw));
+  height: calc(28 * var(--kw));
   box-sizing: border-box;
   overflow: hidden;
   border: 1px solid #fff;
@@ -325,10 +334,10 @@
 
 .barLabel {
   position: absolute;
-  left: calc(14 * var(--k));
+  left: calc(14 * var(--kw));
   top: 0;
-  font-size: calc(15 * var(--k));
-  line-height: calc(26 * var(--k));
+  font-size: calc(15 * var(--kw));
+  line-height: calc(26 * var(--kw));
   letter-spacing: normal;
   color: #fff;
   text-transform: uppercase;
@@ -338,8 +347,8 @@
 
 .chev {
   position: absolute;
-  width: calc(20 * var(--k));
-  height: calc(20 * var(--k));
+  width: calc(20 * var(--kw));
+  height: calc(20 * var(--kw));
   padding: 0;
   border: 0;
   background: none;
@@ -355,14 +364,14 @@
 }
 
 .chevLeft {
-  left: calc(var(--x0) - 23 * var(--k));
-  top: calc(40px + var(--H) - 11 * var(--k));
+  left: calc(var(--x0) - 23 * var(--kw));
+  top: calc(40px + var(--H) - 11 * var(--kw));
   transform: scaleX(-1);
 }
 
 .chevRight {
-  left: calc(var(--x0) + 1649 * var(--k));
-  top: calc(40px + var(--H) - 11 * var(--k));
+  left: calc(var(--x0) + 1649 * var(--kw));
+  top: calc(40px + var(--H) - 11 * var(--kw));
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -385,7 +394,7 @@
   position: absolute;
   z-index: 5;
   left: clamp(12px, var(--px) - var(--w) / 2, 100vw - var(--w) - 12px);
-  bottom: calc(100dvh - (40px + var(--H) - 15 * var(--k)) + 12px);
+  bottom: calc(100dvh - (40px + var(--H) - 15 * var(--kw)) + 12px);
   width: var(--w);
   height: calc(100dvh * 0.18);
   overflow: hidden;
@@ -510,11 +519,6 @@
   opacity: 0;
   transform: translate(-50%, calc(-50% - 36 * var(--k))) rotate(calc(var(--r) * 1.6)) scale(0.94);
   transition-duration: 240ms;
-}
-
-/* dealt earlier: under the newest card, at 85% */
-.chore[data-state="behind"] {
-  opacity: 0.85;
 }
 
 /* the last step: off the side it's nearest, the pile clearing from the middle out */
