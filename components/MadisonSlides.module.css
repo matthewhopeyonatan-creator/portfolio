@@ -760,6 +760,11 @@
   translate: -50% 0;
 }
 
+/* Figma 594:51834 / 594:51875 — the list's lines, one under another */
+.listLine {
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sun,
   .titleText,

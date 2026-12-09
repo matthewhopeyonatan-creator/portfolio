@@ -30,7 +30,7 @@ const y = (n: number) => `calc(40px + ${n - 40} * var(--k))`;
 const fx = (n: number) => `calc(50% + ${n - 864} * var(--k))`;
 
 /** the progress steps (Figma 594:7939's note) */
-export const MADISON_STEPS = ["understanding", "the problem", "the needs", "front end", "back end", "whats next", "what i learned"];
+export const MADISON_STEPS = ["understanding", "the problem", "the needs", "front end", "back end", "what’s next", "what I learned"];
 
 /** slides sharing a `group` stay mounted from one to the next and get their `phase` */
 type MSlide = { step?: number; sun: number; group?: string; phase?: number; el: (phase: number) => React.ReactElement };
@@ -688,6 +688,24 @@ function TeamSlide({ phase }: { phase: number }) {
   );
 }
 
+/** Figma 594:51834 / 594:51875 — a heading on the left margin and three lines under it, in turn */
+function ListSlide({ title, lines }: { title: string; lines: string[] }) {
+  return (
+    <>
+      <p className={`${st.a} ${st.copy}`} style={{ top: y(95), ...({ "--d": 0 } as CSS) }}>
+        {title}
+      </p>
+      <div className={st.copy} style={{ left: "calc(40px + 71 * var(--k))", top: y(242) }}>
+        {lines.map((l, i) => (
+          <span key={l} className={`${st.a} ${st.listLine}`} style={{ "--d": i + 2 } as CSS}>
+            {l}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+
 const SLIDES: MSlide[] = [
   { sun: 220, el: () => <TitleSlide /> },
   { step: 0, sun: 715, el: () => <IncubateSlide /> },
@@ -750,6 +768,27 @@ const SLIDES: MSlide[] = [
   { step: 4, sun: 220, group: "team", phase: 1, el: (p) => <TeamSlide phase={p} /> },
   { step: 4, sun: 220, group: "team", phase: 2, el: (p) => <TeamSlide phase={p} /> },
   { step: 4, sun: 220, group: "team", phase: 3, el: (p) => <TeamSlide phase={p} /> },
+  {
+    step: 5,
+    sun: 220,
+    el: () => (
+      <ListSlide title="Next up" lines={["Version 2 in the spring", "User testing with more associates", "Validation to CTO and CEO"]} />
+    ),
+  },
+  {
+    step: 6,
+    sun: 220,
+    el: () => (
+      <ListSlide
+        title="What I learned"
+        lines={[
+          "Designing for non-designers and a legacy industry requires care and thoughtfulness",
+          "Scaling back is better than being sloppy",
+          "Hierarchy is king",
+        ]}
+      />
+    ),
+  },
 ];
 export const MADISON_COUNT = SLIDES.length;
 
