@@ -367,7 +367,7 @@ function FlowRow({ y, redSteps, o }: { y: number; redSteps?: boolean; o: number 
  * margins on the stage's). The three title lines rise out of their baselines; the left ticket stub
  * slides in from off screen on the left, then the two stacked ones slide in from the right, one
  * after the other; "MATTHEW HOPE" arrives, the long "fooo…or" types itself out letter by letter,
- * and only then does "CROWDVOLT" come in.
+ * and only then does "CROWDVOLT" come in — that row sits on the bottom margin in 40px type.
  */
 const FOR = "fooooooooooooooooooor";
 const TYPE_START = 2300;
@@ -380,8 +380,6 @@ function CoverSlide() {
     ...(w !== undefined ? { width: k(w) } : {}),
     ...(h !== undefined ? { height: k(h) } : {}),
   });
-  // the bottom row keeps its distance from the frame's bottom margin (1077) on short windows
-  const low = (x: number, y: number): CSS => ({ left: k(x - 40), top: `min(${k(y - 40)}, var(--H) - ${k(1077 - y)})` });
   const [typed, setTyped] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -409,15 +407,16 @@ function CoverSlide() {
       <img className={`${st.stub} ${st.stubLeft}`} style={pos(112.06 + 290.319 * 0.0226, 207.58, 277.172, 132.906)} src="/casestudy/crowdvolt/ticket-stub.svg" alt="" draggable={false} />
       <img className={`${st.stub} ${st.stubRight}`} style={{ ...pos(1163.05 + 290.319 * 0.0226, 369.7, 277.172, 132.906), "--n": 0 } as CSS} src="/casestudy/crowdvolt/ticket-stub.svg" alt="" draggable={false} />
       <img className={`${st.stub} ${st.stubRight}`} style={{ ...pos(1178.14 + 290.319 * 0.0226, 384.78, 277.172, 132.906), "--n": 1 } as CSS} src="/casestudy/crowdvolt/ticket-stub.svg" alt="" draggable={false} />
-      <p className={`${st.a} ${st.coverRow}`} style={{ ...low(31, 808), "--d": 28 } as CSS}>
-        MATTHEW HOPE
-      </p>
-      <p className={st.coverRow} style={low(549, 808)} aria-label={FOR}>
-        <span aria-hidden="true">{FOR.slice(0, typed)}</span>
-      </p>
-      <p className={`${st.coverRow} ${st.after} ${done ? st.afterOn : ""}`} style={low(1308, 808)}>
-        CROWDVOLT
-      </p>
+      {/* the bottom row sits on the bottom margin, 40px type */}
+      <div className={st.coverRow}>
+        <p className={st.a} style={{ "--d": 28 } as CSS}>
+          MATTHEW HOPE
+        </p>
+        <p aria-label={FOR}>
+          <span aria-hidden="true">{FOR.slice(0, typed)}</span>
+        </p>
+        <p className={`${st.after} ${done ? st.afterOn : ""}`}>CROWDVOLT</p>
+      </div>
     </div>
   );
 }

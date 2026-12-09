@@ -138,11 +138,20 @@
 }
 
 .coverRow {
-  font-size: calc(64 * var(--k));
+  left: 0;
+  right: 0;
+  bottom: 0; /* the stage ends on the 40px bottom margin */
+  display: flex;
+  gap: 0.6em;
+  font-size: 40px;
   font-weight: 300;
-  line-height: 1.32;
+  line-height: 1;
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+
+.coverRow p {
+  margin: 0;
 }
 
 .stub {
