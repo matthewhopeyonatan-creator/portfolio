@@ -334,34 +334,6 @@ function CountUp({ to }: { to: number }) {
   return <span className={st.tabular}>{n}</span>;
 }
 
-// the transfer rows' boxes (frame at x 420, boxes 63 apart)
-const ROW = [
-  { label: "Seller’s Wallet", w: 248 },
-  { label: "Open Ticketmaster", w: 322 },
-  { label: "Find Ticket", w: 205 },
-  { label: "Input Info", w: 184 },
-  { label: "Buyer’s Wallet", w: 251 },
-];
-function FlowRow({ y, redSteps, o }: { y: number; redSteps?: boolean; o: number }) {
-  let x = 420;
-  const out: React.ReactNode[] = [];
-  ROW.forEach((b, i) => {
-    const red = redSteps && i >= 1 && i <= 3;
-    out.push(
-      <Box key={b.label} x={x} y={y} w={b.w} red={red} o={o + i * 2}>
-        {b.label}
-      </Box>,
-    );
-    x += b.w;
-    if (i < ROW.length - 1) {
-      const redLine = redSteps && i >= 1 && i <= 2;
-      out.push(<Line key={`l${i}`} x={x} y={y + 35} w={63} o={o + i * 2 + 1} red={redLine} arrow={i === ROW.length - 2} />);
-      x += 63;
-    }
-  });
-  return <>{out}</>;
-}
-
 /** shared by the Figma-revised slides: 1 px of the 1728 × 1117 frame (--k), centred on the window */
 const fk = (n: number) => `calc(${n} * var(--k))`;
 /** frame position for the Figma-revised slides. Across, positions use --kw (the frame's px over the
@@ -502,6 +474,154 @@ function ChoresSlide({ phase }: { phase: number }) {
   );
 }
 
+/** a flow box on the frame's units (border 2, Regular 32, −0.02em) */
+function NBox({ children, x, y, w, red, o }: { children: React.ReactNode; x: number; y: number; w: number; red?: boolean; o: number }) {
+  return (
+    <div className={`${st.a} ${st.nBox} ${red ? st.redBox : ""}`} style={{ ...mid(x, y, w, 70), ...d(o) }}>
+      {children}
+    </div>
+  );
+}
+/** a connector in its own frame box, drawn on with a wipe */
+function NPath({ x, y, w, h, path, o, red }: { x: number; y: number; w: number; h: number; path: string; o: number; red?: boolean }) {
+  return (
+    <svg
+      className={`${st.wipe} ${red ? st.redLine : ""}`}
+      style={{ ...mid(x, y, w, h), ...d(o) }}
+      viewBox={`0 0 ${w} ${h}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path d={path} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+/** slides its piece off the side it belongs to when `out` */
+function Split({ side, out, lag = 0, children }: { side: -1 | 1; out: boolean; lag?: number; children: React.ReactNode }) {
+  return (
+    <div className={st.split} data-out={out} style={{ "--side": side, "--lag": `${lag}ms` } as CSS}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Figma 582:3397 → 582:3428, one group over two steps. The transfer flow with CrowdVolt Inventory
+ * cutting in; the next step pulls the flow apart, its pieces sliding off left and right, to show
+ * "Comprehensive, efficient, reduce errors, sellable" underneath.
+ */
+const NEED_ROW = [
+  { label: "Seller’s Wallet", x: 133, w: 248 },
+  { label: "Open Ticketmaster", x: 444, w: 322 },
+  { label: "Find Ticket", x: 829, w: 205 },
+  { label: "Input Info", x: 1097, w: 184 },
+  { label: "Buyer’s Wallet", x: 1344, w: 251 },
+];
+/** the outer pieces leave first, so nothing overtakes on its way out */
+const lagFor = (cx: number) => Math.round((1 - Math.abs(cx - 864) / 864) * 160);
+function NeedsSlide({ phase }: { phase: number }) {
+  const out = phase > 0;
+  return (
+    <div className={st.cover}>
+      {out && (
+        <p className={`${st.statement} ${st.revealStatement}`} style={mid(160, 303, 1408)}>
+          COMPREHENSIVE,
+          <br />
+          EFFICIENT,
+          <br />
+          REDUCE ERRORS,
+          <br />
+          SELLABLE
+        </p>
+      )}
+      {NEED_ROW.map((b, i) => {
+        const side = b.x + b.w / 2 < 864 ? -1 : 1;
+        return (
+          <Split key={b.label} side={side} out={out} lag={lagFor(b.x + b.w / 2)}>
+            <NBox x={b.x} y={416} w={b.w} o={i * 2}>
+              {b.label}
+            </NBox>
+            {i < NEED_ROW.length - 1 && (
+              <NPath
+                x={b.x + b.w}
+                y={441}
+                w={63}
+                h={20}
+                path={i === NEED_ROW.length - 2 ? "M0 10H63M52 2L63 10L52 18" : "M0 10H63"}
+                o={i * 2 + 1}
+              />
+            )}
+          </Split>
+        );
+      })}
+      <Split side={-1} out={out} lag={lagFor(865)}>
+        <NPath x={860} y={486} w={330} h={145} path="M330 0V66H0V145" red o={9} />
+        <NBox x={697} y={631} w={337} red o={10}>
+          CrowdVolt Inventory
+        </NBox>
+      </Split>
+      <Split side={1} out={out} lag={lagFor(1248)}>
+        <NPath x={1033} y={486} w={431} h={179.5} path="M0 179.5H431V0M423 9.5L431 0L439 9.5" red o={11} />
+      </Split>
+    </div>
+  );
+}
+
+/**
+ * Figma 582:3459 → 582:3482, one group over two steps. Operations, Design and Engineering branch from
+ * one point, two sketch photos below; the next step lifts the diagram up and to the left, the lower
+ * photo slides away, and the other photo grows into the big one.
+ */
+const GROW = 415 / 738; // the small photo's width over the big one's
+function SketchSlide({ phase }: { phase: number }) {
+  const big = phase > 0;
+  const label = (t: string, x: number, y: number, o: number) => (
+    <p className={`${st.a} ${st.branch}`} style={{ ...mid(x, y), ...d(o) }}>
+      {t}
+    </p>
+  );
+  return (
+    <div className={st.cover}>
+      <div className={st.lift} data-on={big}>
+        <svg className={st.wipe} style={{ ...mid(566, 395, 627, 350), ...d(0) }} viewBox="0 0 627 350" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0L339.5 97.5L627 54.5M339.5 97.5L74 350" strokeWidth={1} vectorEffect="non-scaling-stroke" className={st.branchLine} />
+        </svg>
+        {label("Operations", 316, 347, 1)}
+        {label("Design", 1253, 420, 2)}
+        {label("Engineering", 420, 776, 3)}
+      </div>
+      <Split side={-1} out={big}>
+        <img
+          className={`${st.a} ${st.photo} ${st.sketch}`}
+          style={{ ...mid(773, 800, 415, 236), ...d(4) }}
+          src="/casestudy/crowdvolt/sketch-1.webp"
+          alt="Paper sketches of the manual transfer flow"
+          draggable={false}
+        />
+      </Split>
+      {/* laid out at its big size; until the next step it's scaled down onto the small spot */}
+      <div className={st.a} style={{ ...mid(845, 451, 738, 453), ...d(5) }}>
+        <img
+          className={`${st.photo} ${st.grow}`}
+          data-on={big}
+          style={
+            {
+              "--dx": kw(1201 + 207.5 - (845 + 369)),
+              "--dy": fk(627 + 118 - (451 + 226.5)),
+              "--g": GROW,
+              "--clip": fk((453 - 236 / GROW) / 2),
+              "--round": fk(24 / GROW),
+            } as CSS
+          }
+          src="/casestudy/crowdvolt/sketch-2.webp"
+          alt="Paper sketches of the batching screens"
+          draggable={false}
+        />
+      </div>
+    </div>
+  );
+}
+
 /**
  * The cover — Figma 580:3134 (portfolio file, 1728 × 1117 frame; --k = 1 frame px, its 40px
  * margins on the stage's). The three title lines rise out of their baselines; the left ticket stub
@@ -616,107 +736,10 @@ export const SLIDES: Slide[] = [
       </>
     ),
   },
-  {
-    label: "A shift",
-    step: 1,
-    el: () => (
-      <>
-        <Kicker>A SHIFT</Kicker>
-        <Title w={1544}>
-          A NEED FOR A NEW FLOW
-          <br />
-          TO REDUCE ERRORS
-        </Title>
-        <Text x={40} y={498} w={360} size={32} weight={500} o={2}>
-          CURRENT FLOW
-        </Text>
-        <FlowRow y={470} o={3} />
-        <Text x={40} y={699} w={360} size={32} weight={500} o={12}>
-          PROPOSED FLOW
-        </Text>
-        <Path x={1147} y={540} w={330} h={145} path="M330 0V66H0V145" sw={3} className={st.redLine} o={13} />
-        <Box x={984} y={685} w={337} red o={14}>
-          CrowdVolt Inventory
-        </Box>
-        <Path x={1320} y={540} w={431} h={181} path="M0 179.5H431V0M423 9.5L431 0L439 9.5" sw={3} className={st.redLine} o={15} />
-        <Text x={1350} y={755} w={500} size={24} o={16}>
-          Quantity control
-          <br />
-          Increased safety
-          <br />
-          Mitigates errors with cancelled/changed events
-          <br />
-          Avoids direct user-user contact
-        </Text>
-      </>
-    ),
-  },
-  {
-    label: "Goals",
-    step: 2,
-    el: () => (
-      <>
-        <Kicker>GOALS</Kicker>
-        <Text x={40} y={111} w={718} o={1}>
-          How might we create this new flow in a way that informs and directs users to do a manual transfer that
-          is{" "}
-          <span className={`${st.red} ${st.it}`} style={{ fontWeight: 500 }}>
-            efficient, easily understood, and maximizes their chances of getting tickets sold?
-          </span>
-        </Text>
-        <Path
-          x={260}
-          y={352}
-          w={1328}
-          h={306}
-          path="M0 306V254.62H664M1328 306V254.62H664M664 254.62V306V0H536.54"
-          sw={3}
-          color="#2f2f2f"
-          className={st.wipeRtl}
-          o={5}
-        />
-        <Path x={797} y={339} w={11} h={28} path="M11 0L0 14L11 27.5" sw={3} color="#434343" o={7} />
-        <Text x={960} y={540} w={352} size={32} weight={300} italic color="#2f2f2f" o={6}>
-          (user pain point to goals)
-        </Text>
-        <Text x={40} y={695} w={497} size={36} color="#2f2f2f" o={2}>
-          Sellers leave CrowdVolt
-          <br />
-          to complete the sale
-        </Text>
-        <Text x={711} y={690} w={497} size={36} color="#2f2f2f" o={3}>
-          Every transfer looks different depending on quantity
-        </Text>
-        <Text x={1383} y={690} w={497} size={36} color="#2f2f2f" o={4}>
-          Ticketmaster only sells in bundles they arrive in (if one transfer contains 6, they can only be sold as 6)
-        </Text>
-      </>
-    ),
-  },
-  {
-    label: "Understanding the problem",
-    step: 3,
-    el: () => (
-      <>
-        <Kicker>UNDERSTANDING THE PROBLEM</Kicker>
-        <Title w={1544}>
-          DRAWING, SKETCHING,
-          <br />
-          TALKING
-        </Title>
-        {[40, 980].map((x, i) => (
-          <img
-            key={x}
-            className={`${st.a} ${st.photo}`}
-            style={{ ...at(x, 434, 900), height: `min(${s(511)}, var(--H) - ${s(394 + 80)})`, ...d(2 + i) }}
-            src={`/casestudy/crowdvolt/sketch-${i + 1}.webp`}
-            alt="Paper sketches of the manual transfer flow"
-            draggable={false}
-          />
-        ))}
-      </>
-    ),
-  },
+  { label: "The needs", step: 2, group: "needs", phase: 0, el: (p) => <NeedsSlide phase={p.phase} /> },
+  { label: "The needs", step: 2, group: "needs", phase: 1, el: (p) => <NeedsSlide phase={p.phase} /> },
+  { label: "Get to designing", step: 3, group: "sketch", phase: 0, el: (p) => <SketchSlide phase={p.phase} /> },
+  { label: "Get to designing", step: 3, group: "sketch", phase: 1, el: (p) => <SketchSlide phase={p.phase} /> },
   {
     label: "Iteration 1",
     step: 3,

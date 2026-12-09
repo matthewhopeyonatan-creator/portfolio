@@ -535,6 +535,87 @@
   animation: aIn 900ms var(--ease-intro) 350ms both;
 }
 
+/* ---------- the needs (582:3397 → 582:3428) and the sketches (582:3459 → 582:3482) ---------- */
+
+.nBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: calc(2 * var(--k)) solid currentColor;
+  background: #191919; /* the page: the text underneath stays hidden until the boxes move off */
+  font-size: calc(32 * var(--k));
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* a piece that slides off its side (--side) on the next step */
+.split {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 1000ms var(--ease-in-out) var(--lag, 0ms);
+}
+
+.split > *,
+.lift > * {
+  position: absolute;
+  margin: 0;
+}
+
+.split[data-out="true"] {
+  transform: translateX(calc(var(--side) * 120vw));
+}
+
+.revealStatement {
+  animation: aIn 900ms var(--ease-intro) 450ms both;
+}
+
+.branch {
+  font-family: var(--font-inter), var(--font-sans), system-ui, sans-serif;
+  font-size: calc(40 * var(--k));
+  line-height: normal;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.stage svg .branchLine {
+  stroke: #fff;
+}
+
+.lift {
+  position: absolute;
+  inset: 0;
+  transition: transform 900ms var(--ease-in-out);
+}
+
+.lift[data-on="true"] {
+  transform: translate(calc(-204 * var(--kw)), calc(-223 * var(--k)));
+}
+
+.sketch {
+  border-radius: calc(24 * var(--k));
+}
+
+/* the photo that grows: at its big size, scaled down onto the small spot and its top and bottom
+   clipped to the small one's shape until the next step */
+.grow {
+  width: 100%;
+  height: 100%;
+  border-radius: calc(24 * var(--k));
+  transform: translate(var(--dx), var(--dy)) scale(var(--g));
+  clip-path: inset(var(--clip) 0 round var(--round));
+  transition:
+    transform 1000ms var(--ease-in-out),
+    clip-path 1000ms var(--ease-in-out);
+}
+
+.grow[data-on="true"] {
+  transform: none;
+  clip-path: inset(0 0 round calc(24 * var(--k)));
+}
+
 /* ================= motion ================= */
 
 /* arriving: each piece rises into place in turn (--d), lines wipe on in reading order */
@@ -663,7 +744,10 @@
 
   .tmTitle,
   .soLine,
-  .chore {
+  .chore,
+  .split,
+  .lift,
+  .grow {
     transition-duration: 0s;
   }
 
@@ -672,6 +756,7 @@
   }
 
   .reveal,
+  .revealStatement,
   .peek {
     animation: fade 300ms ease both;
   }
