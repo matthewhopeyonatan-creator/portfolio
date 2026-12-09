@@ -169,6 +169,19 @@
   translate: -50% -50%;
 }
 
+/* the process slide's steps (594:7947): pills like the oval's, set on the frame */
+.flowPill {
+  box-sizing: border-box;
+  padding: calc(4 * var(--k)) calc(24 * var(--k));
+  border: 1px solid #282828;
+  border-radius: 120px;
+  color: #282828;
+  font-size: calc(24 * var(--k));
+  font-weight: 300;
+  line-height: normal;
+  white-space: nowrap;
+}
+
 /* each pops onto the path in turn */
 .in .pill {
   animation: pillIn 700ms var(--ease-out) calc(300ms + var(--d, 0) * 70ms) both;

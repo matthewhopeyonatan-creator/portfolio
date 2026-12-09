@@ -139,9 +139,41 @@ function IncubateSlide() {
   );
 }
 
+/** Figma 594:7947 — the process of creating a startup incubation, left to right: research,
+    validation 1, then branding with pitching to stakeholders above it and marketing below,
+    validation 2, find founders. Across on the frame's width from the left margin (Research on
+    it, as the line above) */
+const STEPS_FLOW: [string, number, number][] = [
+  ["Research", 47, 513],
+  ["Validation 1", 321, 513],
+  ["Pitch to stakeholders", 615, 404],
+  ["Branding", 615, 513],
+  ["Marketing", 615, 622],
+  ["Validation 2", 971, 513],
+  ["Find founders", 1271, 513],
+];
+const x = (n: number) => `calc(40px + ${n - 47} * var(--kw))`;
+function ProcessSlide() {
+  // the three at 615 arrive together, as one stage of the process
+  const order = [0, 1, 2, 2, 2, 3, 4];
+  return (
+    <>
+      <p className={`${st.a} ${st.copy}`} style={{ top: y(95), ...({ "--d": 0 } as CSS) }}>
+        The process of creating startup incubations
+      </p>
+      {STEPS_FLOW.map(([t, px, py], i) => (
+        <span key={t} className={`${st.a} ${st.flowPill}`} style={{ left: x(px), top: y(py), "--d": 2 + order[i] * 2 } as CSS}>
+          {t}
+        </span>
+      ))}
+    </>
+  );
+}
+
 const SLIDES: MSlide[] = [
   { sun: 0, el: () => <TitleSlide /> },
   { step: 0, sun: 495, el: () => <IncubateSlide /> },
+  { step: 0, sun: 528, el: () => <ProcessSlide /> },
 ];
 export const MADISON_COUNT = SLIDES.length;
 
@@ -158,9 +190,8 @@ export default function MadisonSlides({ active, index }: { active: boolean; inde
 
   const cur = SLIDES[shown.cur];
   const prev = shown.prev !== null ? SLIDES[shown.prev] : null;
-  const steps = SLIDES.filter((s) => s.step !== undefined).length;
-  const nth = SLIDES.slice(0, shown.cur + 1).filter((s) => s.step !== undefined).length - 1;
-  const progress = steps > 1 ? nth / (steps - 1) : 0;
+  // the dot stands at the slide's step along the seven (both Understanding slides have it at the start)
+  const progress = (cur.step ?? 0) / (MADISON_STEPS.length - 1);
 
   return (
     <div className={st.root} data-on={active}>
