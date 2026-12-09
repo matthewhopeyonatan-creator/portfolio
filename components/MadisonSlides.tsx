@@ -404,6 +404,130 @@ function VoiceSlide() {
   );
 }
 
+/**
+ * Figma 594:44836 → 594:45145 (one group over two steps) — the 19-page brief: its title and three
+ * pages of it (Figma's render, 80% opacity baked in) stack in; the next step shrinks the stack
+ * (× 0.4055, as Figma) into the left side, the user flow it became rises up beside it and the
+ * list of what it covers pops in on the right.
+ */
+const COVERS = ["User inputs", "Associate needs", "Branding needs", "Back end requirements", "User flow", "Happy path"];
+const BRIEF_PAGES = [
+  { x: 0, y: 0 },
+  { x: 54, y: 36 },
+  { x: 122, y: 64 },
+];
+function BriefSlide({ phase }: { phase: number }) {
+  return (
+    <>
+      <div className={st.brief} data-phase={phase} style={{ left: fx(447), top: y(281) }}>
+        <p className={`${st.a} ${st.briefTitle}`} style={{ "--d": 0 } as CSS}>
+          (super long 19 page brief)
+        </p>
+        {BRIEF_PAGES.map((p, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={i}
+            src="/casestudy/madison/brief-page.webp"
+            alt={i === 2 ? "A page of the brief: user stories and the moodboard's output modules" : ""}
+            className={st.briefPage}
+            style={{ left: `calc(${p.x} * var(--k))`, top: `calc(${p.y} * var(--k))`, "--d": i } as CSS}
+          />
+        ))}
+      </div>
+      {phase === 1 && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/casestudy/madison/user-flow.webp"
+            alt="KAI's user flow: name and scope the project, three ways to start, fill the gaps, generate the direction in three parallel tracks, review, align, hand off"
+            className={st.userFlow}
+            style={{ left: fx(472), top: y(89) }}
+          />
+          <div className={st.covers} style={{ left: fx(1256), top: y(559) }}>
+            {COVERS.map((c, i) => (
+              <span key={c} className={st.coverPill} style={{ "--d": i } as CSS}>
+                {c}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+/**
+ * Figma 594:45576 — the lo-fi wireframes (Figma renders): the two lines come in first, then the
+ * onboarding and results wireframes rise in.
+ */
+function LowFiSlide() {
+  return (
+    <>
+      <p className={`${st.a} ${st.copy}`} style={{ top: y(95), ...({ "--d": 0 } as CSS) }}>
+        Low fidelity starts with me
+      </p>
+      <p className={`${st.a} ${st.copy}`} style={{ top: y(176), ...({ "--d": 1 } as CSS) }}>
+        To provide a base to start vibe coding
+      </p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/casestudy/madison/lofi-onboarding.webp"
+        alt="Lo-fi onboarding: five numbered steps, inputs, an upload area, a warm–professional slider and colour swatches"
+        className={st.lofi}
+        style={{ left: fx(177), top: y(349), "--d": 0 } as CSS}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/casestudy/madison/lofi-results.webp"
+        alt="Lo-fi results: option tabs, a brand personality overview and a grid of sections"
+        className={st.lofi}
+        style={{ left: fx(902), top: y(349), "--d": 1 } as CSS}
+      />
+    </>
+  );
+}
+
+/**
+ * Figma 594:45934 — the iterations: KAI's screens from early wizard to final moodboard (Figma
+ * renders, each cropped to the slide's 636 × 691 widget from the top) on a carousel running right
+ * to left without end; it rises in under the title, then keeps moving.
+ */
+const ITERATIONS = [
+  "01-extra-info",
+  "02-general",
+  "03-branding",
+  "04-review",
+  "05-precise-editing",
+  "06-compare",
+  "07-brief-general",
+  "08-brief-branding",
+  "09-brief-customer",
+  "10-moodboard",
+];
+function IterationsSlide() {
+  return (
+    <>
+      <p className={`${st.a} ${st.copy}`} style={{ top: y(95), ...({ "--d": 0 } as CSS) }}>
+        A lot (and i mean alot) of iterations on Claude code
+      </p>
+      <div className={st.carousel} style={{ top: y(242), "--n": ITERATIONS.length } as CSS}>
+        <div className={st.carouselTrack}>
+          {[...ITERATIONS, ...ITERATIONS].map((n, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={i}
+              src={`/casestudy/madison/iter/${n}.webp`}
+              alt={i < ITERATIONS.length ? `An iteration of KAI: ${n.slice(3).replace(/-/g, " ")}` : ""}
+              aria-hidden={i >= ITERATIONS.length || undefined}
+              className={st.iteration}
+            />
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
 const SLIDES: MSlide[] = [
   { sun: 220, el: () => <TitleSlide /> },
   { step: 0, sun: 715, el: () => <IncubateSlide /> },
@@ -414,6 +538,10 @@ const SLIDES: MSlide[] = [
   { sun: 220, el: () => <KaiSlide /> },
   { sun: 220, el: () => <ResultsSlide /> },
   { sun: 220, el: () => <VoiceSlide /> },
+  { step: 3, sun: 220, group: "brief", phase: 0, el: (p) => <BriefSlide phase={p} /> },
+  { step: 3, sun: 220, group: "brief", phase: 1, el: (p) => <BriefSlide phase={p} /> },
+  { step: 3, sun: 220, el: () => <LowFiSlide /> },
+  { step: 3, sun: 220, el: () => <IterationsSlide /> },
 ];
 export const MADISON_COUNT = SLIDES.length;
 

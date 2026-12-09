@@ -450,6 +450,122 @@
   }
 }
 
+/* Figma 594:44836 → 594:45145 — the brief's stack (origin: its first page's top-left), shrunk into
+   the left side on the next step */
+.brief {
+  width: calc(833 * var(--k));
+  height: calc(636 * var(--k));
+  transform-origin: 0 0;
+  transition: transform 1100ms var(--ease-in-out);
+}
+
+.brief[data-phase="1"] {
+  transform: translate(calc(-379 * var(--k)), calc(106.12 * var(--k))) scale(0.40548);
+}
+
+.brief > * {
+  position: absolute;
+}
+
+.briefTitle {
+  left: calc(228 * var(--k));
+  top: calc(-94 * var(--k));
+  margin: 0;
+  color: #282828;
+  font-size: calc(32 * var(--k));
+  font-weight: 300;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.briefPage {
+  display: block;
+  width: calc(711 * var(--k));
+  height: calc(572 * var(--k));
+  border-radius: calc(24 * var(--k));
+}
+
+.in .briefPage {
+  animation: aIn 900ms var(--ease-intro) calc(400ms + var(--d) * 140ms) both;
+}
+
+.userFlow {
+  display: block;
+  width: calc(702 * var(--k));
+  height: calc(951 * var(--k));
+  border-radius: calc(24 * var(--k));
+  animation: riseUp 1300ms var(--ease-intro) 500ms both;
+}
+
+.covers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(24 * var(--k));
+  translate: 0 -50%;
+}
+
+.coverPill {
+  box-sizing: border-box;
+  padding: calc(4 * var(--k)) calc(24 * var(--k));
+  border: 1px solid #282828;
+  border-radius: 120px;
+  color: #282828;
+  font-size: calc(24 * var(--k));
+  font-weight: 300;
+  line-height: normal;
+  white-space: nowrap;
+  animation: pillIn 700ms var(--ease-out) calc(1100ms + var(--d) * 80ms) both;
+}
+
+/* Figma 594:45576 — the lo-fi wireframes */
+.lofi {
+  display: block;
+  width: calc(648.19 * var(--k));
+  height: calc(419 * var(--k));
+  border-radius: calc(24 * var(--k));
+}
+
+.in .lofi {
+  animation: riseUp 1300ms var(--ease-intro) calc(600ms + var(--d) * 120ms) both;
+}
+
+/* Figma 594:45934 — the iterations carousel: 636 × 691 widgets 80 apart, right to left, endless
+   (the list twice over; the track slides one list's length, then repeats) */
+.carousel {
+  left: 0;
+  right: 0;
+  height: calc(691 * var(--k));
+}
+
+.in .carousel {
+  animation: riseUp 1300ms var(--ease-intro) 400ms both;
+}
+
+.carouselTrack {
+  position: absolute;
+  top: 0;
+  left: calc(50% + (299 - 864 - 2 * 716) * var(--k));
+  display: flex;
+  gap: calc(80 * var(--k));
+  animation: marquee calc(var(--n) * 8s) linear infinite;
+}
+
+.iteration {
+  display: block;
+  flex: none;
+  width: calc(636 * var(--k));
+  height: calc(691 * var(--k));
+  border-radius: calc(24 * var(--k));
+  background: #fff;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-1 * var(--n) * 716 * var(--k)));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sun,
   .titleText,
@@ -464,12 +580,22 @@
   .in .ball,
   .in .kai,
   .in .screen,
+  .in .briefPage,
+  .userFlow,
+  .coverPill,
+  .in .lofi,
+  .in .carousel,
   .branch {
     animation: fade 800ms ease both;
   }
 
+  .carouselTrack {
+    animation: none;
+  }
+
   .sunShift,
   .chain,
+  .brief,
   .dotMove {
     transition-duration: 0s;
   }
