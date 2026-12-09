@@ -10,7 +10,8 @@ import styles from "./CaseStudyLanding.module.css";
  */
 
 /* The tomatoes and stickers are laid out exactly as on the shop's landing page (Hero.tsx): the same
-   1728 × 961 artboard, the same boxes (artboard px), paint order small → right → mid → left, each
+   1728 × 961 artboard, the same boxes (artboard px), paint order small → right → left (no middle
+   tomato here; its NYU sticker sits on the right one), each
    sticker at 0.88 of its size around its own centre, and the same bottom-heavy float. */
 type Sticker = { src: string; x: number; y: number; w: number; h: number; alt: string };
 type Tomato = { src: string; x: number; y: number; w: number; h: number; opacity: number; stickers?: Sticker[] };
@@ -25,18 +26,10 @@ const TOMATOES: Tomato[] = [
     h: 673.5,
     opacity: 0.9,
     stickers: [
+      { src: "/home/sticker-nyu-2.webp", x: 90, y: 330, w: 223, h: 235, alt: "NYU design sticker" },
       { src: "/home/sticker-fatboy.webp", x: 314.18, y: 363.16, w: 213.5, h: 203.5, alt: "Fatboy supperclub sticker" },
       { src: "/home/sticker-design-meetup.webp", x: 383.18, y: 213.16, w: 280.5, h: 280.5, alt: "Design meetup sticker" },
     ],
-  },
-  {
-    src: "/home/tomato-mid-base.webp",
-    x: 644.75,
-    y: 275.77,
-    w: 750.5,
-    h: 789.5,
-    opacity: 1,
-    stickers: [{ src: "/home/sticker-nyu-2.webp", x: 397.07, y: 184.87, w: 223, h: 235, alt: "NYU design sticker" }],
   },
   {
     src: "/home/tomato-left-base.webp",
