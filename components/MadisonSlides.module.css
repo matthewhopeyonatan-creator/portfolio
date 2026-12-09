@@ -374,8 +374,9 @@
 .stepName {
   position: absolute;
   display: inline-block;
-  left: -7px;
+  left: 0;
   bottom: 17px;
+  translate: -50% 0;
   font-size: 13px;
   font-weight: 300;
   line-height: normal;
