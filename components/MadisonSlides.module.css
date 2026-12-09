@@ -55,7 +55,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  color: #fff;
+  color: #282828;
   animation: textIn 1000ms var(--ease-intro) 1300ms both;
 }
 
@@ -566,6 +566,27 @@
   }
 }
 
+/* Figma 594:48570 / 594:48481 — a single line in the middle */
+.statement {
+  margin: 0;
+  color: #282828;
+  font-size: calc(32 * var(--k));
+  font-weight: 300;
+  line-height: normal;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+/* Figma 594:46472 / 594:48330 — the research slides' pictures (Figma renders) */
+.shot {
+  display: block;
+  border-radius: calc(24 * var(--k));
+}
+
+.in .shot {
+  animation: riseUp 1300ms var(--ease-intro) calc(700ms + var(--d) * 120ms) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sun,
   .titleText,
@@ -585,6 +606,7 @@
   .coverPill,
   .in .lofi,
   .in .carousel,
+  .in .shot,
   .branch {
     animation: fade 800ms ease both;
   }

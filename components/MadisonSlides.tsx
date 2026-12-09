@@ -528,6 +528,59 @@ function IterationsSlide() {
   );
 }
 
+/** Figma 594:48570 / 594:48481 — a single line, centred */
+function StatementSlide({ text }: { text: string }) {
+  return (
+    <p className={`${st.a} ${st.copy} ${st.statement}`} style={{ left: fx(864), top: y(538) }}>
+      {text}
+    </p>
+  );
+}
+
+/**
+ * Figma 594:46472 / 594:48330 — research: "[n]  what", three lines of what it found, then the
+ * pictures (Figma renders) rise in.
+ */
+type Shot = { src: string; alt: string; x: number; y: number; w: number; h: number; r?: number };
+function ResearchSlide({ n, title, lines, shots }: { n: number; title: string; lines: React.ReactNode[]; shots: Shot[] }) {
+  return (
+    <>
+      <p className={`${st.a} ${st.copy}`} style={{ top: y(92), ...({ "--d": 0 } as CSS) }}>
+        [{n}]
+      </p>
+      <p className={`${st.a} ${st.copy}`} style={{ left: "calc(40px + 69 * var(--k))", top: y(92), ...({ "--d": 0 } as CSS) }}>
+        {title}
+      </p>
+      {lines.map((l, i) => (
+        <p
+          key={i}
+          className={`${st.a} ${st.copy}`}
+          style={{ left: "calc(40px + 250 * var(--k))", top: y(160 + i * 68), ...({ "--d": i + 1 } as CSS) }}
+        >
+          {l}
+        </p>
+      ))}
+      {shots.map((sh, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={sh.src}
+          src={`/casestudy/madison/${sh.src}.webp`}
+          alt={sh.alt}
+          className={st.shot}
+          style={{
+            left: fx(sh.x),
+            top: y(sh.y),
+            width: `calc(${sh.w} * var(--k))`,
+            height: `calc(${sh.h} * var(--k))`,
+            borderRadius: `calc(${sh.r ?? 24} * var(--k))`,
+            "--d": i,
+          } as CSS}
+        />
+      ))}
+    </>
+  );
+}
+
 const SLIDES: MSlide[] = [
   { sun: 220, el: () => <TitleSlide /> },
   { step: 0, sun: 715, el: () => <IncubateSlide /> },
@@ -542,6 +595,48 @@ const SLIDES: MSlide[] = [
   { step: 3, sun: 220, group: "brief", phase: 1, el: (p) => <BriefSlide phase={p} /> },
   { step: 3, sun: 220, el: () => <LowFiSlide /> },
   { step: 3, sun: 220, el: () => <IterationsSlide /> },
+  { step: 3, sun: 220, el: () => <StatementSlide text="Go beyond the brief and go to the users" /> },
+  {
+    step: 3,
+    sun: 220,
+    el: () => (
+      <ResearchSlide
+        n={1}
+        title="2 user interviews"
+        lines={[
+          "What export fields were most useful",
+          "What edge cases there are in branding",
+          <>
+            At which <b>stage</b> is this tool the most important
+          </>,
+        ]}
+        shots={[
+          { src: "claude-md", alt: "KAI's CLAUDE.md export: Ferra's brand rules, colour tokens and usage", x: 47, y: 446, w: 814, h: 550 },
+          { src: "input-context", alt: "KAI's Input project context: download the brief, then drop or paste Claude's output", x: 889, y: 446, w: 798, h: 550 },
+        ]}
+      />
+    ),
+  },
+  {
+    step: 3,
+    sun: 220,
+    el: () => (
+      <ResearchSlide
+        n={2}
+        title="2 user tests"
+        lines={[
+          "Exposes non designers POV",
+          "What makes or break trust in a user using AI",
+          "How branding visuals don’t directly translate to practical use",
+        ]}
+        shots={[
+          { src: "warm-modal", alt: "A Warm Branding explainer: what it means, with six example images", x: 67, y: 411, w: 846, h: 600, r: 16 },
+          { src: "recommendation", alt: "KAI's AI recommendation: why Option 1, with fit, personality, tone, seeds, positioning and name", x: 956, y: 402, w: 655, h: 598.3, r: 27.774 },
+        ]}
+      />
+    ),
+  },
+  { step: 3, sun: 220, el: () => <StatementSlide text="how do i make this work?" /> },
 ];
 export const MADISON_COUNT = SLIDES.length;
 
