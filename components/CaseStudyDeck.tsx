@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./CaseStudyDeck.module.css";
+import Landing from "./CaseStudyLanding";
 
 /**
  * hopesgrocer.com/casestudy — the interview presenter. Opens on the deck's title slide (the
@@ -11,7 +12,7 @@ import styles from "./CaseStudyDeck.module.css";
  * the colour of the slide's own background.
  *
  * Keys: → / space next · ← back · esc home (or closes the overview) · G overview · F full screen ·
- * on the opening slide 1 / 2 pick a case study. The address keeps the place (#crowdvolt/4), so a
+ * on the opening page 1 / 2 pick a case study. No on-screen controls for now. The address keeps the place (#crowdvolt/4), so a
  * refresh mid-interview lands on the same slide.
  */
 
@@ -39,8 +40,6 @@ const CROWDVOLT = [
   "Thank you",
 ].map((label, i) => ({ label, src: `/casestudy/slide-${String(i + 1).padStart(2, "0")}.webp` }));
 
-const CHROME_IDLE_MS = 1800;
-
 function readHash(): { view: View; index: number } {
   const [view, n] = window.location.hash.replace(/^#/, "").split("/");
   if (view === "crowdvolt") {
@@ -55,8 +54,6 @@ export default function CaseStudyDeck() {
   const [view, setView] = useState<View>("home");
   const [index, setIndex] = useState(0);
   const [overview, setOverview] = useState(false);
-  const [chrome, setChrome] = useState(false);
-  const idle = useRef<number | undefined>(undefined);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
   // restore the place from the address, and follow back / forward
@@ -130,20 +127,6 @@ export default function CaseStudyDeck() {
     return () => window.removeEventListener("keydown", onKey);
   }, [view, overview, step, go]);
 
-  // the controls show while the mouse moves and get out of the way when it rests
-  useEffect(() => {
-    const wake = () => {
-      setChrome(true);
-      window.clearTimeout(idle.current);
-      idle.current = window.setTimeout(() => setChrome(false), CHROME_IDLE_MS);
-    };
-    window.addEventListener("pointermove", wake);
-    return () => {
-      window.removeEventListener("pointermove", wake);
-      window.clearTimeout(idle.current);
-    };
-  }, []);
-
   // a click on the slide moves on; the left third goes back
   const onStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -165,31 +148,10 @@ export default function CaseStudyDeck() {
 
   return (
     <main className={styles.root}>
-      {/* opening: the title slide with the two case-study pills under its subtitle */}
-      <section className={`${styles.layer} ${styles.light} ${styles.home}`} data-on={view === "home"} aria-hidden={view !== "home"}>
-        <div className={styles.slide}>
-          <img className={styles.img} src="/casestudy/slide-00.webp" alt="Matthew Hope — Portfolio Slide Deck" />
-          <nav className={styles.pills} aria-label="Case studies">
-            <button
-              type="button"
-              className={`${styles.pill} ${styles.pillWhite}`}
-              onClick={() => go("25madison")}
-              aria-label="1 — 25Madison case study"
-              tabIndex={view === "home" ? 0 : -1}
-            >
-              1
-            </button>
-            <button
-              type="button"
-              className={`${styles.pill} ${styles.pillInk}`}
-              onClick={() => go("crowdvolt", 0)}
-              aria-label="2 — CrowdVolt case study"
-              tabIndex={view === "home" ? 0 : -1}
-            >
-              2
-            </button>
-          </nav>
-        </div>
+      {/* opening: the deck's title slide built as a page — tomatoes and stickers whole, the name in
+          Atelier Fleur, two pills under the subtitle */}
+      <section className={`${styles.layer} ${styles.light}`} data-on={view === "home"} aria-hidden={view !== "home"}>
+        <Landing active={view === "home"} onPick={(v) => go(v, 0)} />
       </section>
 
       {/* 1 — 25Madison: to be built */}
@@ -235,28 +197,6 @@ export default function CaseStudyDeck() {
             ))}
         </div>
       </section>
-
-      {/* controls: home, where we are, overview — fade in with the mouse */}
-      {view !== "home" && (
-        <div
-          className={`${styles.chrome} ${view === "crowdvolt" ? styles.chromeDark : ""}`}
-          data-on={chrome || overview}
-        >
-          <button type="button" className={styles.chromeBtn} onClick={() => go("home")}>
-            ← Home
-          </button>
-          {view === "crowdvolt" && (
-            <>
-              <span className={styles.count}>
-                {String(index + 1).padStart(2, "0")} / {CROWDVOLT.length}
-              </span>
-              <button type="button" className={styles.chromeBtn} onClick={() => setOverview((o) => !o)}>
-                {overview ? "Close" : "All slides"}
-              </button>
-            </>
-          )}
-        </div>
-      )}
 
       {/* overview: every CrowdVolt slide, click one to jump there */}
       {view === "crowdvolt" && (

@@ -53,20 +53,6 @@
   cursor: pointer;
 }
 
-/* the title slide's tomatoes run off its bottom edge: when the window is taller than 16:9 the slide
-   sits on the window's bottom so they still run off the page, and the spare room goes to the plain
-   top instead of a hard edge under the fruit */
-.home {
-  align-items: end;
-}
-
-/* portrait phones: too much spare room for that, so it centres like the rest */
-@media (max-aspect-ratio: 1 / 1) {
-  .home {
-    align-items: center;
-  }
-}
-
 .img {
   position: absolute;
   inset: 0;
@@ -84,73 +70,6 @@
 
 .frame[data-on="true"] {
   opacity: 1;
-}
-
-/* ---------- opening pills (under "Portfolio Slide Deck", centred on the slide) ---------- */
-
-.pills {
-  position: absolute;
-  left: 50%;
-  top: calc(690 * var(--s));
-  display: flex;
-  gap: calc(16 * var(--s));
-  transform: translateX(-50%);
-}
-
-.pill {
-  display: grid;
-  place-items: center;
-  width: max(52px, calc(120 * var(--s)));
-  height: max(28px, calc(64 * var(--s)));
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-size: max(14px, calc(28 * var(--s)));
-  font-weight: 400;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition:
-    transform var(--dur-hover) var(--ease-out),
-    opacity var(--dur-hover) var(--ease-out);
-}
-
-.pillWhite {
-  background: #fff;
-  color: #282828;
-}
-
-.pillInk {
-  background: #282828;
-  color: #edece9;
-}
-
-.pill:focus-visible {
-  outline: 1.5px solid #282828;
-  outline-offset: 4px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pill:hover {
-    transform: translateY(-2px);
-  }
-}
-
-.pill:active {
-  transform: scale(0.97);
-  transition-duration: var(--dur-press);
-}
-
-/* the pills rise in under the subtitle when the opening shows */
-.layer[data-on="true"] .pills {
-  animation: pillsIn 700ms var(--ease-intro) 160ms both;
-}
-
-@keyframes pillsIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 12px);
-  }
 }
 
 /* ---------- 25Madison placeholder ---------- */
@@ -178,69 +97,6 @@
   font-size: max(15px, calc(28 * var(--s)));
   font-weight: 300;
   color: rgba(40, 40, 40, 0.6);
-}
-
-/* ---------- controls ---------- */
-
-.chrome {
-  position: fixed;
-  left: 50%;
-  bottom: 20px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: rgba(237, 236, 233, 0.92);
-  color: #282828;
-  font-size: 13px;
-  transform: translate(-50%, 8px);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity var(--dur-exit) var(--ease-out),
-    transform var(--dur-exit) var(--ease-out);
-}
-
-.chrome[data-on="true"] {
-  opacity: 1;
-  transform: translate(-50%, 0);
-  pointer-events: auto;
-  transition-duration: var(--dur-hover);
-}
-
-.chromeDark {
-  background: rgba(40, 40, 40, 0.92);
-  color: #edece9;
-}
-
-.chromeBtn {
-  height: 32px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  transition: opacity var(--dur-hover) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .chromeBtn:hover {
-    opacity: 0.6;
-  }
-}
-
-.chromeBtn:active {
-  transform: scale(0.97);
-}
-
-.count {
-  padding: 0 10px;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.6;
 }
 
 /* ---------- overview ---------- */
@@ -329,21 +185,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .layer[data-on="true"] .pills,
   .overview[data-on="true"] .thumb {
     animation-name: fadeIn;
-  }
-
-  .pill:hover,
-  .pill:active,
-  .chrome,
-  .chrome[data-on="true"] {
-    transform: translateX(-50%);
-  }
-
-  .pill:hover,
-  .pill:active {
-    transform: none;
   }
 }
 
