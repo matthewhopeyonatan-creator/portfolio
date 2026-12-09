@@ -28,6 +28,12 @@ const at = (x: number, y: number, w?: number, h?: number): CSS => ({
   ...(w !== undefined ? { width: s(w) } : {}),
   ...(h !== undefined ? { height: s(h) } : {}),
 });
+/** like `at`, but never lower than its Figma distance from the deck's bottom edge (1040): on a
+    window shorter than the deck's shape, bottom rows move up rather than run into the footer */
+const pin = (x: number, y: number, w?: number, h?: number): CSS => ({
+  ...at(x, y, w, h),
+  top: `min(${s(y - O)}, var(--H) - ${s(1040 - y)})`,
+});
 const d = (n: number): CSS => ({ "--d": n });
 
 // ── inline text styles ───────────────────────────────────────────────────────────────
@@ -103,6 +109,7 @@ function Box({
   y,
   w,
   red,
+  pinned,
   o,
 }: {
   children: React.ReactNode;
@@ -110,10 +117,11 @@ function Box({
   y: number;
   w: number;
   red?: boolean;
+  pinned?: boolean;
   o: number;
 }) {
   return (
-    <div className={`${st.a} ${st.box} ${red ? st.redBox : ""}`} style={{ ...at(x, y, w, 70), ...d(o) }}>
+    <div className={`${st.a} ${st.box} ${red ? st.redBox : ""}`} style={{ ...(pinned ? pin : at)(x, y, w, 70), ...d(o) }}>
       {children}
     </div>
   );
@@ -128,6 +136,7 @@ function Line({
   red,
   arrow,
   sw = 2,
+  pinned,
 }: {
   x: number;
   y: number;
@@ -136,11 +145,12 @@ function Line({
   red?: boolean;
   arrow?: boolean;
   sw?: number;
+  pinned?: boolean;
 }) {
   return (
     <svg
       className={`${st.wipe} ${red ? st.redLine : ""}`}
-      style={{ ...at(x, y - 10, w, 20), ...d(o) }}
+      style={{ ...(pinned ? pin : at)(x, y - 10, w, 20), ...d(o) }}
       viewBox={`0 0 ${w} 20`}
       preserveAspectRatio="none"
       aria-hidden="true"
@@ -256,6 +266,7 @@ function Phones({
   gap,
   o,
   spread,
+  room = 80,
 }: {
   x: number;
   y: number;
@@ -265,6 +276,8 @@ function Phones({
   o: number;
   /** lay the screens out across this width (deck px), evenly around each */
   spread?: number;
+  /** deck px kept clear under the phones (the footer, or a row under them) */
+  room?: number;
 }) {
   const tall = Math.max(
     ...screens.map((sc) => (sc.startsWith("status") ? 981 : sc.startsWith("final") ? 790 : 873)),
@@ -272,7 +285,7 @@ function Phones({
   return (
     <div
       className={`${st.a} ${st.phones} ${spread ? st.spread : ""}`}
-      style={{ ...at(x, y, spread), ...d(o), "--pu": `calc(var(--s) * ${h / tall})`, "--gap": s(gap) } as CSS}
+      style={{ ...at(x, y, spread), ...d(o), "--pu": `min(var(--s) * ${h / tall}, (var(--H) - ${s(y - O + room)}) / ${tall})`, "--gap": s(gap) } as CSS}
     >
       <TicketmasterPhones screens={screens} />
     </div>
@@ -291,7 +304,7 @@ function Para({ x, y, o }: { x: number; y: number; o: number }) {
 /** a cover line that rises out of its own baseline */
 function Big({ children, x, y, w = 1857, weight, italic, o }: { children: React.ReactNode; x: number; y: number; w?: number; weight: number; italic?: boolean; o: number }) {
   return (
-    <p className={st.bigLine} style={{ ...at(x, y, w, 180) }}>
+    <p className={st.bigLine} style={{ ...(y > 800 ? pin : at)(x, y, w, 180) }}>
       <span className={st.rise} style={{ ...d(o), fontWeight: weight, fontStyle: italic ? "italic" : undefined }}>
         {children}
       </span>
@@ -376,7 +389,7 @@ export const SLIDES: Slide[] = [
         <p className={`${st.a} ${st.coverName}`} style={{ ...at(907, 615, 381, 84), ...d(7) }}>
           CROWDVOLT
         </p>
-        <dl className={st.meta} style={at(31, 879, 1857, 157)}>
+        <dl className={st.meta} style={pin(31, 879, 1857, 157)}>
           {[
             ["Role", "Product Design Intern"],
             ["Collaborators", "Individual with supervision"],
@@ -593,7 +606,7 @@ export const SLIDES: Slide[] = [
           <img
             key={x}
             className={`${st.a} ${st.photo}`}
-            style={{ ...at(x, 434, 900, 511), ...d(2 + i) }}
+            style={{ ...at(x, 434, 900), height: `min(${s(511)}, var(--H) - ${s(394 + 80)})`, ...d(2 + i) }}
             src={`/casestudy/crowdvolt/sketch-${i + 1}.webp`}
             alt="Paper sketches of the manual transfer flow"
             draggable={false}
@@ -773,16 +786,16 @@ export const SLIDES: Slide[] = [
     el: () => (
       <>
         <Kicker>FINAL DESIGNS</Kicker>
-        <Phones x={372} y={104} h={749} gap={23} spread={1175} screens={["final-sell", "final-delivery", "status-batch"]} o={1} />
-        <Box x={394} y={876} w={320} o={3}>
+        <Phones x={372} y={104} h={749} gap={23} spread={1175} room={187} screens={["final-sell", "final-delivery", "status-batch"]} o={1} />
+        <Box x={394} y={876} w={320} pinned o={3}>
           Choose how to sell
         </Box>
-        <Line x={713} y={911} w={129} o={4} />
-        <Box x={842} y={876} w={233} o={5}>
+        <Line x={713} y={911} w={129} pinned o={4} />
+        <Box x={842} y={876} w={233} pinned o={5}>
           Send Tickets
         </Box>
-        <Line x={1075} y={912} w={173} o={6} />
-        <Box x={1248} y={876} w={236} o={7}>
+        <Line x={1075} y={912} w={173} pinned o={6} />
+        <Box x={1248} y={876} w={236} pinned o={7}>
           Check status
         </Box>
       </>

@@ -4,7 +4,10 @@
    on #191919, grey #8b8b8b, red #f93636, green #33a433. */
 
 .root {
-  --s: min((100vw - 80px) / 1840, (100dvh - 80px) / 1000);
+  /* scaled to the width so every slide runs 40px from both sides; only a window far wider than
+     the deck's shape shrinks it (and then it centres) */
+  --s: min((100vw - 80px) / 1840, (100dvh - 80px) / 870);
+  --H: calc(100dvh - 80px); /* the stage's height: the window inside its 40px margin */
   --dir: 1;
   position: absolute;
   inset: 0;
@@ -19,7 +22,7 @@
   top: 40px;
   left: max(40px, (100vw - 1840 * var(--s)) / 2);
   width: calc(1840 * var(--s));
-  height: calc(1000 * var(--s));
+  height: var(--H);
 }
 
 .stage > *,
