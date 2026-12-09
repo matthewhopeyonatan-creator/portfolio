@@ -615,6 +615,118 @@
   animation: riseUp 1300ms var(--ease-intro) calc(700ms + var(--d) * 120ms) both;
 }
 
+/* Figma 594:48585 → 594:48606 → 594:48651 — me and Carson, the sources, absorbed */
+.team {
+  position: absolute;
+  inset: 0;
+}
+
+.team > * {
+  position: absolute;
+}
+
+.teamLabel {
+  transition: opacity 400ms var(--ease-out);
+}
+
+.in .teamLabel {
+  animation: aIn 900ms var(--ease-intro) 150ms both;
+}
+
+.team[data-phase="1"] .teamLabel,
+.team[data-phase="2"] .teamLabel {
+  opacity: 0;
+}
+
+.head {
+  width: calc(216 * var(--k));
+  height: calc(216 * var(--k));
+  border-radius: 50%;
+  transform-origin: 0 0;
+  transition:
+    transform 1100ms var(--ease-in-out),
+    opacity 1100ms var(--ease-in-out);
+}
+
+.in .head {
+  animation: aIn 900ms var(--ease-intro) calc(300ms + var(--i, 0) * 120ms) both;
+}
+
+.headCarson {
+  --i: 1;
+}
+
+.team[data-phase="1"] .headMe,
+.team[data-phase="2"] .headMe {
+  transform: translate(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k)));
+}
+
+.team[data-phase="1"] .headCarson,
+.team[data-phase="2"] .headCarson {
+  transform: translate(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k))) scale(var(--s));
+  opacity: 0.8;
+}
+
+.carsonImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+/* as the last folder lands, the headshot takes it in: a small swell and settle */
+.team[data-phase="2"] .headCarson {
+  opacity: 1;
+}
+
+.team[data-phase="2"] .carsonImg {
+  animation: absorb 700ms var(--ease-out) 1500ms both;
+}
+
+@keyframes absorb {
+  40% {
+    transform: scale(1.18);
+  }
+}
+
+.source {
+  width: calc(213 * var(--k));
+  transition:
+    transform 900ms var(--ease-in-out) calc(var(--d) * 110ms),
+    opacity 300ms var(--ease-in-out) calc(var(--d) * 110ms + 600ms);
+}
+
+/* phase 2: each folder shrinks into the middle of Carson's headshot, one after another */
+.team[data-phase="2"] .source {
+  transform: translate(calc(var(--tx) * var(--k)), calc(var(--ty) * var(--k))) scale(0.04);
+  opacity: 0;
+}
+
+/* the pop in sits on an inner layer, so it doesn't hold the outer one's transform */
+.sourcePop {
+  position: relative;
+  animation: pillIn 700ms var(--ease-out) calc(700ms + var(--d) * 90ms) both;
+}
+
+.folder {
+  display: block;
+  width: calc(213 * var(--k));
+  height: calc(213.2 * var(--k));
+}
+
+.sourceName {
+  position: absolute;
+  left: 50%;
+  top: calc(245 * var(--k));
+  margin: 0;
+  color: #282828;
+  font-size: calc(36 * var(--k));
+  font-weight: 300;
+  line-height: normal;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sun,
   .titleText,
@@ -635,6 +747,9 @@
   .in .lofi,
   .in .carousel,
   .in .shot,
+  .in .teamLabel,
+  .in .head,
+  .sourcePop,
   .branch {
     animation: fade 800ms ease both;
   }
@@ -643,9 +758,15 @@
     animation: none;
   }
 
+  .team[data-phase="2"] .carsonImg {
+    animation: none;
+  }
+
   .sunShift,
   .chain,
   .brief,
+  .head,
+  .source,
   .dotMove {
     transition-duration: 0s;
   }

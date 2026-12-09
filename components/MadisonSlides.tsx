@@ -587,6 +587,78 @@ function ResearchSlide({ n, title, lines, shots, top }: { n: number; title: stri
   );
 }
 
+/**
+ * Figma 594:48585 → 594:48606 → 594:48651 (one group over three steps) — the back end: me and
+ * Carson; then I move to the top left, Carson shrinks to the top right and the six sources pop in
+ * as folders; then the folders fly into Carson's headshot and are absorbed (asked for), and his
+ * headshot pulses as the last one lands.
+ */
+const SOURCES = [
+  { name: "color.md", x: 319, y: 247 },
+  { name: "image.md", x: 759, y: 247 },
+  { name: "type.md", x: 1196, y: 247 },
+  { name: "unsplash api", x: 319, y: 613 },
+  { name: "wikipedia api", x: 759, y: 613 },
+  { name: "claude brief", x: 1196, y: 613 },
+];
+const FOLDER = 213;
+const CARSON_END = { x: 1601, y: 57, s: 81 / 216 };
+function TeamSlide({ phase }: { phase: number }) {
+  const cx = CARSON_END.x + 40.5;
+  const cy = CARSON_END.y + 41;
+  return (
+    <div className={st.team} data-phase={phase}>
+      <p className={`${st.copy} ${st.teamLabel}`} style={{ left: fx(467), top: y(396) }}>
+        Me
+      </p>
+      <p className={`${st.copy} ${st.teamLabel}`} style={{ left: fx(1185), top: y(396) }}>
+        Carson
+      </p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/casestudy/madison/me.webp"
+        alt="Me"
+        className={`${st.head} ${st.headMe}`}
+        style={{ left: fx(382), top: y(477), "--dx": 35 - 382, "--dy": 57 - 477 } as CSS}
+      />
+      <div
+        className={`${st.head} ${st.headCarson}`}
+        style={{
+          left: fx(1129),
+          top: y(477),
+          "--dx": CARSON_END.x - 1129,
+          "--dy": CARSON_END.y - 477,
+          "--s": CARSON_END.s,
+        } as CSS}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/casestudy/madison/carson.webp" alt="Carson" className={st.carsonImg} />
+      </div>
+      {phase >= 1 &&
+        SOURCES.map((f, i) => (
+          <div
+            key={f.name}
+            className={st.source}
+            style={{
+              left: fx(f.x),
+              top: y(f.y),
+              "--d": i,
+              // the way to the middle of Carson's headshot
+              "--tx": cx - (f.x + FOLDER / 2),
+              "--ty": cy - (f.y + FOLDER / 2),
+            } as CSS}
+          >
+            <div className={st.sourcePop}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/casestudy/madison/folder.webp" alt="" className={st.folder} />
+              <p className={st.sourceName}>{f.name}</p>
+            </div>
+          </div>
+        ))}
+    </div>
+  );
+}
+
 const SLIDES: MSlide[] = [
   { sun: 220, el: () => <TitleSlide /> },
   { step: 0, sun: 715, el: () => <IncubateSlide /> },
@@ -645,6 +717,9 @@ const SLIDES: MSlide[] = [
     ),
   },
   { step: 3, sun: 220, el: () => <StatementSlide text="how do i make this work?" /> },
+  { step: 4, sun: 220, group: "team", phase: 0, el: (p) => <TeamSlide phase={p} /> },
+  { step: 4, sun: 220, group: "team", phase: 1, el: (p) => <TeamSlide phase={p} /> },
+  { step: 4, sun: 220, group: "team", phase: 2, el: (p) => <TeamSlide phase={p} /> },
 ];
 export const MADISON_COUNT = SLIDES.length;
 
