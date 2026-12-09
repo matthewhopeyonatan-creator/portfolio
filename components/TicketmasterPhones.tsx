@@ -18,7 +18,25 @@ import styles from "./TicketmasterPhones.module.css";
  * frame.
  */
 
-type Screen = "explore-4" | "explore-6" | "final-sell" | "final-delivery" | "status-one" | "status-batch";
+type Screen =
+  | "explore-4"
+  | "explore-6"
+  | "final-sell"
+  | "final-delivery"
+  | "status-one"
+  | "status-batch"
+  // the interview deck's versions (/casestudy, Figma 582:3502, 582:6290, 582:7528)
+  | "explore-6-check"
+  | "sell-v2-check"
+  | "status-error";
+
+/** the "I understand…" checkbox under a choice (Figma's Checkbox darkmode: 20 box, Inter 14/20) */
+const Check = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+  <div className={`${styles.check} ${className}`} aria-hidden="true">
+    <span className={styles.checkBox} />
+    <p className={styles.checkText}>{children}</p>
+  </div>
+);
 
 // ── tickets ────────────────────────────────────────────────────────────────────────────────
 const NOTCHED =
@@ -231,7 +249,7 @@ function Explore4() {
   );
 }
 
-function Explore6() {
+function Explore6({ check }: { check?: boolean }) {
   // how many of the six tickets are in batch 1 (the rest are in batch 2); Figma shows 5 / 1
   const [n1, setN1] = useState(5);
   const [press, setPress] = useState<{ btn: "plus" | "minus"; k: number } | null>(null);
@@ -260,7 +278,7 @@ function Explore6() {
   const pos = (i: number) =>
     i < n1 ? { x: rowX(n1, i), y: 0, n: i + 1 } : { x: rowX(n2, i - n1), y: 68, n: i - n1 + 1 };
   return (
-    <div ref={ref} className={`${styles.phone} ${styles.explore6}`} style={{ height: "calc(872 * var(--pu))" }}>
+    <div ref={ref} className={`${styles.phone} ${styles.explore6}`} style={{ height: `calc(${check ? 919 : 872} * var(--pu))` }}>
       <p className={styles.qty}>Ticket Quantity Selected: 6</p>
       <p className={styles.desc}>
         You’re able to batch these tickets to sell them independently of each other. You will need to
@@ -312,14 +330,15 @@ function Explore6() {
           </div>
         </div>
       </Option>
+      {check && <Check>I understand I’ll need to send a transfer of 2 tickets, based on the batching I selected above.</Check>}
     </div>
   );
 }
 
 // ── final design screens ─────────────────────────────────────────────────────────
-function FinalChrome({ children }: { children: React.ReactNode }) {
+function FinalChrome({ children, tall }: { children: React.ReactNode; tall?: boolean }) {
   return (
-    <div className={`${styles.phone} ${styles.final}`}>
+    <div className={`${styles.phone} ${styles.final} ${tall ? styles.finalTall : ""}`}>
       <svg className={styles.close} viewBox="0 0 22 22" aria-hidden="true">
         <path d="M16.08 5.36L5.36 16.08M5.36 5.36l10.72 10.72" stroke="#F2F2F2" strokeWidth="1.787" strokeLinecap="round" />
       </svg>
@@ -383,7 +402,15 @@ const FINAL_OPTIONS = [
   { label: "All or nothing", caption: "Buyer can only take all tickets at once" },
 ];
 
-function FinalSell() {
+/** the second iteration's wording (Figma 582:6833): no captions, and an "I understand" checkbox */
+const V2_OPTIONS = [
+  { label: "Sell any quantity of tickets at a time", caption: "" },
+  { label: "Don’t leave me with one ticket", caption: "" },
+  { label: "Sell x tickets as a group", caption: "" },
+];
+
+function FinalSell({ v2 }: { v2?: boolean }) {
+  const options = v2 ? V2_OPTIONS : FINAL_OPTIONS;
   // nothing picked in the Figma frame (-1); the loop picks each in turn
   const [sel, setSel] = useState(-1);
   const [tap, setTap] = useState(0);
@@ -420,9 +447,9 @@ function FinalSell() {
     });
   return (
     <div ref={ref}>
-      <FinalChrome>
+      <FinalChrome tall={v2}>
         <p className={styles.finalTitle}>How do you want to sell your tickets?</p>
-        {FINAL_OPTIONS.map((o, k) => (
+        {options.map((o, k) => (
           <div
             key={o.label}
             data-demo={k}
@@ -440,9 +467,10 @@ function FinalSell() {
             >
               {tickets(k)}
             </div>
-            <p className={styles.caption}>{o.caption}</p>
+            {o.caption ? <p className={styles.caption}>{o.caption}</p> : null}
           </div>
         ))}
+        {v2 && <Check className={styles.fCheck}>I understand I will need to transfer each ticket individually</Check>}
       </FinalChrome>
     </div>
   );
@@ -520,7 +548,7 @@ const Info = ({ orange }: { orange?: boolean }) => (
  * The loop taps Check status: its arrows turn once, the tickets dim while it checks, and they come
  * back one after another.
  */
-function StatusScreen({ tones }: { tones: Tone[] }) {
+function StatusScreen({ tones, error }: { tones: Tone[]; error?: boolean }) {
   const [tap, setTap] = useState(0);
   const [checking, setChecking] = useState(false);
   const ref = useLoop(
@@ -536,7 +564,7 @@ function StatusScreen({ tones }: { tones: Tone[] }) {
   );
   return (
     <div ref={ref}>
-      <div className={`${styles.phone} ${styles.status}`}>
+      <div className={`${styles.phone} ${styles.status} ${error ? styles.statusError : ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.close} src={`${S}/close.svg`} alt="" width={22} height={22} />
         <div className={styles.sEvent} aria-hidden="true">
@@ -592,6 +620,15 @@ function StatusScreen({ tones }: { tones: Tone[] }) {
               See what happened
             </p>
           </div>
+          {error && (
+            <div className={styles.sErrCard}>
+              <p className={styles.sErrTitle}>Transfer error</p>
+              <p className={styles.sErrText}>
+                We received the incorrect amount of tickets. To ensure your listing goes live, cancel the current
+                transfer on Ticketmaster and resend with 6 tickets.
+              </p>
+            </div>
+          )}
         </div>
         <div className={styles.sFooter} aria-hidden="true">
           <span className={styles.sClose}>close</span>
@@ -604,6 +641,7 @@ function StatusScreen({ tones }: { tones: Tone[] }) {
 
 const StatusOne = () => <StatusScreen tones={["ok", "ok", "ok", "ok", "ok", "err"]} />;
 const StatusBatch = () => <StatusScreen tones={["err", "err", "err", "err", "dim", "dim"]} />;
+const StatusError = () => <StatusScreen tones={["ok", "ok", "ok", "ok", "ok", "err"]} error />;
 
 const SCREENS: Record<Screen, { el: () => React.ReactElement; label: string }> = {
   "explore-4": {
@@ -612,11 +650,11 @@ const SCREENS: Record<Screen, { el: () => React.ReactElement; label: string }> =
       "Early batching screen: choose 1 batch, 2 batches, 3 batches or custom batching for your tickets",
   },
   "explore-6": {
-    el: Explore6,
+    el: () => <Explore6 />,
     label: "Custom batching: tickets moved between batch 1 and batch 2 with plus and minus buttons",
   },
   "final-sell": {
-    el: FinalSell,
+    el: () => <FinalSell />,
     label:
       "Final screen: How do you want to sell your tickets? Default, Don’t leave me with one ticket, or All or nothing",
   },
@@ -628,6 +666,20 @@ const SCREENS: Record<Screen, { el: () => React.ReactElement; label: string }> =
     el: StatusOne,
     label:
       "Post-listing feedback center: Listing saved, send your tickets to go live. Transfer status shows tickets 1 to 5 sent and ticket 6 with an error",
+  },
+  "explore-6-check": {
+    el: () => <Explore6 check />,
+    label: "Custom batching, with a checkbox: I understand I’ll need to send a transfer of 2 tickets",
+  },
+  "sell-v2-check": {
+    el: () => <FinalSell v2 />,
+    label:
+      "How do you want to sell your tickets? Sell any quantity, Don’t leave me with one ticket, or Sell x tickets as a group, with a checkbox to confirm transferring each ticket individually",
+  },
+  "status-error": {
+    el: StatusError,
+    label:
+      "Feedback center with a transfer error: ticket 6 failed; cancel the transfer on Ticketmaster and resend with 6 tickets",
   },
   "status-batch": {
     el: StatusBatch,
@@ -642,7 +694,7 @@ export default function TicketmasterPhones({ screens }: { screens: Screen[] }) {
       {screens.map((s) => {
         const { el: El, label } = SCREENS[s];
         // the screen's height in Figma px, so it can be scaled to fit the window
-        const h = s.startsWith("status") ? 981 : s.startsWith("final") ? 790 : 873;
+        const h = s === "status-error" ? 874 : s.startsWith("status") ? 981 : s.startsWith("sell") ? 822 : s.startsWith("final") ? 790 : s === "explore-6-check" ? 919 : 873;
         return (
           <div key={s} role="img" aria-label={label} className={styles.screen} style={{ "--h": h } as React.CSSProperties}>
             <El />

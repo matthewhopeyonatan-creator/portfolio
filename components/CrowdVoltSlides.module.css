@@ -39,44 +39,8 @@
   position: absolute;
 }
 
-/* ---------- type ---------- */
-
-.kicker {
-  font-size: calc(36 * var(--s));
-  line-height: 1.32;
-  color: #8b8b8b;
-  white-space: nowrap;
-}
-
-.title {
-  font-size: calc(128 * var(--s));
-  font-weight: 400;
-  line-height: 1;
-  white-space: nowrap; /* the deck's own line breaks */
-}
-
-.text {
-  font-weight: 400;
-}
-
-.red {
-  color: #f93636;
-}
-
 .it {
   font-style: italic;
-}
-
-.b {
-  font-weight: 700;
-}
-
-.green {
-  color: #33a433;
-}
-
-.tabular {
-  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- cover / thank you ---------- */
@@ -92,36 +56,6 @@
   font-size: calc(200 * var(--s));
   line-height: 0.9;
   white-space: nowrap;
-}
-
-.coverName {
-  font-size: calc(64 * var(--s));
-  font-weight: 300;
-  line-height: 1.32;
-  white-space: nowrap;
-}
-
-.meta {
-  display: grid;
-  grid-template-columns: calc(571 * var(--s)) calc(624 * var(--s)) calc(476 * var(--s)) 1fr;
-  color: #8b8b8b;
-}
-
-.meta dt {
-  font-size: calc(24 * var(--s));
-  font-weight: 600;
-  line-height: 1.32;
-  text-transform: uppercase;
-}
-
-.meta dd {
-  font-size: calc(40 * var(--s));
-  line-height: 1.2;
-  white-space: pre-line;
-}
-
-.para {
-  overflow: visible;
 }
 
 /* the cover (Figma 580:3134): its own unit, 1 px of the 1728-wide frame, margins on the stage's */
@@ -183,19 +117,6 @@
   transition-delay: 120ms;
 }
 
-/* ---------- diagram pieces ---------- */
-
-.box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  border: calc(2 * var(--s)) solid currentColor;
-  font-size: calc(32 * var(--s));
-  line-height: 1.32;
-  white-space: nowrap;
-}
-
 .redBox {
   color: #f93636;
 }
@@ -208,43 +129,6 @@
 
 .redLine {
   color: #f93636;
-}
-
-.num {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  border: calc(2.12 * var(--s)) solid currentColor;
-  border-radius: 50%;
-  font-size: calc(34 * var(--s));
-  font-style: italic;
-  line-height: 1;
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: calc(49 * var(--s));
-  list-style: none;
-  padding: 0;
-}
-
-.list li {
-  display: flex;
-  align-items: flex-start;
-  gap: calc(38 * var(--s));
-}
-
-.list .num {
-  flex: none;
-  margin-top: calc(-0.5 * var(--s));
-}
-
-.listText {
-  flex: 1;
-  padding-top: calc(12 * var(--s));
-  font-size: calc(36 * var(--s));
-  line-height: 1.32;
 }
 
 /* ---------- pictures ---------- */
@@ -271,10 +155,6 @@
 
 .phones {
   --proto-h: 100000px; /* never shrink: the slide sizes them (--pu) */
-}
-
-.spread > div {
-  justify-content: space-around;
 }
 
 .phones > div {
@@ -459,7 +339,7 @@
 }
 
 .tmTitle[data-phase="1"] {
-  transform: translateY(calc(-75 * var(--k)));
+  transform: translateY(var(--lift, calc(-75 * var(--k))));
 }
 
 /* a line centred across the frame's margins */
@@ -616,6 +496,149 @@
   clip-path: inset(0 0 round calc(24 * var(--k)));
 }
 
+/* ---------- iteration 1 → the end (582:3502 … 582:7836) ---------- */
+
+/* a single phone at Figma's size: the screen without the case study's frame */
+.nPhone {
+  line-height: 0;
+}
+
+.ring {
+  box-sizing: border-box;
+  border: 1px solid #fff;
+  border-radius: calc(24 * var(--k));
+  opacity: 0;
+  animation: ringIn 700ms var(--ease-out) calc(var(--d, 0) * 70ms) forwards;
+}
+
+@keyframes ringIn {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* the phones and their rings drop back to 30% under the statement */
+.dim {
+  position: absolute;
+  inset: 0;
+  transition: opacity 700ms var(--ease-out);
+}
+
+.dim[data-on="true"] {
+  opacity: 0.3;
+}
+
+.dim > * {
+  position: absolute;
+  margin: 0;
+}
+
+/* Figma's "overlay thing": a 374 × 306 sheet risen over the phone's foot */
+.sheetClip {
+  overflow: hidden;
+  border-radius: 0 0 calc(29.74 * var(--k)) calc(29.74 * var(--k));
+}
+
+.sheet {
+  position: absolute;
+  left: calc(1.5 * var(--pu));
+  bottom: 0;
+  box-sizing: border-box;
+  width: calc(400.4 * var(--pu));
+  height: calc(327.8 * var(--pu));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(15.7 * var(--pu));
+  padding: calc(11.8 * var(--pu)) calc(23.6 * var(--pu));
+  border: 0.5px solid #767676;
+  border-radius: calc(23.6 * var(--pu));
+  background: #0f0f0f;
+  color: #fff;
+  font-family: var(--font-cv), "Space Grotesk", sans-serif;
+  letter-spacing: calc(-0.314 * var(--pu));
+  animation: sheetUp 900ms var(--ease-drawer) 1100ms both;
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(102%);
+  }
+}
+
+.sheetGrab {
+  width: calc(41.4 * var(--pu));
+  height: calc(4.1 * var(--pu));
+  margin-bottom: calc(-11.8 * var(--pu));
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.stage .sheetArt {
+  width: calc(214.7 * var(--pu));
+  height: calc(161 * var(--pu));
+  margin-top: calc(15.7 * var(--pu));
+}
+
+.sheet p {
+  align-self: stretch;
+  margin: 0;
+}
+
+.sheetTitle {
+  margin-bottom: calc(-4 * var(--pu)) !important;
+  font-size: calc(17.67 * var(--pu));
+  font-weight: 700;
+  line-height: calc(27.48 * var(--pu));
+}
+
+.sheetText {
+  color: #adadad;
+  font-size: calc(13.74 * var(--pu));
+  font-weight: 500;
+  line-height: calc(19.63 * var(--pu));
+}
+
+.userTag {
+  font-size: calc(32 * var(--k));
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.flowNote {
+  font-size: calc(36 * var(--k));
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.numRing {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: calc(32.24 * var(--k));
+  font-style: italic;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+}
+
+.learned {
+  font-size: calc(36 * var(--k));
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+}
+
 /* ================= motion ================= */
 
 /* arriving: each piece rises into place in turn (--d), lines wipe on in reading order */
@@ -625,10 +648,6 @@
 
 .in .wipe {
   animation: wipe 800ms var(--ease-in-out) calc(160ms + var(--d, 0) * 70ms) both;
-}
-
-.in .wipeRtl {
-  animation-name: wipeRtl;
 }
 
 .in .rise {
@@ -747,7 +766,8 @@
   .chore,
   .split,
   .lift,
-  .grow {
+  .grow,
+  .dim {
     transition-duration: 0s;
   }
 
@@ -757,6 +777,8 @@
 
   .reveal,
   .revealStatement,
+  .ring,
+  .sheet,
   .peek {
     animation: fade 300ms ease both;
   }

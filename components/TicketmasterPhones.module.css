@@ -977,6 +977,76 @@
   opacity: 0.5;
 }
 
+/* ---------- the interview deck's versions (/casestudy) ---------- */
+
+/* Figma's Checkbox darkmode: a 20 box (1px #e9eaeb, corner 6), 12 apart from Inter 14/20 grey */
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(12 * var(--pu));
+}
+
+.checkBox {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(20 * var(--pu));
+  height: calc(20 * var(--pu));
+  margin-top: calc(5 * var(--pu));
+  border: 1px solid #e9eaeb;
+  border-radius: calc(6 * var(--pu));
+}
+
+.frame .phone .checkText {
+  width: calc(321.6 * var(--pu));
+  color: #adadad;
+  font-family: var(--font-inter), var(--font-cv), sans-serif;
+  font-size: calc(14 * var(--pu));
+  font-weight: 400;
+  line-height: calc(20 * var(--pu));
+}
+
+/* the second iteration runs a little longer, to hold its checkbox */
+.finalTall {
+  height: calc(822 * var(--pu));
+}
+
+.fCheck {
+  position: absolute;
+  top: calc(489 * var(--pu));
+  left: calc(24 * var(--pu));
+}
+
+.statusError {
+  height: calc(874 * var(--pu));
+}
+
+.statusError .sFooter {
+  top: calc(796.82 * var(--pu));
+}
+
+.sErrCard {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--pu));
+  padding: calc(24 * var(--pu));
+  border: 1px solid rgba(138, 138, 138, 0.35);
+  border-radius: calc(15 * var(--pu));
+  background: #292929;
+}
+
+.frame .phone .sErrTitle {
+  font-size: calc(18 * var(--pu));
+  font-weight: 700;
+  line-height: calc(28 * var(--pu));
+}
+
+.frame .phone .sErrText {
+  width: calc(283 * var(--pu));
+  color: #adadad;
+  font-size: calc(14 * var(--pu));
+  line-height: calc(20 * var(--pu));
+}
+
 /* phones: the two screens stack, each as wide as the column allows (402 + the frame's padding) */
 @media (max-width: 767px) {
   .frame {

@@ -61,7 +61,9 @@ export default function CaseStudyDeck() {
   const step = useCallback(
     (d: number) => {
       if (view !== "crowdvolt") return;
-      const i = Math.min(Math.max(index + d, 0), COUNT - 1);
+      // past the last slide, back to the case-study home page
+      if (index + d > COUNT - 1) return go("home");
+      const i = Math.max(index + d, 0);
       if (i !== index) go("crowdvolt", i);
     },
     [view, index, go],

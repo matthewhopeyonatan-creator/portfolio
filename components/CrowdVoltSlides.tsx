@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import TicketmasterPhones from "./TicketmasterPhones";
 import st from "./CrowdVoltSlides.module.css";
 
@@ -20,319 +20,7 @@ import st from "./CrowdVoltSlides.module.css";
 type Screens = React.ComponentProps<typeof TicketmasterPhones>["screens"];
 type CSS = React.CSSProperties & Record<`--${string}`, string | number>;
 
-const O = 40; // the deck's margin: deck coords → stage coords
-const s = (n: number) => `calc(${n} * var(--s))`;
-const at = (x: number, y: number, w?: number, h?: number): CSS => ({
-  left: s(x - O),
-  top: s(y - O),
-  ...(w !== undefined ? { width: s(w) } : {}),
-  ...(h !== undefined ? { height: s(h) } : {}),
-});
-/** like `at`, but never lower than its Figma distance from the deck's bottom edge (1040): on a
-    window shorter than the deck's shape, bottom rows move up rather than run into the footer */
-const pin = (x: number, y: number, w?: number, h?: number): CSS => ({
-  ...at(x, y, w, h),
-  top: `min(${s(y - O)}, var(--H) - ${s(1040 - y)})`,
-});
 const d = (n: number): CSS => ({ "--d": n });
-
-// ── inline text styles ───────────────────────────────────────────────────────────────
-const Red = ({ children, i = true }: { children: React.ReactNode; i?: boolean }) => (
-  <span className={`${st.red} ${i ? st.it : ""}`}>{children}</span>
-);
-const B = ({ children }: { children: React.ReactNode }) => <strong className={st.b}>{children}</strong>;
-
-// ── building blocks ────────────────────────────────────────────────────────────────
-function Kicker({ children, x = 40, o = 0 }: { children: React.ReactNode; x?: number; o?: number }) {
-  return (
-    <p className={`${st.a} ${st.kicker}`} style={{ ...at(x, 41), ...d(o) }}>
-      {children}
-    </p>
-  );
-}
-
-function Title({ children, w, y = 111, o = 1 }: { children: React.ReactNode; w: number; y?: number; o?: number }) {
-  return (
-    <h2 className={`${st.a} ${st.title}`} style={{ ...at(40, y, w), ...d(o) }}>
-      {children}
-    </h2>
-  );
-}
-
-function Text({
-  children,
-  x,
-  y,
-  w,
-  size = 48,
-  lh = 1.32,
-  color,
-  weight,
-  italic,
-  nowrap,
-  o,
-}: {
-  children: React.ReactNode;
-  x: number;
-  y: number;
-  w: number;
-  size?: number;
-  lh?: number;
-  color?: string;
-  weight?: number;
-  italic?: boolean;
-  nowrap?: boolean;
-  o: number;
-}) {
-  return (
-    <p
-      className={`${st.a} ${st.text}`}
-      style={{
-        ...at(x, y, w),
-        ...d(o),
-        fontSize: s(size),
-        lineHeight: lh,
-        color,
-        fontWeight: weight,
-        fontStyle: italic ? "italic" : undefined,
-        whiteSpace: nowrap ? "nowrap" : undefined,
-      }}
-    >
-      {children}
-    </p>
-  );
-}
-
-function Box({
-  children,
-  x,
-  y,
-  w,
-  red,
-  pinned,
-  o,
-}: {
-  children: React.ReactNode;
-  x: number;
-  y: number;
-  w: number;
-  red?: boolean;
-  pinned?: boolean;
-  o: number;
-}) {
-  return (
-    <div className={`${st.a} ${st.box} ${red ? st.redBox : ""}`} style={{ ...(pinned ? pin : at)(x, y, w, 70), ...d(o) }}>
-      {children}
-    </div>
-  );
-}
-
-/** a straight connector; draws on left to right. `arrow` puts a head on its right end */
-function Line({
-  x,
-  y,
-  w,
-  o,
-  red,
-  arrow,
-  sw = 2,
-  pinned,
-}: {
-  x: number;
-  y: number;
-  w: number;
-  o: number;
-  red?: boolean;
-  arrow?: boolean;
-  sw?: number;
-  pinned?: boolean;
-}) {
-  return (
-    <svg
-      className={`${st.wipe} ${red ? st.redLine : ""}`}
-      style={{ ...(pinned ? pin : at)(x, y - 10, w, 20), ...d(o) }}
-      viewBox={`0 0 ${w} 20`}
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path d={`M0 10H${w}`} strokeWidth={sw} />
-      {arrow && <path d={`M${w - 11} 2L${w} 10L${w - 11} 18`} strokeWidth={sw} />}
-    </svg>
-  );
-}
-
-/** an elbow connector, Figma's own vector path in its own box */
-function Path({
-  x,
-  y,
-  w,
-  h,
-  path,
-  o,
-  color,
-  sw = 2,
-  className = "",
-}: {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  path: string;
-  o: number;
-  color?: string;
-  sw?: number;
-  className?: string;
-}) {
-  return (
-    <svg
-      className={`${st.wipe} ${className}`}
-      style={{ ...at(x, y, w, h), ...d(o), color }}
-      viewBox={`0 0 ${w} ${h}`}
-      aria-hidden="true"
-    >
-      <path d={path} strokeWidth={sw} />
-    </svg>
-  );
-}
-
-function Num({ n, x, y, o, green }: { n: number; x: number; y: number; o: number; green?: boolean }) {
-  return (
-    <span className={`${st.a} ${st.num} ${green ? st.green : ""}`} style={{ ...at(x, y, 72, 72), ...d(o) }}>
-      {n}
-    </span>
-  );
-}
-
-/** the deck's numbered annotation lists (circle, then the point); they flow, so a long point
-    pushes the next one down instead of running into it */
-function List({
-  x,
-  y,
-  w = 680,
-  items,
-  o,
-  light,
-}: {
-  x: number;
-  y: number;
-  w?: number;
-  items: { t: React.ReactNode; green?: boolean }[];
-  o: number;
-  light?: boolean;
-}) {
-  return (
-    <ol className={st.list} style={at(x, y, w)}>
-      {items.map((it, i) => (
-        <li
-          key={i}
-          className={`${st.a} ${it.green ? st.green : ""}`}
-          style={d(o + i)}
-        >
-          <span className={st.num} style={{ width: s(72), height: s(72) }}>
-            {i + 1}
-          </span>
-          <span className={st.listText} style={{ fontWeight: light ? 300 : 400 }}>
-            {it.t}
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** three numbered points across the slide (circles at 463, text at ~560) */
-function Three({ items, y = 463, o }: { items: React.ReactNode[]; y?: number; o: number }) {
-  const xs = [40, 663, 1294];
-  return (
-    <>
-      {items.map((t, i) => (
-        <Fragment key={i}>
-          <Num n={i + 1} x={xs[i]} y={y} o={o + i} />
-          <Text x={xs[i] === 1294 ? 1293 : xs[i]} y={y + (i === 0 ? 99 : 94)} w={497} o={o + i}>
-            {t}
-          </Text>
-        </Fragment>
-      ))}
-    </>
-  );
-}
-
-/** CrowdVolt phone screens (built in code), sized so the tallest is `h` deck px */
-function Phones({
-  x,
-  y,
-  h,
-  screens,
-  gap,
-  o,
-  spread,
-  room = 80,
-}: {
-  x: number;
-  y: number;
-  h: number;
-  screens: Screens;
-  gap: number;
-  o: number;
-  /** lay the screens out across this width (deck px), evenly around each */
-  spread?: number;
-  /** deck px kept clear under the phones (the footer, or a row under them) */
-  room?: number;
-}) {
-  const tall = Math.max(
-    ...screens.map((sc) => (sc.startsWith("status") ? 981 : sc.startsWith("final") ? 790 : 873)),
-  );
-  return (
-    <div
-      className={`${st.a} ${st.phones} ${spread ? st.spread : ""}`}
-      style={{ ...at(x, y, spread), ...d(o), "--pu": `min(var(--s) * ${h / tall}, (var(--H) - ${s(y - O + room)}) / ${tall})`, "--gap": s(gap) } as CSS}
-    >
-      <TicketmasterPhones screens={screens} />
-    </div>
-  );
-}
-
-/** the deck's outlined parallelogram (Figma path, 308 × 141, 4 stroke, rounded joins) */
-function Para({ x, y, o }: { x: number; y: number; o: number }) {
-  return (
-    <svg className={`${st.wipe} ${st.para}`} style={{ ...at(x, y, 308, 141), ...d(o) }} viewBox="-2 -2 312 145" aria-hidden="true">
-      <path d="M67 0H308L241 141H0L67 0Z" strokeWidth={4} />
-    </svg>
-  );
-}
-
-/** a cover line that rises out of its own baseline */
-function Big({ children, x, y, w = 1857, weight, italic, o }: { children: React.ReactNode; x: number; y: number; w?: number; weight: number; italic?: boolean; o: number }) {
-  return (
-    <p className={st.bigLine} style={{ ...(y > 800 ? pin : at)(x, y, w, 180) }}>
-      <span className={st.rise} style={{ ...d(o), fontWeight: weight, fontStyle: italic ? "italic" : undefined }}>
-        {children}
-      </span>
-    </p>
-  );
-}
-
-/** counts up to its number when the slide arrives */
-function CountUp({ to }: { to: number }) {
-  const [n, setN] = useState(0);
-  const raf = useRef(0);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setN(to);
-      return;
-    }
-    const start = performance.now() + 450;
-    const dur = 1400;
-    const tick = (now: number) => {
-      const t = Math.min(Math.max((now - start) / dur, 0), 1);
-      setN(Math.round(to * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf.current);
-  }, [to]);
-  return <span className={st.tabular}>{n}</span>;
-}
 
 /** shared by the Figma-revised slides: 1 px of the 1728 × 1117 frame (--k), centred on the window */
 const fk = (n: number) => `calc(${n} * var(--k))`;
@@ -622,6 +310,202 @@ function SketchSlide({ phase }: { phase: number }) {
   );
 }
 
+/** a phone screen from the CrowdVolt flow (TicketmasterPhones), its top left on the frame's (x, y);
+    `scale` = frame px per screen px (the slide's phones are drawn at Figma's own size) */
+function NPhone({ screen, x, y, scale = 1, o }: { screen: Screens[number]; x: number; y: number; scale?: number; o: number }) {
+  return (
+    <div className={`${st.a} ${st.phones} ${st.nPhone}`} style={{ ...mid(x, y), ...d(o), "--pu": `calc(${scale} * var(--k))` } as CSS}>
+      <TicketmasterPhones screens={[screen]} />
+    </div>
+  );
+}
+
+/** the white outline (1px, corner 24) that singles out part of a screen; placed from the phone it
+    rings (`ax`, its frame x) so it stays on it when the phones scale on --k */
+function Ring({ x, y, w, h, ax, o }: { x: number; y: number; w: number; h: number; ax: number; o: number }) {
+  return <span className={st.ring} style={{ ...mid(ax, y, undefined, h), left: `calc(${kw(ax - 40)} + ${fk(x - ax)})`, width: fk(w), ...d(o) }} />;
+}
+
+/**
+ * Figma 582:3502 → 582:4627 → 582:5179, one group over three steps: the first batching screens —
+ * custom batching with its "I understand" checkbox, and the options with the "Why group tickets?"
+ * sheet risen over them; then white rings pick out the options, the checkbox and the sheet; then
+ * it all drops to 30% under "They're users, not employees".
+ */
+function Iter1Slide({ phase }: { phase: number }) {
+  return (
+    <div className={st.cover}>
+      <div className={st.dim} data-on={phase > 1}>
+        <NPhone screen="explore-6-check" x={465} y={130} scale={0.934} o={0} />
+        <NPhone screen="explore-4" x={887.5} y={130} scale={0.934} o={2} />
+        {/* the sheet rises from the phone's foot, clipped to it */}
+        <div className={st.sheetClip} style={{ ...mid(887.5, 600, undefined, 388.2), width: fk(375.5) }}>
+          <div className={st.sheet} style={{ "--pu": "calc(0.934 * var(--k))" } as CSS}>
+            <span className={st.sheetGrab} />
+            <img className={st.sheetArt} src="/casestudy/crowdvolt/group-tickets.webp" alt="" draggable={false} />
+            <p className={st.sheetTitle}>Why group tickets?</p>
+            <p className={st.sheetText}>
+              Groups set how buyers can purchase your tickets. Smaller increments mean more flexibility, and a better
+              chance of you selling the tickets.
+            </p>
+          </div>
+        </div>
+        {phase > 0 && (
+          <>
+            <Ring x={439} y={265} w={426} h={582} ax={465} o={0} />
+            <Ring x={434} y={870} w={426} h={144} ax={465} o={2} />
+            <Ring x={876} y={654} w={403} h={360} ax={887.5} o={4} />
+          </>
+        )}
+      </div>
+      {phase > 1 && (
+        <p className={`${st.statement} ${st.revealStatement}`} style={mid(160, 431, 1408)}>
+          THEY’RE USERS,
+          <br />
+          NOT <span className={st.it}>EMPLOYEES</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Figma 582:5726 — "The optimal user does not exist", the kinds of seller scattered under it */
+const USERS: [string, number, number][] = [
+  ["drunk at 1am", 241.5, 530],
+  ["frustrated D-1 show", 747.5, 530],
+  ["first time seller", 1285, 530],
+  ["first time user", 435.5, 690],
+  ["long time user", 1079, 690],
+  ["veteran raver", 1478, 690],
+  ["really need to sell al the tickets", 486.5, 860],
+  ["selling at a show", 1254, 860],
+];
+function OptimalSlide() {
+  return (
+    <div className={st.cover}>
+      <p className={`${st.a} ${st.statement}`} style={{ ...mid(160, 146, 1408), ...d(0) }}>
+        THE OPTIMAL USER
+        <br />
+        DOES <span className={st.it}>NOT</span> EXIST
+      </p>
+      {USERS.map(([t, cx, y], i) => (
+        <p key={t} className={`${st.a} ${st.userTag}`} style={{ ...mid(cx - 400, y, 800), ...d(4 + i) }}>
+          {t}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** Figma 582:6290 — the second iteration: how to sell (with its checkbox) and ticket delivery, ringed */
+function Iter2Slide() {
+  return (
+    <div className={st.cover}>
+      <NPhone screen="sell-v2-check" x={424} y={158} o={0} />
+      <NPhone screen="final-delivery" x={901} y={158} o={2} />
+      <Ring x={413} y={446} w={426} h={406} ax={424} o={8} />
+      <Ring x={412} y={873} w={426} h={109} ax={424} o={10} />
+      <Ring x={891} y={439} w={426} h={308} ax={901} o={12} />
+    </div>
+  );
+}
+
+/** Figma 582:7154 — conduct manual transfer → success / error → payout or transfer failed */
+function OutcomeSlide() {
+  return (
+    <div className={st.cover}>
+      <NBox x={167} y={524} w={402} o={0}>
+        Conduct manual transfer
+      </NBox>
+      <NPath x={569} y={548} w={202} h={20} path="M0 10H202" o={1} />
+      <NBox x={771} y={524} w={249} red o={3}>
+        Success/Error
+      </NBox>
+      <NPath x={1020.5} y={497.5} w={290.5} h={133.5} path="M0 61.5H177.5M177.5 0V133.5M177.5 0H290.5M177.5 133.5H290.5" o={4} />
+      <NBox x={1311} y={454} w={147} o={6}>
+        Payout
+      </NBox>
+      <NBox x={1311} y={594} w={250} o={7}>
+        Transfer failed
+      </NBox>
+    </div>
+  );
+}
+
+/** Figma 582:7492 — what each half of the flow has to be */
+function NeedsTwoSlide() {
+  return (
+    <div className={st.cover}>
+      <NBox x={191} y={439} w={291} o={0}>
+        Transfer initiation
+      </NBox>
+      <NPath x={482} y={464} w={352} h={20} path="M0 10H352M341 -1L352 10L341 21" o={1} />
+      <p className={`${st.a} ${st.flowNote}`} style={{ ...mid(886, 447, 800), ...d(3) }}>
+        Quick and easy to follow
+      </p>
+      <NBox x={191} y={608} w={417} o={4}>
+        Feedback and completion
+      </NBox>
+      <NPath x={608} y={633} w={226} h={20} path="M0 10H226M215 -1L226 10L215 21" o={5} />
+      <p className={`${st.a} ${st.flowNote}`} style={{ ...mid(886, 616, 800), ...d(7) }}>
+        Comprehensive, directing, and reassuring
+      </p>
+    </div>
+  );
+}
+
+/** Figma 582:7528 — the feedback center telling the seller what went wrong */
+function ErrorSlide() {
+  return (
+    <div className={st.cover}>
+      <NPhone screen="status-error" x={663} y={104} o={0} />
+    </div>
+  );
+}
+
+/** a big centred statement that moves up (`lift` frame px) on the next step, a line coming in under it:
+    582:7658 → 582:7795 and 582:7808 → 582:7823 */
+function LiftSlide({ phase, y, lift, title, sub }: { phase: number; y: number; lift: number; title: React.ReactNode; sub: React.ReactNode }) {
+  return (
+    <div className={st.cover}>
+      <div className={st.tmTitle} data-phase={phase} style={{ "--lift": fk(-lift) } as CSS}>
+        <p className={`${st.a} ${st.statement}`} style={{ ...mid(160, y, 1408), ...d(0) }}>
+          {title}
+        </p>
+      </div>
+      {phase === 1 && (
+        <p className={`${st.a} ${st.centreLine} ${st.subline}`} style={{ ...mid(40, 637, 1648), ...d(6) }}>
+          {sub}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Figma 582:7836 — what I learned, three numbered columns */
+const LEARNED: [number, number, string][] = [
+  [39, 456.1, "I thought giving the users full autonomy was the obvious choice, but this proved me wrong"],
+  [631.74, 451.34, "I had to understand that real users rarely match the ideal user"],
+  [1231.14, 451.34, "In a ticketing system, just the right amount of feedback and friction communicates trust and security"],
+];
+const CIRCLES = [39, 631.74, 1232.09];
+function LearnedSlide() {
+  return (
+    <div className={st.cover}>
+      {LEARNED.map(([x, y, t], i) => (
+        <Fragment key={i}>
+          <span className={`${st.a} ${st.numRing}`} style={{ ...mid(CIRCLES[i], 361.9), width: fk(68.5), height: fk(68.5), ...d(i * 2) } as CSS}>
+            {i + 1}
+          </span>
+          <p className={`${st.a} ${st.learned}`} style={{ ...mid(x, y), width: fk(472.86), ...d(i * 2 + 1) }}>
+            {t}
+          </p>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
 /**
  * The cover — Figma 580:3134 (portfolio file, 1728 × 1117 frame; --k = 1 frame px, its 40px
  * margins on the stage's). The three title lines rise out of their baselines; the left ticket stub
@@ -710,281 +594,31 @@ export const SLIDES: Slide[] = [
     phase,
     el: (p) => <ChoresSlide phase={p.phase} />,
   })),
-  {
-    label: "The problem",
-    step: 1,
-    el: () => (
-      <>
-        <Kicker>THE PROBLEM</Kicker>
-        <Title w={1544}>
-          MANUAL TRANSFERS ON
-          <br />
-          TICKETMASTER MEAN
-        </Title>
-        <Three
-          o={2}
-          items={[
-            <>
-              Sellers leave CrowdVolt
-              <br />
-              to complete the sale
-            </>,
-            "Every transfer looks different depending on quantity",
-            "Ticketmaster only sells in bundles they arrive in (if one transfer contains 6, they can only be sold as 6)",
-          ]}
-        />
-      </>
-    ),
-  },
   { label: "The needs", step: 2, group: "needs", phase: 0, el: (p) => <NeedsSlide phase={p.phase} /> },
   { label: "The needs", step: 2, group: "needs", phase: 1, el: (p) => <NeedsSlide phase={p.phase} /> },
   { label: "Get to designing", step: 3, group: "sketch", phase: 0, el: (p) => <SketchSlide phase={p.phase} /> },
   { label: "Get to designing", step: 3, group: "sketch", phase: 1, el: (p) => <SketchSlide phase={p.phase} /> },
-  {
-    label: "Iteration 1",
-    step: 3,
-    el: () => (
-      <>
-        <Kicker>ITERATION 1</Kicker>
-        <Phones x={40} y={116} h={858} gap={48} screens={["explore-4", "explore-6"]} o={1} />
-        <List
-          x={1043}
-          y={274}
-          light
-          o={3}
-          items={[
-            { t: <>Visual based UI to increase <B>user understanding</B></> },
-            { t: <>Giving users <B>full autonomy</B> over their tickets</> },
-            { t: <>Adding <B>intentional friction</B> to make sure users understand</>, green: true },
-            { t: "Making sure users understand how manual transfers work" },
-          ]}
-        />
-      </>
-    ),
-  },
-  {
-    label: "Iteration 1",
-    step: 3,
-    el: () => (
-      <>
-        <Kicker>ITERATION 1</Kicker>
-        <Title w={1880}>
-          DESIGNING FOR 1PM <Red>AND</Red>
-          <Red i={false}> 1AM</Red>
-        </Title>
-        <Text x={40} y={326} w={916} o={2}>
-          Full autonomy and comprehension seem intuitive, but what about
-        </Text>
-        <Three y={525} o={3} items={["Sellers at a crowded venue", "Sellers who are a few drinks in", "Sellers who have to sell quickly"]} />
-      </>
-    ),
-  },
-  {
-    label: "Iteration 2",
-    step: 3,
-    el: () => (
-      <>
-        <Kicker>ITERATION 2</Kicker>
-        <Phones x={40} y={139} h={801} gap={75} screens={["final-sell", "final-delivery"]} o={1} />
-        <List
-          x={1086}
-          y={274}
-          o={3}
-          items={[
-            { t: "Simplified visual artifacts to improve visual hierarchy", green: true },
-            { t: <>Removal of custom grouping to <B>avoid unnecessary decision making</B></>, green: true },
-            { t: <>Intentional friction to ensure <B>user comprehension</B></>, green: true },
-            { t: <>Direct and <B>plain language</B> to give users needed information</>, green: true },
-          ]}
-        />
-      </>
-    ),
-  },
-  {
-    label: "Iteration 3",
-    step: 3,
-    el: () => (
-      <>
-        <Kicker>ITERATION 3</Kicker>
-        <Title w={1788}>
-          A HUGE KNOWLEDGE GAP
-          <br />
-          STILL EXISTS: FEEDBACK FOR
-          <br />
-          THE USERS
-        </Title>
-        <Text x={40} y={516} w={1730} lh={1} color="#5a5a5a" o={2}>
-          Crucial to maintain trust and reduce user error
-        </Text>
-        <Box x={40} y={719} w={402} o={3}>
-          Conduct manual transfer
-        </Box>
-        <Line x={442} y={754} w={202} o={4} />
-        <Box x={644} y={719} w={249} red o={5}>
-          Success/Error
-        </Box>
-        <Path x={894} y={693} w={291} h={134} path="M0 65.5H178V0M178 0H290.5M178 0V133.5H290.5" o={6} />
-        <Box x={1184} y={649} w={147} o={7}>
-          Payout
-        </Box>
-        <Box x={1184} y={789} w={250} o={8}>
-          Transfer failed
-        </Box>
-      </>
-    ),
-  },
-  {
-    label: "Iteration 3",
-    step: 3,
-    el: () => (
-      <>
-        <Kicker>ITERATION 3</Kicker>
-        <Phones x={42} y={100} h={860} gap={0} screens={["status-one"]} o={1} />
-        <List
-          x={847}
-          y={344}
-          o={3}
-          items={[
-            { t: "Prompting seller to complete this flow as fast as possible", green: true },
-            { t: <>Transfer instructions accessible at any time to <B>increase information availability</B></>, green: true },
-            { t: <>Ticket transfer status as user feedback to <B>increase trust</B></>, green: true },
-          ]}
-        />
-      </>
-    ),
-  },
-  {
-    label: "Iteration 3",
-    step: 3,
-    el: () => (
-      <>
-        <Kicker>ITERATION 3</Kicker>
-        <Title w={1788}>
-          A FEEDBACK CENTER SHOULD
-          <br />
-          BE COMPREHENSIVE
-        </Title>
-        <Text x={40} y={389} w={1346} lh={1} o={2}>
-          This is not a mandatory step but ensures there is something users can always look back on
-        </Text>
-        <Box x={50} y={584} w={291} o={3}>
-          Transfer initiation
-        </Box>
-        <Line x={341} y={619} w={352} sw={3} arrow o={4} />
-        <Text x={745} y={592} w={1100} lh={1.1} o={5}>
-          Quick and easy to follow
-        </Text>
-        <Box x={50} y={753} w={417} o={6}>
-          Feedback and completion
-        </Box>
-        <Line x={467} y={788} w={226} sw={3} arrow o={7} />
-        <Text x={745} y={761} w={1100} lh={1.1} o={8}>
-          Comprehensive, directing, and reassuring
-        </Text>
-      </>
-    ),
-  },
-  {
-    label: "Iteration 4",
-    step: 3,
-    el: () => (
-      <>
-        <Kicker>ITERATION 4</Kicker>
-        <Phones x={40} y={104} h={874} gap={0} screens={["status-batch"]} o={1} />
-        <List
-          x={847}
-          y={272}
-          o={3}
-          items={[
-            { t: "Prompt seller to complete this flow as fast as possible", green: true },
-            { t: <>Transfer instructions accessible at any time to <B>increase information availability</B></>, green: true },
-            { t: <>Simplified visual hierarchy to <B>avoid divided user attention</B></>, green: true },
-            { t: <>Hyper specific error message to <B>push users to required action</B></>, green: true },
-          ]}
-        />
-      </>
-    ),
-  },
-  {
-    label: "Final designs",
-    step: 3,
-    el: () => (
-      <>
-        <Kicker>FINAL DESIGNS</Kicker>
-        <Phones x={372} y={104} h={749} gap={23} spread={1175} room={187} screens={["final-sell", "final-delivery", "status-batch"]} o={1} />
-        <Box x={394} y={876} w={320} pinned o={3}>
-          Choose how to sell
-        </Box>
-        <Line x={713} y={911} w={129} pinned o={4} />
-        <Box x={842} y={876} w={233} pinned o={5}>
-          Send Tickets
-        </Box>
-        <Line x={1075} y={912} w={173} pinned o={6} />
-        <Box x={1248} y={876} w={236} pinned o={7}>
-          Check status
-        </Box>
-      </>
-    ),
-  },
-  {
-    label: "Post-launch care",
+  ...[0, 1, 2].map((phase): Slide => ({ label: "Iteration 1", step: 3, group: "iter1", phase, el: (p) => <Iter1Slide phase={p.phase} /> })),
+  { label: "The optimal user", step: 3, el: () => <OptimalSlide /> },
+  { label: "Iteration 2", step: 3, el: () => <Iter2Slide /> },
+  { label: "Success or error", step: 3, el: () => <OutcomeSlide /> },
+  { label: "Feedback", step: 3, el: () => <NeedsTwoSlide /> },
+  { label: "Transfer error", step: 3, el: () => <ErrorSlide /> },
+  ...[0, 1].map((phase): Slide => ({
+    label: "Designed in Figma",
     step: 4,
-    el: () => (
-      <>
-        <Kicker>POST-LAUNCH CARE</Kicker>
-        <Title w={1668}>
-          HELP CENTER COMPLAINTS
-          <br />
-          REDUCED BY <CountUp to={50} />%
-        </Title>
-        <Text x={40} y={389} w={1346} lh={1} o={2}>
-          Analysis on PostHog shows the flow worked and the complaints on our help center about manual transfers
-          reduced significantly by 50%
-        </Text>
-      </>
-    ),
-  },
-  {
-    label: "What I learned",
-    step: 5,
-    el: () => (
-      <>
-        <Kicker>WHAT I LEARNED</Kicker>
-        <Title w={1544}>
-          THE BEST UX HITS A
-          <br />
-          SWEET SPOT
-        </Title>
-        <Three
-          o={2}
-          items={[
-            "I thought giving the users full autonomy was the obvious choice, but this proved me wrong",
-            "I had to understand that real users rarely match the ideal user",
-            "In a ticketing system, just the right amount of feedback and friction communicates trust and security",
-          ]}
-        />
-      </>
-    ),
-  },
-  {
-    label: "Thank you",
-    el: () => (
-      <>
-        <Big x={31} y={20} weight={500} o={0}>
-          MANUAL TRANSFER
-        </Big>
-        <Para x={117} y={219} o={2} />
-        <Big x={425} y={200} w={1460} weight={600} italic o={1}>
-          MADE BETTER
-        </Big>
-        <Para x={235} y={383} o={3} />
-        <Para x={251} y={399} o={4} />
-        <Big x={31} y={873} weight={600} o={5}>
-          THANK YOU
-        </Big>
-      </>
-    ),
-  },
+    group: "figma",
+    phase,
+    el: (p) => <LiftSlide phase={p.phase} y={394} lift={91} title={<>DESIGNED IN FIGMA,<br />LAUNCHED IN CODE</>} sub={<>Building the front-end code enabled this new feature<br />to launch within the day of hand-off</>} />,
+  })),
+  ...[0, 1].map((phase): Slide => ({
+    label: "We watched",
+    step: 4,
+    group: "watched",
+    phase,
+    el: (p) => <LiftSlide phase={p.phase} y={431} lift={128} title={<>WE WATCHED,<br />AND ANALYZED</>} sub={<>Post launch analysis on PostHog and communication with the operations teams.<br />Help center complaints regarding this flow reduced by 50%</>} />,
+  })),
+  { label: "What I learned", step: 5, el: () => <LearnedSlide /> },
 ];
 
 SLIDES.forEach((sl, i) => {
