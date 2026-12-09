@@ -541,8 +541,8 @@ function StatementSlide({ text }: { text: string }) {
  * Figma 594:46472 / 594:48330 — research: "[n]  what", three lines of what it found, then the
  * pictures (Figma renders) rise in.
  */
-type Shot = { src: string; alt: string; x: number; y: number; w: number; h: number; r?: number };
-function ResearchSlide({ n, title, lines, shots }: { n: number; title: string; lines: React.ReactNode[]; shots: Shot[] }) {
+type Shot = { src: string; alt: string; w: number; h: number; r?: number };
+function ResearchSlide({ n, title, lines, shots, top }: { n: number; title: string; lines: React.ReactNode[]; shots: Shot[]; top: number }) {
   return (
     <>
       <p className={`${st.a} ${st.copy}`} style={{ top: y(92), ...({ "--d": 0 } as CSS) }}>
@@ -560,23 +560,29 @@ function ResearchSlide({ n, title, lines, shots }: { n: number; title: string; l
           {l}
         </p>
       ))}
-      {shots.map((sh, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={sh.src}
-          src={`/casestudy/madison/${sh.src}.webp`}
-          alt={sh.alt}
-          className={st.shot}
-          style={{
-            left: fx(sh.x),
-            top: y(sh.y),
-            width: `calc(${sh.w} * var(--k))`,
-            height: `calc(${sh.h} * var(--k))`,
-            borderRadius: `calc(${sh.r ?? 24} * var(--k))`,
-            "--d": i,
-          } as CSS}
-        />
-      ))}
+      {/* the pictures side by side at one height, the pair centred with its left edge on the
+          findings' left edge (asked for), shrunk only if it would run into the progress bar */}
+      <div
+        className={st.shots}
+        style={{
+          top: y(top),
+          "--sum": shots.reduce((t, sh) => t + sh.w / sh.h, 0),
+          "--top": y(top),
+        } as CSS}
+      >
+        <div className={st.shotsRow}>
+          {shots.map((sh, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={sh.src}
+              src={`/casestudy/madison/${sh.src}.webp`}
+              alt={sh.alt}
+              className={st.shot}
+              style={{ "--a": sh.w / sh.h, "--r": sh.r ?? 24, "--d": i } as CSS}
+            />
+          ))}
+        </div>
+      </div>
     </>
   );
 }
@@ -603,6 +609,7 @@ const SLIDES: MSlide[] = [
       <ResearchSlide
         n={1}
         title="2 user interviews"
+        top={446}
         lines={[
           "What export fields were most useful",
           "What edge cases there are in branding",
@@ -611,8 +618,8 @@ const SLIDES: MSlide[] = [
           </>,
         ]}
         shots={[
-          { src: "claude-md", alt: "KAI's CLAUDE.md export: Ferra's brand rules, colour tokens and usage", x: 47, y: 446, w: 814, h: 550 },
-          { src: "input-context", alt: "KAI's Input project context: download the brief, then drop or paste Claude's output", x: 889, y: 446, w: 798, h: 550 },
+          { src: "claude-md", alt: "KAI's CLAUDE.md export: Ferra's brand rules, colour tokens and usage", w: 814, h: 550 },
+          { src: "input-context", alt: "KAI's Input project context: download the brief, then drop or paste Claude's output", w: 798, h: 550 },
         ]}
       />
     ),
@@ -624,14 +631,15 @@ const SLIDES: MSlide[] = [
       <ResearchSlide
         n={2}
         title="2 user tests"
+        top={402}
         lines={[
           "Exposes non designers POV",
           "What makes or break trust in a user using AI",
           "How branding visuals don’t directly translate to practical use",
         ]}
         shots={[
-          { src: "warm-modal", alt: "A Warm Branding explainer: what it means, with six example images", x: 67, y: 411, w: 846, h: 600, r: 16 },
-          { src: "recommendation", alt: "KAI's AI recommendation: why Option 1, with fit, personality, tone, seeds, positioning and name", x: 956, y: 402, w: 655, h: 598.3, r: 27.774 },
+          { src: "warm-modal", alt: "A Warm Branding explainer: what it means, with six example images", w: 846, h: 600, r: 16 },
+          { src: "recommendation", alt: "KAI's AI recommendation: why Option 1, with fit, personality, tone, seeds, positioning and name", w: 655, h: 598.3, r: 27.774 },
         ]}
       />
     ),

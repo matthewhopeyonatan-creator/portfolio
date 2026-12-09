@@ -582,10 +582,33 @@
   translate: -50% 0;
 }
 
-/* Figma 594:46472 / 594:48330 — the research slides' pictures (Figma renders) */
+/* Figma 594:46472 / 594:48330 — the research slides' pictures (Figma renders), one height, the
+   pair centred from the findings' left edge (40px + 250) to the same distance from the right */
+.shots {
+  --edge: calc(40px + 250 * var(--k));
+  --gap: calc(28 * var(--k));
+  left: 50%;
+  translate: -50% 0;
+  width: min(
+    calc(100vw - 2 * var(--edge)),
+    calc((100dvh - var(--top) - 96px) * var(--sum) + var(--gap))
+  );
+  container-type: inline-size;
+}
+
+.shotsRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+}
+
 .shot {
   display: block;
-  border-radius: calc(24 * var(--k));
+  flex: none;
+  width: calc((100cqw - var(--gap)) * var(--a) / var(--sum));
+  aspect-ratio: var(--a);
+  height: auto;
+  border-radius: calc(var(--r) * var(--k));
 }
 
 .in .shot {
