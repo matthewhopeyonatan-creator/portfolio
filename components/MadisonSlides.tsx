@@ -30,7 +30,8 @@ const y = (n: number) => `calc(40px + ${n - 40} * var(--k))`;
 /** the progress steps (Figma 594:7939's note) */
 export const MADISON_STEPS = ["understanding", "the problem", "the needs", "front end", "back end", "whats next", "what i learned"];
 
-type MSlide = { step?: number; sun: number; el: () => React.ReactElement };
+/** slides sharing a `group` stay mounted from one to the next and get their `phase` */
+type MSlide = { step?: number; sun: number; group?: string; phase?: number; el: (phase: number) => React.ReactElement };
 
 /** Figma 592:7859 — the title */
 function TitleSlide() {
@@ -141,33 +142,73 @@ function IncubateSlide() {
   );
 }
 
-/** Figma 594:7947 — the process of creating a startup incubation, left to right: research,
-    validation 1, then branding with pitching to stakeholders above it and marketing below,
-    validation 2, find founders. Across on the frame's width from the left margin (Research on
-    it, as the line above) */
-const STEPS_FLOW: [string, number, number][] = [
-  ["Research", 47, 513],
-  ["Validation 1", 321, 513],
-  ["Pitch to stakeholders", 615, 404],
-  ["Branding", 615, 513],
-  ["Marketing", 615, 622],
-  ["Validation 2", 971, 513],
-  ["Find founders", 1271, 513],
-];
-const x = (n: number) => `calc(40px + ${n - 47} * var(--kw))`;
-function ProcessSlide() {
-  // the three at 615 arrive together, as one stage of the process
-  const order = [0, 1, 2, 2, 2, 3, 4];
+/**
+ * Figma 594:7947 → 594:8037, one group over two steps. The process of creating a startup
+ * incubation as a chain — Ideation, Validation 1, Exploration, Validation 2, Find founders —
+ * pills joined by 90-long lines, the last line running off the right edge; it draws itself in
+ * left to right. The next step enlarges the whole chain (× 2.829, Figma's scale between the two
+ * frames) about Exploration, bringing it to the middle, and Branding then comes out from under
+ * Exploration to sit below it (82 under it in 594:8037, so 29 before the enlarging).
+ */
+const CHAIN = ["Ideation", "Validation 1", "Exploration", "Validation 2", "Find founders"];
+const ZOOM = 2.829;
+function ChainSlide({ phase }: { phase: number }) {
+  const row = useRef<HTMLDivElement>(null);
+  const focus = useRef<HTMLSpanElement>(null);
+  const [geo, setGeo] = useState({ cx: 0, cy: 0, h: 0, dx: 0 });
+  useLayoutEffect(() => {
+    const r = row.current;
+    const f = focus.current;
+    if (!r || !f) return;
+    const read = () => {
+      const cx = f.offsetLeft + f.offsetWidth / 2;
+      const cy = f.offsetTop + f.offsetHeight / 2;
+      // the row starts on the left margin; Exploration's centre goes to the window's middle
+      const W = r.parentElement!.clientWidth;
+      setGeo({ cx, cy, h: f.offsetHeight, dx: W / 2 - (r.offsetLeft + cx) });
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(r.parentElement!);
+    return () => ro.disconnect();
+  }, []);
+  let n = 0; // order along the chain, for the left-to-right draw
   return (
     <>
       <p className={`${st.a} ${st.copy}`} style={{ top: y(95), ...({ "--d": 0 } as CSS) }}>
         The process of creating startup incubations
       </p>
-      {STEPS_FLOW.map(([t, px, py], i) => (
-        <span key={t} className={`${st.a} ${st.flowPill}`} style={{ left: x(px), top: y(py), "--d": 2 + order[i] * 2 } as CSS}>
-          {t}
-        </span>
-      ))}
+      <div
+        ref={row}
+        className={st.chain}
+        data-phase={phase}
+        style={
+          {
+            top: y(513),
+            "--ox": `${geo.cx}px`,
+            "--oy": `${geo.cy}px`,
+            "--dx": `${geo.dx}px`,
+            "--zoom": ZOOM,
+          } as CSS
+        }
+      >
+        {CHAIN.map((t, i) => (
+          <span key={t} className={st.chainItem}>
+            <span ref={i === 2 ? focus : undefined} className={`${st.flowPill} ${st.chainPill}`} style={{ "--n": n++ } as CSS}>
+              {t}
+            </span>
+            <span className={`${st.chainLine} ${i === CHAIN.length - 1 ? st.chainTail : ""}`} style={{ "--n": n++ } as CSS} />
+          </span>
+        ))}
+        {phase > 0 && (
+          <span
+            className={`${st.flowPill} ${st.branch}`}
+            style={{ left: geo.cx, top: geo.cy + geo.h / 2 + 0, "--rise": `${geo.h + 0}px` } as CSS}
+          >
+            Branding
+          </span>
+        )}
+      </div>
     </>
   );
 }
@@ -175,14 +216,19 @@ function ProcessSlide() {
 const SLIDES: MSlide[] = [
   { sun: 0, el: () => <TitleSlide /> },
   { step: 0, sun: 495, el: () => <IncubateSlide /> },
-  { step: 0, sun: 528, el: () => <ProcessSlide /> },
+  { step: 0, sun: 528, group: "chain", phase: 0, el: (p) => <ChainSlide phase={p} /> },
+  { step: 0, sun: 528, group: "chain", phase: 1, el: (p) => <ChainSlide phase={p} /> },
 ];
 export const MADISON_COUNT = SLIDES.length;
 
 export default function MadisonSlides({ active, index }: { active: boolean; index: number }) {
   const [shown, setShown] = useState<{ cur: number; prev: number | null }>({ cur: index, prev: null });
   useEffect(() => {
-    setShown((v) => (v.cur === index ? v : { cur: index, prev: v.cur }));
+    setShown((v) => {
+      if (v.cur === index) return v;
+      const g = SLIDES[index].group;
+      return { cur: index, prev: g !== undefined && g === SLIDES[v.cur].group ? null : v.cur };
+    });
   }, [index]);
   useEffect(() => {
     if (shown.prev === null) return;
@@ -212,12 +258,12 @@ export default function MadisonSlides({ active, index }: { active: boolean; inde
             </div>
           </div>
           {prev && (
-            <div key={`p${shown.prev}`} className={`${st.stage} ${st.out}`} aria-hidden="true">
-              {prev.el()}
+            <div key={`p${prev.group ?? shown.prev}`} className={`${st.stage} ${st.out}`} aria-hidden="true">
+              {prev.el(prev.phase ?? 0)}
             </div>
           )}
-          <div key={`c${shown.cur}`} className={`${st.stage} ${st.in}`}>
-            {cur.el()}
+          <div key={`c${cur.group ?? shown.cur}`} className={`${st.stage} ${st.in}`}>
+            {cur.el(cur.phase ?? 0)}
           </div>
           {/* Figma 594:7942: the step's name over a dot that travels along a hairline */}
           <div className={st.progress} data-on={cur.step !== undefined} style={{ "--p": progress } as CSS} aria-hidden="true">

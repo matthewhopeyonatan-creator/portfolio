@@ -183,6 +183,74 @@
   white-space: nowrap;
 }
 
+/* the chain (594:7947): pills and 90-long lines in a row from the left margin, drawn in left to
+   right; on the next step (594:8037) it enlarges about Exploration (--ox, --oy, measured) and
+   slides so Exploration sits in the middle */
+.chain {
+  left: 40px;
+  display: flex;
+  align-items: center;
+  transform-origin: var(--ox) var(--oy);
+  transition: transform 1100ms var(--ease-in-out);
+}
+
+.chain[data-phase="1"] {
+  transform: translateX(var(--dx)) scale(var(--zoom));
+}
+
+.chainItem {
+  display: flex;
+  align-items: center;
+}
+
+.chainPill {
+  position: relative;
+}
+
+.chainLine {
+  display: block;
+  width: calc(90 * var(--k));
+  height: 1px;
+  background: #282828;
+}
+
+/* the last line runs on off the right edge (and stays past it when enlarged) */
+.chainTail {
+  width: 100vw;
+}
+
+.in .chainPill {
+  animation: aIn 700ms var(--ease-intro) calc(300ms + var(--n) * 110ms) both;
+}
+
+.in .chainLine {
+  animation: wipe 500ms var(--ease-out) calc(300ms + var(--n) * 110ms) both;
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Branding comes out from under Exploration once the chain has enlarged: 29 below it */
+.branch {
+  position: absolute;
+  margin-top: calc(29 * var(--k));
+  translate: -50% 0;
+  animation: branchOut 800ms var(--ease-out) 1050ms both;
+}
+
+@keyframes branchOut {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--rise) - 29 * var(--k)));
+  }
+}
+
 /* each pops onto the path in turn */
 .in .pill {
   animation: pillIn 700ms var(--ease-out) calc(1100ms + var(--d, 0) * 70ms) both;
@@ -262,11 +330,15 @@
   .titleText,
   .in .a,
   .in .pill,
-  .in .ovalLine {
+  .in .ovalLine,
+  .in .chainPill,
+  .in .chainLine,
+  .branch {
     animation: fade 800ms ease both;
   }
 
   .sunShift,
+  .chain,
   .dotMove {
     transition-duration: 0s;
   }
