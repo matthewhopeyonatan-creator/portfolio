@@ -364,10 +364,11 @@ function FlowRow({ y, redSteps, o }: { y: number; redSteps?: boolean; o: number 
 
 /** shared by the Figma-revised slides: 1 px of the 1728 × 1117 frame (--k), centred on the window */
 const fk = (n: number) => `calc(${n} * var(--k))`;
-/** frame position with the frame's vertical centre (558.5) on the stage's */
+/** frame position with the frame's vertical centre (558.5) on the middle of the space above the
+    progress bar (its top sits 55 frame px above the window's bottom edge) */
 const mid = (x: number, y: number, w?: number, h?: number): CSS => ({
   left: fk(x - 40),
-  top: `calc(var(--H) / 2 + ${fk(y - 558.5)})`,
+  top: `calc((var(--H) - 55 * var(--k)) / 2 + ${fk(y - 558.5)})`,
   ...(w !== undefined ? { width: fk(w) } : {}),
   ...(h !== undefined ? { height: fk(h) } : {}),
 });
@@ -957,19 +958,25 @@ export const SLIDES: Slide[] = [
 
 /**
  * Shows slide `index`, keeping the previous one on screen just long enough to fade out under it.
- * The footer (section · MATTHEW HOPE · CROWDVOLT · 2026) stays put and only swaps its label.
- */
-/**
- * Shows slide `index`, keeping the previous one on screen just long enough to fade out under it.
  * Slides of one `group` stay mounted and only change `phase`. The progress bar along the bottom
- * (Figma 580:3168) fills to the current step of six and names it; its chevrons step the deck.
+ * (Figma 580:3168, made smaller) fills a little with every slide and names the step it's in; hovering
+ * it shows a preview of the slide under the pointer, and a click jumps there. Its chevrons step.
  */
-export default function CrowdVoltSlides({ index, onNav }: { index: number; onNav: (d: number) => void }) {
+export default function CrowdVoltSlides({
+  index,
+  onNav,
+  onJump,
+}: {
+  index: number;
+  onNav: (d: number) => void;
+  onJump: (i: number) => void;
+}) {
   const [shown, setShown] = useState<{ cur: number; prev: number | null; dir: number }>({
     cur: index,
     prev: null,
     dir: 1,
   });
+  const [hover, setHover] = useState<{ i: number; x: number } | null>(null);
   useEffect(() => {
     setShown((v) => {
       if (v.cur === index) return v;
@@ -988,10 +995,18 @@ export default function CrowdVoltSlides({ index, onNav }: { index: number; onNav
   const prev = shown.prev !== null ? SLIDES[shown.prev] : null;
   const keyOf = (i: number) => SLIDES[i].group ?? `s${i}`;
   const step = cur.step;
+  const N = SLIDES.length;
   const nav = (d: number) => (e: React.MouseEvent) => {
     e.stopPropagation();
     onNav(d);
   };
+  // which slide a point on the bar stands for
+  const at = (e: React.PointerEvent | React.MouseEvent) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const f = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 0.9999);
+    return { i: Math.floor(f * N), x: e.clientX };
+  };
+  const hovered = hover ? SLIDES[hover.i] : null;
 
   return (
     <div className={st.root} style={{ "--dir": shown.dir } as CSS}>
@@ -1009,13 +1024,21 @@ export default function CrowdVoltSlides({ index, onNav }: { index: number; onNav
         </button>
         <div
           className={st.bar}
-          role="progressbar"
+          role="slider"
+          tabIndex={-1}
+          aria-label="Slides"
           aria-valuemin={1}
-          aria-valuemax={STEPS.length}
-          aria-valuenow={(step ?? 0) + 1}
+          aria-valuemax={N}
+          aria-valuenow={shown.cur + 1}
           aria-valuetext={STEPS[step ?? 0]}
+          onPointerMove={(e) => e.pointerType === "mouse" && setHover(at(e))}
+          onPointerLeave={() => setHover(null)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onJump(at(e).i);
+          }}
         >
-          <span className={st.fill} style={{ transform: `scaleX(${((step ?? 0) + 1) / STEPS.length})` }} />
+          <span className={st.fill} style={{ transform: `scaleX(${(shown.cur + 1) / N})` }} />
           <span key={step} className={st.barLabel}>
             {STEPS[step ?? 0]}
           </span>
@@ -1024,6 +1047,16 @@ export default function CrowdVoltSlides({ index, onNav }: { index: number; onNav
           <img src="/casestudy/crowdvolt/chevron.svg" alt="" />
         </button>
       </div>
+      {/* the preview above the pointer: the slide itself, drawn at full size and scaled down */}
+      {hover && hovered && (
+        <div className={st.peek} style={{ "--px": `${hover.x}px` } as CSS} aria-hidden="true">
+          <div className={st.peekScale}>
+            <div className={st.root}>
+              <div className={st.stage}>{hovered.el({ phase: hovered.phase ?? 0 })}</div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

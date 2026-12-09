@@ -300,15 +300,18 @@
   visibility: hidden;
 }
 
+/* a slimmer bar than Figma's 47: 28 tall, its bottom where Figma's is (27 above the window's edge) */
 .bar {
   position: absolute;
   left: calc(var(--x0) + 11.5 * var(--k));
-  top: calc(40px + var(--H) - 34 * var(--k));
+  top: calc(40px + var(--H) - 15 * var(--k));
   width: calc(1625 * var(--k));
-  height: calc(47 * var(--k));
+  height: calc(28 * var(--k));
   box-sizing: border-box;
   overflow: hidden;
   border: 1px solid #fff;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 .fill {
@@ -317,15 +320,15 @@
   background: linear-gradient(90deg, #fff, #282828 50%, #999);
   opacity: 0.5;
   transform-origin: left;
-  transition: transform 900ms var(--ease-in-out);
+  transition: transform 700ms var(--ease-in-out);
 }
 
 .barLabel {
   position: absolute;
-  left: calc(19.5 * var(--k));
-  top: calc(8 * var(--k));
-  font-size: calc(24 * var(--k));
-  line-height: normal;
+  left: calc(14 * var(--k));
+  top: 0;
+  font-size: calc(15 * var(--k));
+  line-height: calc(26 * var(--k));
   letter-spacing: normal;
   color: #fff;
   text-transform: uppercase;
@@ -335,8 +338,8 @@
 
 .chev {
   position: absolute;
-  width: calc(24 * var(--k));
-  height: calc(24 * var(--k));
+  width: calc(20 * var(--k));
+  height: calc(20 * var(--k));
   padding: 0;
   border: 0;
   background: none;
@@ -352,14 +355,14 @@
 }
 
 .chevLeft {
-  left: calc(var(--x0) - 25 * var(--k));
-  top: calc(40px + var(--H) - 18 * var(--k));
+  left: calc(var(--x0) - 23 * var(--k));
+  top: calc(40px + var(--H) - 11 * var(--k));
   transform: scaleX(-1);
 }
 
 .chevRight {
   left: calc(var(--x0) + 1649 * var(--k));
-  top: calc(40px + var(--H) - 22 * var(--k));
+  top: calc(40px + var(--H) - 11 * var(--k));
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -374,6 +377,40 @@
 
 .chevLeft:active {
   transform: scaleX(-1) scale(0.97);
+}
+
+/* the hover preview: the slide at 18%, a rounded rectangle (12px, no stroke) above the pointer */
+.peek {
+  --w: calc(100vw * 0.18);
+  position: absolute;
+  z-index: 5;
+  left: clamp(12px, var(--px) - var(--w) / 2, 100vw - var(--w) - 12px);
+  bottom: calc(100dvh - (40px + var(--H) - 15 * var(--k)) + 12px);
+  width: var(--w);
+  height: calc(100dvh * 0.18);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #2a2a2a; /* a step up from the page so the card reads against it */
+  pointer-events: none;
+  animation: peekIn 200ms var(--ease-out) both;
+}
+
+.peekScale {
+  --bg: transparent;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100dvh;
+  transform: scale(0.18);
+  transform-origin: 0 0;
+}
+
+@keyframes peekIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 /* ---------- Figma-revised statement slides (580:3142, 581:3197, 581:3214) ---------- */
@@ -626,8 +663,9 @@
     transform: translate(-50%, -50%) rotate(var(--r));
   }
 
-  .reveal {
-    animation: fade 500ms ease both;
+  .reveal,
+  .peek {
+    animation: fade 300ms ease both;
   }
 
   .out {
