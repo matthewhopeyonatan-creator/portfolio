@@ -6,7 +6,7 @@
   inset: 0;
   overflow: hidden;
   color: #282828;
-  --gutter: 40px;
+  --gutter: 24px; /* the contact row sits 24px from the top and sides */
 }
 
 /* contact row along the top, on the side margins (deck: Regular 24, caps) */
@@ -174,8 +174,8 @@
 }
 
 .sub {
-  margin: calc(4 * var(--s)) 0 0;
-  font-size: max(15px, calc(48 * var(--s)));
+  margin: 8px 0 0;
+  font-size: 24px;
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -183,19 +183,19 @@
 
 .pills {
   display: flex;
-  gap: calc(16 * var(--s));
-  margin-top: calc(40 * var(--s));
+  gap: max(16px, calc(32 * var(--s)));
+  margin-top: max(20px, calc(36 * var(--s)));
 }
 
 .pill {
   display: grid;
   place-items: center;
-  width: max(52px, calc(120 * var(--s)));
-  height: max(28px, calc(64 * var(--s)));
+  width: max(88px, calc(180 * var(--s)));
+  height: max(30px, calc(52 * var(--s)));
   border: 0;
   border-radius: 999px;
   font: inherit;
-  font-size: max(14px, calc(28 * var(--s)));
+  font-size: max(14px, calc(24 * var(--s)));
   line-height: 1;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -255,12 +255,8 @@
   }
 }
 
-/* phones: the side margins drop to 20px and the contact row keeps to the essentials */
+/* phones: the contact row keeps to the essentials */
 @media (max-width: 767px) {
-  .page {
-    --gutter: 20px;
-  }
-
   .meta span:nth-child(2),
   .meta a {
     display: none;
