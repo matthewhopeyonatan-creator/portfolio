@@ -414,38 +414,85 @@
 }
 
 .tmTitle[data-phase="1"] {
-  transform: translateY(calc(-226 * var(--k)));
+  transform: translateY(calc(-75 * var(--k)));
 }
 
-.tmBox {
-  display: inline-flex;
+/* a line centred across the frame's margins */
+.centreLine {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.subline {
+  font-size: calc(32 * var(--k));
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+}
+
+/* ---------- the chore cards (581:3251) ---------- */
+
+.soLine {
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    transform 1000ms var(--ease-in-out),
+    opacity 700ms var(--ease-out);
+}
+
+.soLine[data-out="true"] {
+  transform: translateX(-110vw);
+}
+
+.chore {
+  display: flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  padding: calc(10.248 * var(--k)) calc(20.495 * var(--k));
-  border: calc(1.708 * var(--k)) solid currentColor;
-  font-size: calc(27.327 * var(--k));
-  line-height: 1.32;
-  white-space: nowrap;
-}
-
-.tmLabel {
-  font-size: calc(27.327 * var(--k));
+  padding: calc(100 * var(--k)) calc(120 * var(--k));
+  border-radius: calc(24 * var(--k));
+  background: #e5e5e5;
+  color: #282828;
+  font-size: calc(32 * var(--k));
   font-weight: 500;
-  line-height: 1.32;
+  line-height: 1;
+  text-align: center;
   white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(var(--r));
+  transition:
+    transform 650ms var(--ease-out),
+    opacity 450ms var(--ease-out);
 }
 
-.tmNote {
-  font-size: calc(20.495 * var(--k));
-  font-style: italic;
-  line-height: 1.32;
-  white-space: nowrap;
+.choreBlue {
+  background: #352e9d;
+  color: #e5e5e5;
 }
 
-.stage svg path.solid {
-  fill: currentColor;
-  stroke: none;
+/* not yet dealt: just above its spot, a touch smaller, invisible */
+.chore[data-state="hidden"] {
+  opacity: 0;
+  transform: translate(-50%, calc(-50% - 36 * var(--k))) rotate(calc(var(--r) * 1.6)) scale(0.94);
+  transition-duration: 240ms;
+}
+
+/* dealt earlier: under the newest card, at 85% */
+.chore[data-state="behind"] {
+  opacity: 0.85;
+}
+
+/* the last step: off the side it's nearest, the pile clearing from the middle out */
+.chore[data-state="out"] {
+  transform: translate(calc(-50% + var(--side) * 120vw), -50%) rotate(calc(var(--r) + var(--side) * 8deg));
+  transition: transform 1000ms var(--ease-in-out) var(--lag);
+}
+
+.reveal {
+  font-size: calc(98.157 * var(--k));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+  animation: aIn 900ms var(--ease-intro) 350ms both;
 }
 
 /* ================= motion ================= */
@@ -569,8 +616,18 @@
     transform: none;
   }
 
-  .tmTitle {
+  .tmTitle,
+  .soLine,
+  .chore {
     transition-duration: 0s;
+  }
+
+  .chore[data-state="hidden"] {
+    transform: translate(-50%, -50%) rotate(var(--r));
+  }
+
+  .reveal {
+    animation: fade 500ms ease both;
   }
 
   .out {

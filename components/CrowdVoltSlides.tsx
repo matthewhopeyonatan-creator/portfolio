@@ -406,28 +406,8 @@ function MarketSlide() {
 }
 
 /** Figma 581:3197 → 581:3214 — "Ticketmaster complicates this", centred; on the next step it moves up
-    (226 frame px) and the auto / manual transfer diagram draws in under it */
+    (75 frame px) and "A big preference for manual transfer" comes in under it */
 function TicketmasterSlide({ phase }: { phase: number }) {
-  const box = (label: string, x: number, y: number, o: number, red?: boolean) => (
-    <span className={`${st.a} ${st.tmBox} ${red ? st.redBox : ""}`} style={{ ...mid(x, y), ...d(o) }}>
-      {label}
-    </span>
-  );
-  const line = (x: number, y: number, w: number, o: number, red?: boolean) => (
-    <svg className={`${st.wipe} ${red ? st.redLine : ""}`} style={{ ...mid(x, y - 0.854, w, 1.708), ...d(o) }} viewBox={`0 0 ${w} 1.708`} preserveAspectRatio="none" aria-hidden="true">
-      <path d={`M0 0.854H${w}`} strokeWidth={1.708} />
-    </svg>
-  );
-  const arrow = (x: number, y: number, w: number, o: number) => (
-    <svg className={st.wipe} style={{ ...mid(x, y - 6.289, w + 0.854, 12.577), ...d(o) }} viewBox={`0 0 ${w + 0.854} 12.577`} aria-hidden="true">
-      <path
-        className={st.solid}
-        d={`M0 6.289V7.143H${w}V5.435H0V6.289ZM${w + 0.604} 6.892C${w + 0.938} 6.559 ${w + 0.938} 6.018 ${w + 0.604} 5.685L${w - 4.83} 0.25C${w - 5.164} -0.083 ${w - 5.705} -0.083 ${w - 6.038} 0.25C${w - 6.372} 0.584 ${w - 6.372} 1.124 ${w - 6.038} 1.458L${w - 1.207} 6.289L${w - 6.038} 11.119C${w - 6.372} 11.453 ${w - 6.372} 11.994 ${w - 6.038} 12.327C${w - 5.705} 12.661 ${w - 5.164} 12.661 ${w - 4.83} 12.327L${w + 0.604} 6.892Z`}
-      />
-    </svg>
-  );
-  const R = 402.51;
-  const M = 758.8;
   return (
     <div className={st.cover}>
       <div className={st.tmTitle} data-phase={phase}>
@@ -440,31 +420,79 @@ function TicketmasterSlide({ phase }: { phase: number }) {
         </p>
       </div>
       {phase === 1 && (
-        <>
-          <span className={`${st.a} ${st.tmLabel}`} style={{ ...mid(78, 640.96), ...d(8) }}>
-            AUTO TRANSFER
-          </span>
-          {box("Seller’s Wallet", R, 629, 9)}
-          {line(614.29, 658.89, 235.694, 10)}
-          <span className={`${st.a} ${st.tmNote}`} style={{ ...mid(863.65, 645.23), ...d(11) }}>
-            (never leaving the CrowdVolt app)
-          </span>
-          {arrow(1188.15, 658.89, 246.795, 12)}
-          {box("Buyer’s Wallet", 1434.95, 629, 13)}
-          <span className={`${st.a} ${st.tmLabel}`} style={{ ...mid(78, 782.71), ...d(14) }}>
-            MANUAL TRANSFER
-          </span>
-          {box("Seller’s Wallet", R, M, 15)}
-          {line(R + 211.78, M + 29.89, 53.8, 16)}
-          {box("Open Ticketmaster", R + 265.58, M, 17, true)}
-          {line(R + 540.56, M + 29.89, 53.8, 18, true)}
-          {box("Find Ticket", R + 594.36, M, 19, true)}
-          {line(R + 769.42, M + 29.89, 53.8, 20, true)}
-          {box("Input Info", R + 823.22, M, 21, true)}
-          {arrow(R + 980.35, M + 29.89, 53.8, 22)}
-          {box("Buyer’s Wallet", R + 1034.15, M, 23)}
-        </>
+        <p className={`${st.a} ${st.centreLine} ${st.subline}`} style={{ ...mid(40, 730, 1648), ...d(6) }}>
+          A big preference for manual transfer
+        </p>
       )}
+    </div>
+  );
+}
+
+/** the manual-transfer chores, Figma 581:3251: box (x, y, w, h) after rotation, the turn, the colour */
+const CHORES: { t: React.ReactNode; x: number; y: number; w: number; h: number; r: number; blue?: boolean }[] = [
+  { t: "Users sell a ticket", x: 70, y: 235, w: 514.744, h: 306.043, r: -9.15 },
+  { t: "Understand how many tickets they want to sell", x: 368.22, y: 355.09, w: 922.271, h: 338.03, r: 6.86, blue: true },
+  { t: "Open ticketmaster", x: 784.47, y: 224.15, w: 513.771, h: 258.71, r: -3.09 },
+  { t: "Find the email of the seller", x: 964.83, y: 586.08, w: 649.679, h: 371.318, r: -13.8, blue: true },
+  { t: "Send the tickets to the buyer", x: 717, y: 657, w: 681.14, h: 350.416, r: 10.89 },
+  { t: <>What if no one bought it yet...<br />where do I send it too...</>, x: 105, y: 483, w: 685.25, h: 345.445, r: 7.31, blue: true },
+  { t: <>Ooops I scammed someone,<br />CrowdVolt thought I had the ticket<br />without verification</>, x: 910, y: 477, w: 740.651, h: 342.199, r: -3.71 },
+  { t: "Anyway ok I’ll send it to the right account", x: 94.05, y: 668.37, w: 844.055, h: 313.285, r: -5.74, blue: true },
+  { t: "The buyer needs to check their email", x: 97, y: 452, w: 790.621, h: 335.105, r: 7.9 },
+  { t: "Verify with CrowdVolt that they received the ticket", x: 585, y: 337, w: 968.429, h: 325.777, r: -5.74, blue: true },
+  { t: <>They clicked the wrong button,<br />now they have to restart</>, x: 946, y: 156, w: 704.943, h: 344.03, r: 6.94 },
+];
+const SO = "soooooooo";
+
+/**
+ * Figma 581:3251 → 581:3363, one group over 13 steps. "soooooooo" types itself out; then each click
+ * drops in the next chore card on top of the pile (the ones under it ease to 85%); the last step
+ * slides the cards away left and right (and the "sooo" with them), showing "Just send us the
+ * tickets!" underneath (581:3363).
+ */
+function ChoresSlide({ phase }: { phase: number }) {
+  const [typed, setTyped] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTyped(SO.length);
+      return;
+    }
+    const timers = Array.from({ length: SO.length }, (_, i) => window.setTimeout(() => setTyped(i + 1), 250 + i * 70));
+    return () => timers.forEach(window.clearTimeout);
+  }, []);
+  const shown = Math.min(phase, CHORES.length);
+  const out = phase > CHORES.length;
+  return (
+    <div className={st.cover}>
+      {out && (
+        <p className={`${st.centreLine} ${st.reveal}`} style={mid(40, 476, 1648)}>
+          JUST SEND US THE TICKETS!
+        </p>
+      )}
+      <p className={`${st.statement} ${st.soLine}`} data-out={out} style={mid(71, 67, 1408)} aria-label={SO}>
+        <span aria-hidden="true">{SO.slice(0, typed)}</span>
+      </p>
+      {CHORES.map((c, i) => {
+        const cx = c.x + c.w / 2;
+        const state = out ? "out" : i < shown - 1 ? "behind" : i === shown - 1 ? "top" : "hidden";
+        return (
+          <div
+            key={i}
+            className={`${st.chore} ${c.blue ? st.choreBlue : ""}`}
+            data-state={state}
+            style={
+              {
+                ...mid(cx, c.y + c.h / 2),
+                "--r": `${c.r}deg`,
+                "--side": cx < 864 ? -1 : 1,
+                "--lag": `${(i % 4) * 60}ms`,
+              } as CSS
+            }
+          >
+            {c.t}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -546,6 +574,13 @@ export const SLIDES: Slide[] = [
   { label: "Understanding", step: 0, el: () => <MarketSlide /> },
   { label: "Understanding", step: 0, group: "tm", phase: 0, el: (p) => <TicketmasterSlide phase={p.phase} /> },
   { label: "Understanding", step: 0, group: "tm", phase: 1, el: (p) => <TicketmasterSlide phase={p.phase} /> },
+  ...Array.from({ length: CHORES.length + 2 }, (_, phase): Slide => ({
+    label: "Understanding",
+    step: 0,
+    group: "chores",
+    phase,
+    el: (p) => <ChoresSlide phase={p.phase} />,
+  })),
   {
     label: "The problem",
     step: 1,
