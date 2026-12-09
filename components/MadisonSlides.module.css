@@ -15,6 +15,7 @@
   position: absolute;
   inset: 0;
   animation: sunrise 2600ms var(--ease-intro) 150ms both;
+  will-change: transform, opacity;
 }
 
 /* behind the content slides the sun sits lower (594:7926: 495 further down), easing between */
@@ -22,7 +23,10 @@
   position: absolute;
   inset: 0;
   transform: translateY(calc(var(--sun, 0) * var(--kw)));
-  transition: transform 1400ms var(--ease-in-out);
+  /* slow and on its own layer: the blurred discs are rasterised once and slid, not redrawn every
+     frame (the title → slide 2 drop was jarring) */
+  transition: transform 2200ms var(--ease-in-out);
+  will-change: transform;
 }
 
 .disc {
