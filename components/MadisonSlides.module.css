@@ -251,6 +251,64 @@
   }
 }
 
+/* the bottleneck (594:8070): the frame's coordinates at a uniform scale, centred, frame y 40 on
+   the top margin */
+.neck {
+  left: calc(50% - 864 * var(--k));
+  top: calc(40px - 40 * var(--k));
+  width: calc(1728 * var(--k));
+  height: calc(1117 * var(--k));
+  overflow: visible;
+}
+
+.ring {
+  fill: none;
+  stroke: #282828;
+  stroke-width: 2;
+}
+
+.neckLabel {
+  fill: #282828;
+  font-size: 32px;
+  font-weight: 300;
+  dominant-baseline: text-before-edge;
+}
+
+.route {
+  fill: none;
+  stroke: #282828;
+  stroke-width: 1;
+  stroke-dasharray: 1;
+}
+
+.ball {
+  fill: #212121;
+}
+
+/* first the rings and labels, then the paths draw in left to right, then the balls appear at
+   their starts (the run itself is in MadisonSlides.tsx) */
+.in .ring,
+.in .neckLabel {
+  animation: aIn 900ms var(--ease-intro) calc(150ms + var(--d) * 120ms) both;
+}
+
+.in .route {
+  animation: draw 1100ms var(--ease-in-out) calc(900ms + var(--d) * 90ms) both;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.in .ball {
+  animation: fadeIn 500ms var(--ease-out) calc(1700ms + var(--d) * 40ms) both;
+}
+
 /* each pops onto the path in turn */
 .in .pill {
   animation: pillIn 700ms var(--ease-out) calc(1100ms + var(--d, 0) * 70ms) both;
@@ -269,14 +327,14 @@
   }
 }
 
-/* Figma 594:7942: the step's name (Light 16) over a 24 dot on a hairline; the dot's left edge on
-   the left margin at the start, its right edge on the right margin at the end, its foot on the
-   bottom margin */
+/* Figma 594:7942, made smaller and lower (asked for): the step's name (Light 13) over a 14 dot on
+   a hairline; the dot's left edge on the left margin at the start, its right edge on the right
+   margin at the end, its foot 24 above the window's bottom */
 .progress {
   position: absolute;
-  left: 52px;
-  right: 52px;
-  bottom: 52px;
+  left: 47px;
+  right: 47px;
+  bottom: 31px;
   opacity: 0;
   transition: opacity 400ms var(--ease-out);
   color: #282828;
@@ -301,10 +359,10 @@
 
 .dot {
   position: absolute;
-  left: -12px;
-  top: -12px;
-  width: 24px;
-  height: 24px;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #282828;
 }
@@ -312,9 +370,9 @@
 .stepName {
   position: absolute;
   display: inline-block;
-  left: -12px;
-  bottom: 27px;
-  font-size: 16px;
+  left: -7px;
+  bottom: 17px;
+  font-size: 13px;
   font-weight: 300;
   line-height: normal;
   white-space: nowrap;
@@ -333,6 +391,10 @@
   .in .ovalLine,
   .in .chainPill,
   .in .chainLine,
+  .in .ring,
+  .in .neckLabel,
+  .in .route,
+  .in .ball,
   .branch {
     animation: fade 800ms ease both;
   }

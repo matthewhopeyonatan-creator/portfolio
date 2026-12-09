@@ -213,11 +213,157 @@ function ChainSlide({ phase }: { phase: number }) {
   );
 }
 
+
+/**
+ * Figma 594:8070 — the bottleneck: 11 associates come through to 2 designers. The two rings and
+ * their labels come in first; then the six paths draw themselves in left to right and the eleven
+ * balls set off along them, crowd up at the small ring, and fall back to where Figma has them —
+ * all but one, which squeezes through and carries on to the far side.
+ * Drawn in the frame's own coordinates (uniform scale --k, centred, the frame's y 40 on the top
+ * margin) so the rings stay round.
+ */
+const PATHS: { x: number; y: number; d: string; through: boolean }[] = [
+  { x: 125, y: 138.5, d: "M 0 116 C 54.5 126 181 157.6 251 204 C 338.5 262 486.5 416.5 731 425 C 975.5 433.5 1513.7 0 1671 0", through: true },
+  { x: 77, y: 417.5, d: "M 0 0 C 139.3 63.5 470.5 188.1 754.5 174.5", through: false },
+  { x: 162.5, y: 609, d: "M 0 50.5 C 194.2 31.7 638.5 -4.7 862.5 0.5 C 1086.5 5.7 1459.8 58.3 1618.5 84", through: true },
+  { x: 142.5, y: 624.5, d: "M 0 130.5 C 357 73.5 458 0 690 0", through: false },
+  { x: 85.5, y: 641.4, d: "M 0 156.1 C 41.8 179.8 173.5 201.6 365.5 99.6 C 557.5 -2.4 688.8 -6.2 749.5 3.6", through: false },
+  { x: 62.5, y: 655.1, d: "M 0 303.4 C 67.5 292 220.9 256.1 294.5 202.9 C 386.5 136.4 566 -8.1 816.5 0.4 C 1016.9 7.2 1475 182.9 1679 269.9", through: true },
+];
+/** the balls: which path, and where Figma has each (centre); `lucky` is the one that gets through */
+const BALLS: { p: number; cx: number; cy: number; lucky?: boolean }[] = [
+  { p: 0, cx: 127.5, cy: 261.5 },
+  { p: 0, cx: 598.5, cy: 487.5 },
+  { p: 1, cx: 94.5, cy: 421.5 },
+  { p: 1, cx: 810.5, cy: 595.5 },
+  { p: 2, cx: 168.5, cy: 660.5 },
+  { p: 2, cx: 386.5, cy: 638.5 },
+  { p: 2, cx: 1417.5, cy: 646.5, lucky: true },
+  { p: 3, cx: 146.5, cy: 750.5 },
+  { p: 4, cx: 84.5, cy: 806.5 },
+  { p: 4, cx: 708.5, cy: 681.5 },
+  { p: 5, cx: 76.5, cy: 957.5 },
+];
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+function BottleneckSlide() {
+  const paths = useRef<(SVGPathElement | null)[]>([]);
+  const balls = useRef<(SVGCircleElement | null)[]>([]);
+  useEffect(() => {
+    // each ball's route along its path: start → crowding at the small ring → where Figma has it
+    const plans = BALLS.map((b, i) => {
+      const el = paths.current[b.p]!;
+      const L = el.getTotalLength();
+      const P = PATHS[b.p];
+      const near = (x: number, y: number) => {
+        let best = 0;
+        let bd = Infinity;
+        for (let s = 0; s <= L; s += 2) {
+          const q = el.getPointAtLength(s);
+          const dd = (q.x + P.x - x) ** 2 + (q.y + P.y - y) ** 2;
+          if (dd < bd) {
+            bd = dd;
+            best = s;
+          }
+        }
+        return best;
+      };
+      const end = near(b.cx, b.cy);
+      // the ring's left edge is at x 831: the crowd presses up to it, later balls further back
+      const queue = BALLS.filter((o, k) => o.p === b.p && k > i && !o.lucky).length;
+      const jam = b.lucky ? end : Math.max(0, near(812 - queue * 46, 600)) ;
+      return { el, P, end, jam, delay: 200 + i * 70 };
+    });
+    const place = (i: number, s: number) => {
+      const { el, P } = plans[i];
+      const q = el.getPointAtLength(s);
+      const c = balls.current[i]!;
+      c.setAttribute("cx", String(q.x + P.x));
+      c.setAttribute("cy", String(q.y + P.y));
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      plans.forEach((p, i) => place(i, p.end));
+      return;
+    }
+    plans.forEach((_, i) => place(i, 0));
+    const START = 2400; // after the rings, labels and paths are in
+    const T_IN = 1500;
+    const T_BACK = 900;
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const t = now - t0 - START;
+      let done = true;
+      plans.forEach((p, i) => {
+        const u = t - p.delay;
+        let s = 0;
+        if (BALLS[i].lucky) {
+          // straight through: a hesitation at the ring, then on to the far side
+          const k = Math.min(Math.max(u / (T_IN + T_BACK), 0), 1);
+          s = p.end * ease(k);
+          if (k < 1) done = false;
+        } else if (u <= T_IN) {
+          s = p.jam * ease(Math.max(u, 0) / T_IN);
+          done = false;
+        } else {
+          const k = Math.min((u - T_IN) / T_BACK, 1);
+          s = p.jam + (p.end - p.jam) * easeOut(k);
+          if (k < 1) done = false;
+        }
+        place(i, s);
+      });
+      if (!done) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <svg className={st.neck} viewBox="0 0 1728 1117" aria-label="11 associates funnel into 2 designers; only one gets through" role="img">
+      <ellipse className={st.ring} cx={342} cy={584.5} rx={94} ry={343.5} style={{ "--d": 0 } as CSS} />
+      <ellipse className={st.ring} cx={865} cy={590} rx={33} ry={123} style={{ "--d": 1 } as CSS} />
+      <text className={st.neckLabel} x={249} y={156} style={{ "--d": 2 } as CSS}>
+        11 associates
+      </text>
+      <text className={st.neckLabel} x={771} y={380} style={{ "--d": 3 } as CSS}>
+        2 designers
+      </text>
+      {PATHS.map((p, i) => (
+        <path
+          key={i}
+          ref={(el) => {
+            paths.current[i] = el;
+          }}
+          className={st.route}
+          d={p.d}
+          transform={`translate(${p.x} ${p.y})`}
+          pathLength={1}
+          style={{ "--d": i } as CSS}
+        />
+      ))}
+      {BALLS.map((b, i) => (
+        <circle
+          key={i}
+          ref={(el) => {
+            balls.current[i] = el;
+          }}
+          className={st.ball}
+          r={21.5}
+          cx={b.cx}
+          cy={b.cy}
+          style={{ "--d": i } as CSS}
+        />
+      ))}
+    </svg>
+  );
+}
+
 const SLIDES: MSlide[] = [
   { sun: 220, el: () => <TitleSlide /> },
   { step: 0, sun: 715, el: () => <IncubateSlide /> },
   { step: 0, sun: 748, group: "chain", phase: 0, el: (p) => <ChainSlide phase={p} /> },
   { step: 0, sun: 748, group: "chain", phase: 1, el: (p) => <ChainSlide phase={p} /> },
+  { step: 1, sun: 748, el: () => <BottleneckSlide /> },
 ];
 export const MADISON_COUNT = SLIDES.length;
 
