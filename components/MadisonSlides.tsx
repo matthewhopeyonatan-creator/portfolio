@@ -214,10 +214,10 @@ function ChainSlide({ phase }: { phase: number }) {
 }
 
 const SLIDES: MSlide[] = [
-  { sun: 0, el: () => <TitleSlide /> },
-  { step: 0, sun: 495, el: () => <IncubateSlide /> },
-  { step: 0, sun: 528, group: "chain", phase: 0, el: (p) => <ChainSlide phase={p} /> },
-  { step: 0, sun: 528, group: "chain", phase: 1, el: (p) => <ChainSlide phase={p} /> },
+  { sun: 220, el: () => <TitleSlide /> },
+  { step: 0, sun: 715, el: () => <IncubateSlide /> },
+  { step: 0, sun: 748, group: "chain", phase: 0, el: (p) => <ChainSlide phase={p} /> },
+  { step: 0, sun: 748, group: "chain", phase: 1, el: (p) => <ChainSlide phase={p} /> },
 ];
 export const MADISON_COUNT = SLIDES.length;
 
