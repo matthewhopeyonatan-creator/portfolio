@@ -119,6 +119,53 @@
   overflow: visible;
 }
 
+/* the cover (Figma 580:3134): its own unit, 1 px of the 1728-wide frame, margins on the stage's */
+.cover {
+  --k: calc(var(--s) * 1840 / 1648);
+  position: absolute;
+  inset: 0;
+}
+
+.cover > * {
+  position: absolute;
+  margin: 0;
+}
+
+.coverLine .rise {
+  font-size: calc(188.519 * var(--k));
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.coverRow {
+  font-size: calc(64 * var(--k));
+  font-weight: 300;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.stub {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* CROWDVOLT waits for the typing to finish */
+.after {
+  opacity: 0;
+  transform: translateY(calc(var(--dir) * 28 * var(--s)));
+  transition:
+    opacity 700ms var(--ease-intro),
+    transform 900ms var(--ease-intro);
+}
+
+.afterOn {
+  opacity: 1;
+  transform: none;
+  transition-delay: 120ms;
+}
+
 /* ---------- diagram pieces ---------- */
 
 .box {
@@ -276,6 +323,28 @@
     bob var(--float, 3.4s) var(--ease-in-out) calc(1s + var(--d, 0) * 70ms) infinite alternate;
 }
 
+/* the cover's ticket stubs: the left one slides in from off screen on the left, then the stacked
+   two from off screen on the right, one right after the other */
+.in .stubLeft {
+  animation: stubFromLeft 1100ms var(--ease-intro) 450ms both;
+}
+
+.in .stubRight {
+  animation: stubFromRight 1100ms var(--ease-intro) calc(1250ms + var(--n, 0) * 140ms) both;
+}
+
+@keyframes stubFromLeft {
+  from {
+    transform: translateX(-100vw);
+  }
+}
+
+@keyframes stubFromRight {
+  from {
+    transform: translateX(100vw);
+  }
+}
+
 /* leaving: quicker than arriving, a short drift the other way */
 .out {
   pointer-events: none;
@@ -343,8 +412,14 @@
   .in .a,
   .in .wipe,
   .in .rise,
-  .in .logo {
+  .in .logo,
+  .in .stubLeft,
+  .in .stubRight {
     animation: fade 500ms ease both;
+  }
+
+  .after {
+    transform: none;
   }
 
   .out {

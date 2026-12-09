@@ -362,49 +362,71 @@ function FlowRow({ y, redSteps, o }: { y: number; redSteps?: boolean; o: number 
   return <>{out}</>;
 }
 
+/**
+ * The cover — Figma 580:3134 (portfolio file, 1728 × 1117 frame; --k = 1 frame px, its 40px
+ * margins on the stage's). The three title lines rise out of their baselines; the left ticket stub
+ * slides in from off screen on the left, then the two stacked ones slide in from the right, one
+ * after the other; "MATTHEW HOPE" arrives, the long "fooo…or" types itself out letter by letter,
+ * and only then does "CROWDVOLT" come in.
+ */
+const FOR = "fooooooooooooooooooor";
+const TYPE_START = 2300;
+const TYPE_STEP = 65;
+function CoverSlide() {
+  const k = (n: number) => `calc(${n} * var(--k))`;
+  const pos = (x: number, y: number, w?: number, h?: number): CSS => ({
+    left: k(x - 40),
+    top: k(y - 40),
+    ...(w !== undefined ? { width: k(w) } : {}),
+    ...(h !== undefined ? { height: k(h) } : {}),
+  });
+  // the bottom row keeps its distance from the frame's bottom margin (1077) on short windows
+  const low = (x: number, y: number): CSS => ({ left: k(x - 40), top: `min(${k(y - 40)}, var(--H) - ${k(1077 - y)})` });
+  const [typed, setTyped] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTyped(FOR.length);
+      return;
+    }
+    const timers = Array.from({ length: FOR.length }, (_, i) =>
+      window.setTimeout(() => setTyped(i + 1), TYPE_START + i * TYPE_STEP),
+    );
+    return () => timers.forEach(window.clearTimeout);
+  }, []);
+  const done = typed === FOR.length;
+  const line = (text: React.ReactNode, x: number, y: number, o: number, weight: number, italic?: boolean) => (
+    <p className={`${st.bigLine} ${st.coverLine}`} style={pos(x, y, 1750.394, 170)}>
+      <span className={st.rise} style={{ ...d(o), fontWeight: weight, fontStyle: italic ? "italic" : undefined }}>
+        {text}
+      </span>
+    </p>
+  );
+  return (
+    <div className={st.cover}>
+      {line("making manual", 31, 20, 0, 500)}
+      {line("ticket resale", 402.38, 189.67, 1, 600, true)}
+      {line("MAKE SENSE", 31, 359.33, 2, 600)}
+      <img className={`${st.stub} ${st.stubLeft}`} style={pos(112.06 + 290.319 * 0.0226, 207.58, 277.172, 132.906)} src="/casestudy/crowdvolt/ticket-stub.svg" alt="" draggable={false} />
+      <img className={`${st.stub} ${st.stubRight}`} style={{ ...pos(1163.05 + 290.319 * 0.0226, 369.7, 277.172, 132.906), "--n": 0 } as CSS} src="/casestudy/crowdvolt/ticket-stub.svg" alt="" draggable={false} />
+      <img className={`${st.stub} ${st.stubRight}`} style={{ ...pos(1178.14 + 290.319 * 0.0226, 384.78, 277.172, 132.906), "--n": 1 } as CSS} src="/casestudy/crowdvolt/ticket-stub.svg" alt="" draggable={false} />
+      <p className={`${st.a} ${st.coverRow}`} style={{ ...low(31, 808), "--d": 28 } as CSS}>
+        MATTHEW HOPE
+      </p>
+      <p className={st.coverRow} style={low(549, 808)} aria-label={FOR}>
+        <span aria-hidden="true">{FOR.slice(0, typed)}</span>
+      </p>
+      <p className={`${st.coverRow} ${st.after} ${done ? st.afterOn : ""}`} style={low(1308, 808)}>
+        CROWDVOLT
+      </p>
+    </div>
+  );
+}
+
 // ── the slides ──────────────────────────────────────────────────────────────────────
 export type Slide = { label: string; section?: string; el: () => React.ReactElement };
 
 export const SLIDES: Slide[] = [
-  {
-    label: "Title",
-    el: () => (
-      <>
-        <Big x={31} y={20} weight={500} o={0}>
-          MAKING MANUAL
-        </Big>
-        <Para x={117} y={219} o={3} />
-        <Big x={425} y={200} w={1460} weight={600} italic o={1}>
-          TICKET RESALE
-        </Big>
-        <Big x={31} y={380} weight={600} o={2}>
-          MAKE SENSE
-        </Big>
-        <Para x={1232} y={391} o={4} />
-        <Para x={1248} y={407} o={5} />
-        <p className={`${st.a} ${st.coverName}`} style={{ ...at(31, 615, 480, 84), ...d(5) }}>
-          MATTHEW HOPE
-        </p>
-        <Line x={573} y={657} w={272} o={6} />
-        <p className={`${st.a} ${st.coverName}`} style={{ ...at(907, 615, 381, 84), ...d(7) }}>
-          CROWDVOLT
-        </p>
-        <dl className={st.meta} style={pin(31, 879, 1857, 157)}>
-          {[
-            ["Role", "Product Design Intern"],
-            ["Collaborators", "Individual with supervision"],
-            ["Tools", "Figma\nClaude Code\nPostHog"],
-            ["Timeline", "Jun 2026,\n1 week"],
-          ].map(([k, v], i) => (
-            <div key={k} className={st.a} style={d(8 + i)}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </>
-    ),
-  },
+  { label: "Title", el: () => <CoverSlide /> },
   {
     label: "Context",
     section: "CONTEXT",
