@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./CaseStudyDeck.module.css";
 import Landing from "./CaseStudyLanding";
+import MadisonSlides from "./MadisonSlides";
 import CrowdVoltSlides, { SLIDES } from "./CrowdVoltSlides";
 
 /**
@@ -130,18 +131,13 @@ export default function CaseStudyDeck() {
         <Landing active={view === "home"} onPick={(v) => go(v, 0)} />
       </section>
 
-      {/* 1 — 25Madison: to be built */}
+      {/* 1 — 25Madison (MadisonSlides): its first slide so far */}
       <section
         className={`${styles.layer} ${styles.light}`}
         data-on={view === "25madison"}
         aria-hidden={view !== "25madison"}
       >
-        <div className={styles.slide}>
-          <div className={styles.soon}>
-            <p className={styles.soonTitle}>25Madison</p>
-            <p className={styles.soonLine}>Case study coming soon</p>
-          </div>
-        </div>
+        <MadisonSlides active={view === "25madison"} />
       </section>
 
       {/* 2 — CrowdVolt: the deck's slides built as elements (CrowdVoltSlides) */}

@@ -1,0 +1,99 @@
+/* 25Madison, slide 1 (Figma 592:7859). --kw = 1 px of the 1728-wide frame across the window
+   between its 40px margins; --k = the same, held also to the window's height */
+.root {
+  position: absolute;
+  inset: 0;
+  --kw: calc((100vw - 80px) / 1648);
+  --k: min(var(--kw), calc((100dvh - 80px) / 1037));
+  overflow: hidden;
+  background: #f3f3f3;
+  font-family: var(--font-geist), var(--font-sans), system-ui, sans-serif;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+}
+
+/* the sunrise: the circles centred on the window's bottom edge, rising from below it */
+.sun {
+  position: absolute;
+  inset: 0;
+  animation: sunrise 2600ms var(--ease-intro) 150ms both;
+}
+
+.disc {
+  position: absolute;
+  left: calc(50% + (var(--cx) - 864) * var(--kw));
+  top: calc(100% + var(--dy) * var(--kw));
+  width: calc(var(--w) * var(--kw));
+  height: calc(var(--h) * var(--kw));
+  border-radius: 50%;
+  translate: -50% -50%;
+  filter: blur(calc(515 * var(--b) * var(--kw)));
+}
+
+@keyframes sunrise {
+  from {
+    opacity: 0;
+    transform: translateY(55%);
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+/* the words, on the 40px margins: the bottom row on the bottom margin */
+.text {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  color: #fff;
+  animation: textIn 1000ms var(--ease-intro) 1300ms both;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: calc(33 * var(--k));
+}
+
+.text p {
+  margin: 0;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.name {
+  font-size: calc(48 * var(--k));
+  font-weight: 500;
+}
+
+.line {
+  font-size: calc(32 * var(--k));
+  font-weight: 300;
+}
+
+@keyframes textIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(24 * var(--k)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun,
+  .text {
+    animation: fade 800ms ease both;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

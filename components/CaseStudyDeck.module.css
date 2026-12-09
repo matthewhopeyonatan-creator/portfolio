@@ -40,42 +40,6 @@
   background: #191919; /* the CrowdVolt slides' background */
 }
 
-/* the slide: 16:9, as large as the window allows. --s = 1 slide px (the deck is 1920 wide). */
-.slide {
-  position: relative;
-  width: min(100vw, calc(100dvh * 16 / 9));
-  aspect-ratio: 16 / 9;
-  container-type: inline-size;
-  --s: calc(100cqw / 1920);
-}
-
-/* ---------- 25Madison placeholder ---------- */
-
-.soon {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  gap: calc(16 * var(--s));
-  text-align: center;
-  color: #282828;
-}
-
-.soonTitle {
-  margin: 0;
-  font-size: max(28px, calc(96 * var(--s)));
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-
-.soonLine {
-  margin: 0;
-  font-size: max(15px, calc(28 * var(--s)));
-  font-weight: 300;
-  color: rgba(40, 40, 40, 0.6);
-}
-
 /* the CrowdVolt slides fill the window; a click moves on (left third: back) */
 .deck {
   position: absolute;

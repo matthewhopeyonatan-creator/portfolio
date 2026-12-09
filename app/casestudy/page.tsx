@@ -3,6 +3,13 @@ import localFont from "next/font/local";
 import CaseStudyDeck from "@/components/CaseStudyDeck";
 
 // Inter, only for the CrowdVolt deck's Operations / Design / Engineering labels (Figma 582:3459)
+// Geist, for the 25Madison slides (Figma 592:7859)
+const geist = localFont({
+  src: [{ path: "../fonts/Geist-Variable.woff2", weight: "100 900", style: "normal" }],
+  variable: "--font-geist",
+  display: "swap",
+});
+
 const inter = localFont({
   src: [{ path: "../fonts/Inter-Variable.woff2", weight: "100 900", style: "normal" }],
   variable: "--font-inter",
@@ -22,7 +29,7 @@ export const viewport: Viewport = {
 
 export default function CaseStudyPage() {
   return (
-    <div className={inter.variable}>
+    <div className={`${inter.variable} ${geist.variable}`}>
       <CaseStudyDeck />
     </div>
   );
