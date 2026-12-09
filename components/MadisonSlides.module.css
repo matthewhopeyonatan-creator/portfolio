@@ -10,16 +10,19 @@
   font-family: var(--font-geist), var(--font-sans), system-ui, sans-serif;
 }
 
-.slide {
-  position: absolute;
-  inset: 0;
-}
-
 /* the sunrise: the circles centred on the window's bottom edge, rising from below it */
 .sun {
   position: absolute;
   inset: 0;
   animation: sunrise 2600ms var(--ease-intro) 150ms both;
+}
+
+/* behind the content slides the sun sits lower (594:7926: 495 further down), easing between */
+.sunShift {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(var(--sun, 0) * var(--kw)));
+  transition: transform 1400ms var(--ease-in-out);
 }
 
 .disc {
@@ -43,8 +46,8 @@
   }
 }
 
-/* the words, on the 40px margins: the bottom row on the bottom margin */
-.text {
+/* the title's words, on the 40px margins: the bottom row on the bottom margin */
+.titleText {
   position: absolute;
   left: 40px;
   right: 40px;
@@ -62,7 +65,7 @@
   gap: calc(33 * var(--k));
 }
 
-.text p {
+.titleText p {
   margin: 0;
   line-height: normal;
   white-space: nowrap;
@@ -85,10 +88,173 @@
   }
 }
 
+/* ---------- the content slides (594:7926 …) ---------- */
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.stage > * {
+  position: absolute;
+}
+
+.out {
+  pointer-events: none;
+  animation: out 280ms var(--ease-out) forwards;
+}
+
+@keyframes out {
+  to {
+    opacity: 0;
+  }
+}
+
+.in .a {
+  animation: aIn 900ms var(--ease-intro) calc(150ms + var(--d, 0) * 80ms) both;
+}
+
+@keyframes aIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k)));
+  }
+}
+
+.copy {
+  left: 40px;
+  margin: 0;
+  color: #131313;
+  font-size: calc(32 * var(--k));
+  font-weight: 300;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.copy b {
+  font-weight: 700;
+}
+
+/* the oval: 1191 × 516, a full stadium, centred (Figma has it 2.5 right of centre) */
+.oval {
+  left: calc(50% + 2.5 * var(--kw));
+  width: calc(1191 * var(--kw));
+  translate: -50% 0;
+}
+
+.ovalLine {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: #282828;
+  stroke-width: 1;
+}
+
+.in .ovalLine {
+  animation: fadeIn 900ms var(--ease-out) 250ms both;
+}
+
+.pill {
+  position: absolute;
+  box-sizing: border-box;
+  padding: calc(4 * var(--k)) calc(24 * var(--k));
+  border: 1px solid #282828;
+  border-radius: 120px;
+  color: #282828;
+  font-size: calc(24 * var(--k));
+  font-weight: 300;
+  line-height: normal;
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+
+/* each pops onto the path in turn */
+.in .pill {
+  animation: pillIn 700ms var(--ease-out) calc(300ms + var(--d, 0) * 70ms) both;
+}
+
+@keyframes pillIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Figma 594:7942: the step's name (Light 16) over a 24 dot on a hairline; the dot's left edge on
+   the left margin at the start, its right edge on the right margin at the end, its foot on the
+   bottom margin */
+.progress {
+  position: absolute;
+  left: 52px;
+  right: 52px;
+  bottom: 52px;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+  color: #282828;
+}
+
+.progress[data-on="true"] {
+  opacity: 1;
+}
+
+.track {
+  position: relative;
+  height: 1px;
+  background: #282828;
+}
+
+.dotMove {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--p, 0) * 100%));
+  transition: transform 900ms var(--ease-in-out);
+}
+
+.dot {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #282828;
+}
+
+.stepName {
+  position: absolute;
+  display: inline-block;
+  left: -12px;
+  bottom: 27px;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: normal;
+  white-space: nowrap;
+  animation: fadeIn 400ms var(--ease-out) both;
+}
+
+.stepName::first-letter {
+  text-transform: uppercase;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sun,
-  .text {
+  .titleText,
+  .in .a,
+  .in .pill,
+  .in .ovalLine {
     animation: fade 800ms ease both;
+  }
+
+  .sunShift,
+  .dotMove {
+    transition-duration: 0s;
   }
 }
 

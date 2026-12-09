@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./CaseStudyDeck.module.css";
 import Landing from "./CaseStudyLanding";
-import MadisonSlides from "./MadisonSlides";
+import MadisonSlides, { MADISON_COUNT } from "./MadisonSlides";
 import CrowdVoltSlides, { SLIDES } from "./CrowdVoltSlides";
 
 /**
  * hopesgrocer.com/casestudy — the interview presenter. Opens on the deck's title slide (the
- * tomatoes) with two pills under "Portfolio Slide Deck": 1 (white) → 25Madison (still to be
- * built), 2 (ink) → the CrowdVolt case study, its slides built as elements (CrowdVoltSlides) on
+ * tomatoes) with two pills under "Portfolio Slide Deck": 1 (white) → the 25Madison case study
+ * (MadisonSlides), 2 (ink) → the CrowdVolt case study, its slides built as elements (CrowdVoltSlides) on
  * the deck's own #191919.
  *
  * Keys: → / space next · ← back · esc home · F full screen ·
@@ -20,14 +20,15 @@ import CrowdVoltSlides, { SLIDES } from "./CrowdVoltSlides";
 type View = "home" | "crowdvolt" | "25madison";
 
 const COUNT = SLIDES.length;
+/** how many slides each case study has */
+const COUNTS = { crowdvolt: COUNT, "25madison": MADISON_COUNT } as const;
 
 function readHash(): { view: View; index: number } {
   const [view, n] = window.location.hash.replace(/^#/, "").split("/");
-  if (view === "crowdvolt") {
-    const i = Math.min(Math.max((parseInt(n, 10) || 1) - 1, 0), COUNT - 1);
+  if (view === "crowdvolt" || view === "25madison") {
+    const i = Math.min(Math.max((parseInt(n, 10) || 1) - 1, 0), COUNTS[view] - 1);
     return { view, index: i };
   }
-  if (view === "25madison") return { view, index: 0 };
   return { view: "home", index: 0 };
 }
 
@@ -49,9 +50,9 @@ export default function CaseStudyDeck() {
   }, []);
 
   const go = useCallback((v: View, i = 0) => {
-    const hash = v === "home" ? "" : v === "crowdvolt" ? `#crowdvolt/${i + 1}` : "#25madison";
+    const hash = v === "home" ? "" : `#${v}/${i + 1}`;
     // slide steps replace the entry so back leaves the deck instead of rewinding it slide by slide
-    const sameDeck = v === "crowdvolt" && window.location.hash.startsWith("#crowdvolt");
+    const sameDeck = v !== "home" && window.location.hash.startsWith(`#${v}`);
     const url = `${window.location.pathname}${window.location.search}${hash}`;
     if (sameDeck) window.history.replaceState(null, "", url);
     else window.history.pushState(null, "", url);
@@ -61,11 +62,11 @@ export default function CaseStudyDeck() {
 
   const step = useCallback(
     (d: number) => {
-      if (view !== "crowdvolt") return;
+      if (view === "home") return;
       // past the last slide, back to the case-study home page
-      if (index + d > COUNT - 1) return go("home");
+      if (index + d > COUNTS[view] - 1) return go("home");
       const i = Math.max(index + d, 0);
-      if (i !== index) go("crowdvolt", i);
+      if (i !== index) go(view, i);
     },
     [view, index, go],
   );
@@ -81,7 +82,7 @@ export default function CaseStudyDeck() {
         return;
       }
       if (view === "home") {
-        if (k === "1") go("25madison");
+        if (k === "1") go("25madison", 0);
         if (k === "2") go("crowdvolt", 0);
         return;
       }
@@ -90,15 +91,14 @@ export default function CaseStudyDeck() {
         go("home");
         return;
       }
-      if (view !== "crowdvolt") return;
       if (k === "ArrowRight" || k === "ArrowDown" || k === " " || k === "PageDown" || k === "Enter") {
         e.preventDefault();
         step(1);
       } else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp" || k === "Backspace") {
         e.preventDefault();
         step(-1);
-      } else if (k === "Home") go("crowdvolt", 0);
-      else if (k === "End") go("crowdvolt", COUNT - 1);
+      } else if (k === "Home") go(view, 0);
+      else if (k === "End") go(view, COUNTS[view] - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -131,13 +131,23 @@ export default function CaseStudyDeck() {
         <Landing active={view === "home"} onPick={(v) => go(v, 0)} />
       </section>
 
-      {/* 1 — 25Madison (MadisonSlides): its first slide so far */}
+      {/* 1 — 25Madison (MadisonSlides) */}
       <section
         className={`${styles.layer} ${styles.light}`}
         data-on={view === "25madison"}
         aria-hidden={view !== "25madison"}
       >
-        <MadisonSlides active={view === "25madison"} />
+        <div
+          className={styles.deck}
+          onClick={onStageClick}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+          role="region"
+          aria-roledescription="slide deck"
+          aria-label={`25Madison case study, slide ${index + 1} of ${MADISON_COUNT}`}
+        >
+          <MadisonSlides active={view === "25madison"} index={view === "25madison" ? index : 0} />
+        </div>
       </section>
 
       {/* 2 — CrowdVolt: the deck's slides built as elements (CrowdVoltSlides) */}

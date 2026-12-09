@@ -4,7 +4,7 @@ import styles from "./CaseStudyLanding.module.css";
 /**
  * The /casestudy opening page — the deck's title slide (Figma Slides r3rMWYUcp2aXOS6PhlEjSD, 1:103)
  * built as a page rather than a picture: the tomatoes and stickers composed as on the shop's
- * landing page, "Matthew Hope" in Atelier Fleur, "Portfolio Slide Deck" in Host Grotesk, and the
+ * landing page, "Matthew Hope" in Atelier Fleur, the welcome line ("Welcome Teresa, hope you have fun today!") in Host Grotesk, and the
  * two case-study pills under it, on a 1920 × 1080 stage (--s) centred in the window. The contact
  * row runs along the top of the window on the side margins.
  */
@@ -101,7 +101,7 @@ export default function CaseStudyLanding({
       <div className={styles.stage}>
         <div className={styles.title}>
           <h1 className={styles.name}>Matthew Hope</h1>
-          <p className={styles.sub}>Portfolio Slide Deck</p>
+          <p className={styles.sub}>Welcome Teresa, hope you have fun today!</p>
           <nav className={styles.pills} aria-label="Case studies">
             <button
               type="button"
