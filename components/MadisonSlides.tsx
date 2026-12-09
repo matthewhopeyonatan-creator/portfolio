@@ -217,8 +217,8 @@ function ChainSlide({ phase }: { phase: number }) {
 /**
  * Figma 594:8070 — the bottleneck: 11 associates come through to 2 designers. The two rings and
  * their labels come in first; then the six paths draw themselves in left to right and the eleven
- * balls set off along them, crowd up at the small ring, and fall back to where Figma has them —
- * all but one, which squeezes through and carries on to the far side.
+ * balls set off along them and crowd up at the small ring, where they stay — all but one, which
+ * squeezes through and carries on to the far side (where Figma has it).
  * Drawn in the frame's own coordinates (uniform scale --k, centred, the frame's y 40 on the top
  * margin) so the rings stay round.
  */
@@ -246,33 +246,43 @@ const BALLS: { p: number; cx: number; cy: number; lucky?: boolean }[] = [
 ];
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+
 function BottleneckSlide() {
   const paths = useRef<(SVGPathElement | null)[]>([]);
   const balls = useRef<(SVGCircleElement | null)[]>([]);
   useEffect(() => {
-    // each ball's route along its path: start → crowding at the small ring → where Figma has it
+    // where each ball stops: as close to the small ring (left edge x 831) as it can get without
+    // overlapping a ball already there — a crowd, jammed up against the bottleneck. The lucky one
+    // goes on to where Figma has it.
+    const placed: { x: number; y: number }[] = [];
     const plans = BALLS.map((b, i) => {
       const el = paths.current[b.p]!;
       const L = el.getTotalLength();
       const P = PATHS[b.p];
-      const near = (x: number, y: number) => {
-        let best = 0;
+      const at = (s: number) => {
+        const q = el.getPointAtLength(s);
+        return { x: q.x + P.x, y: q.y + P.y };
+      };
+      let end = 0;
+      if (b.lucky) {
         let bd = Infinity;
         for (let s = 0; s <= L; s += 2) {
-          const q = el.getPointAtLength(s);
-          const dd = (q.x + P.x - x) ** 2 + (q.y + P.y - y) ** 2;
+          const q = at(s);
+          const dd = (q.x - b.cx) ** 2 + (q.y - b.cy) ** 2;
           if (dd < bd) {
             bd = dd;
-            best = s;
+            end = s;
           }
         }
-        return best;
-      };
-      const end = near(b.cx, b.cy);
-      // the ring's left edge is at x 831: the crowd presses up to it, later balls further back
-      const queue = BALLS.filter((o, k) => o.p === b.p && k > i && !o.lucky).length;
-      const jam = b.lucky ? end : Math.max(0, near(812 - queue * 46, 600)) ;
-      return { el, P, end, jam, delay: 200 + i * 70 };
+      } else {
+        // the furthest point that's left of the ring, then back off until it's clear of the others
+        let s = 0;
+        while (s < L && at(s + 2).x < 831 - 22) s += 2;
+        while (s > 0 && placed.some((o) => { const q = at(s); return (q.x - o.x) ** 2 + (q.y - o.y) ** 2 < 44 * 44; })) s -= 2;
+        end = s;
+        placed.push(at(s));
+      }
+      return { el, P, end, delay: 200 + i * 70 };
     });
     const place = (i: number, s: number) => {
       const { el, P } = plans[i];
@@ -287,8 +297,8 @@ function BottleneckSlide() {
     }
     plans.forEach((_, i) => place(i, 0));
     const START = 2400; // after the rings, labels and paths are in
-    const T_IN = 1500;
-    const T_BACK = 900;
+    const T_IN = 1600;
+    const T_THROUGH = 900;
     let raf = 0;
     const t0 = performance.now();
     const tick = (now: number) => {
@@ -296,20 +306,11 @@ function BottleneckSlide() {
       let done = true;
       plans.forEach((p, i) => {
         const u = t - p.delay;
-        let s = 0;
-        if (BALLS[i].lucky) {
-          // straight through: a hesitation at the ring, then on to the far side
-          const k = Math.min(Math.max(u / (T_IN + T_BACK), 0), 1);
-          s = p.end * ease(k);
-          if (k < 1) done = false;
-        } else if (u <= T_IN) {
-          s = p.jam * ease(Math.max(u, 0) / T_IN);
-          done = false;
-        } else {
-          const k = Math.min((u - T_IN) / T_BACK, 1);
-          s = p.jam + (p.end - p.jam) * easeOut(k);
-          if (k < 1) done = false;
-        }
+        // the crowd eases in and settles against the ring; the lucky one takes longer, through
+        const T = BALLS[i].lucky ? T_IN + T_THROUGH : T_IN;
+        const k = Math.min(Math.max(u / T, 0), 1);
+        const s = p.end * (BALLS[i].lucky ? ease(k) : easeOut(k));
+        if (k < 1) done = false;
         place(i, s);
       });
       if (!done) raf = requestAnimationFrame(tick);
@@ -404,7 +405,9 @@ export default function MadisonSlides({ active, index }: { active: boolean; inde
             </div>
           </div>
           {prev && (
-            <div key={`p${prev.group ?? shown.prev}`} className={`${st.stage} ${st.out}`} aria-hidden="true">
+            // same key as when it was the current slide, so the leaving slide keeps its DOM (and its
+            // state, e.g. the enlarged chain) instead of remounting and jumping as it fades
+            <div key={`c${prev.group ?? shown.prev}`} className={`${st.stage} ${st.out}`} aria-hidden="true">
               {prev.el(prev.phase ?? 0)}
             </div>
           )}
