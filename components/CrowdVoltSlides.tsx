@@ -353,7 +353,7 @@ const mid = (x: number, y: number, w?: number, h?: number, ref = 558.5): CSS => 
 function App({ src, alt, x, y, size, o, inline, drop = 0 }: { src: string; alt: string; x?: number; y?: number; size: number; o: number; inline?: boolean; drop?: number }) {
   const style: CSS = inline
     ? { width: fk(size), height: fk(size), marginTop: fk(drop), ...d(o), "--float": `${3.4 + o * 0.17}s` }
-    : { ...mid(x!, y!, size, size), ...d(o), "--float": `${3.2 + o * 0.23}s` };
+    : { ...mid(x!, y!), width: fk(size), height: fk(size), ...d(o), "--float": `${3.2 + o * 0.23}s` }; // square: both sides on --k
   return (
     <span className={`${st.a} ${st.logo} ${st.app} ${inline ? st.appInline : ""}`} style={style}>
       <img src={`/casestudy/crowdvolt/${src}.webp`} alt={alt} draggable={false} />
