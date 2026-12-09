@@ -9,10 +9,10 @@
   --s: min((100vw - 80px) / 1840, (100dvh - 80px) / 870);
   --H: calc(100dvh - 80px); /* the stage's height: the window inside its 40px margin */
   /* 1 px of the 1728-wide Figma frames: --kw across the width (the progress bar, the cover); --k for
-     the centred compositions, also held to the room above the bar (980 frame px tall at most) */
+     the centred compositions' sizes and heights, also held to the room above the bar (980 frame
+     px tall at most); their positions across stay on --kw so they always reach the side margins */
   --kw: calc(var(--s) * 1840 / 1648);
   --k: min(var(--kw), (100dvh - 64px - 55 * var(--kw)) / 980);
-  --kx: calc((1840 * var(--s) - 1648 * var(--k)) / 2);
   --dir: 1;
   position: absolute;
   inset: 0;
@@ -132,7 +132,6 @@
 
 .wide {
   --k: var(--kw);
-  --kx: 0px;
 }
 
 .cover > * {

@@ -364,15 +364,16 @@ function FlowRow({ y, redSteps, o }: { y: number; redSteps?: boolean; o: number 
 
 /** shared by the Figma-revised slides: 1 px of the 1728 × 1117 frame (--k), centred on the window */
 const fk = (n: number) => `calc(${n} * var(--k))`;
-/** frame position for the Figma-revised slides. --k is the frame's px scaled to fit both the width
-    and the room above the progress bar, so a whole composition always shows; it centres
-    horizontally on the stage (--kx) and vertically in the space between the 40px top margin and
-    24px above the bar, with the frame's `ref` y (its centre, 558.5, unless a slide says otherwise)
-    on that centre */
+/** frame position for the Figma-revised slides. Across, positions use --kw (the frame's px over the
+    full width), so a composition always spreads out to the 40px side margins; down, positions and
+    every size use --k (the same, also held to the room above the progress bar), centred between
+    the 40px top margin and 24px above the bar with the frame's `ref` y (its centre, 558.5, unless a
+    slide says otherwise) on that centre — on a short window things get smaller, not narrower */
+const kw = (n: number) => `calc(${n} * var(--kw))`;
 const mid = (x: number, y: number, w?: number, h?: number, ref = 558.5): CSS => ({
-  left: `calc(var(--kx) + ${fk(x - 40)})`,
+  left: kw(x - 40),
   top: `calc((var(--H) - 55 * var(--kw) - 24px) / 2 + ${fk(y - ref)})`,
-  ...(w !== undefined ? { width: fk(w) } : {}),
+  ...(w !== undefined ? { width: kw(w) } : {}),
   ...(h !== undefined ? { height: fk(h) } : {}),
 });
 
