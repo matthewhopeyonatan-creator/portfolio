@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import styles from "./TicketmasterPhones.module.css";
 
 /**
@@ -31,12 +31,26 @@ type Screen =
   | "status-error";
 
 /** the "I understand…" checkbox under a choice (Figma's Checkbox darkmode: 20 box, Inter 14/20) */
-const Check = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-  <div className={`${styles.check} ${className}`} aria-hidden="true">
-    <span className={styles.checkBox} />
-    <p className={styles.checkText}>{children}</p>
-  </div>
-);
+function Check({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  const still = useContext(Still);
+  const [on, setOn] = useState(false);
+  return (
+    <div
+      className={`${styles.check} ${still ? styles.pickable : ""} ${className}`}
+      aria-hidden="true"
+      onClick={still ? own(() => setOn((v) => !v)) : undefined}
+    >
+      <span className={`${styles.checkBox} ${on ? styles.checkOn : ""}`}>
+        {on && (
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5.5 10.5l3 3 6-7" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
+      </span>
+      <p className={styles.checkText}>{children}</p>
+    </div>
+  );
+}
 
 // ── tickets ────────────────────────────────────────────────────────────────────────────────
 const NOTCHED =
@@ -104,8 +118,20 @@ const Radio = ({ on }: { on?: boolean }) => (
   </svg>
 );
 
-/** loop helper: runs `play` while the element is on screen, unless motion is reduced */
+/** the interview deck (/casestudy) shows the screens still, in their Figma state, and lets the
+    presenter click them instead: options pick, the custom batch steppers move tickets, the checkbox
+    ticks, Check status refreshes */
+const Still = createContext(false);
+/** a click inside a still screen stays there (it doesn't also step the deck) */
+const own = (fn: () => void) => (e: React.MouseEvent) => {
+  e.stopPropagation();
+  fn();
+};
+
+/** loop helper: runs `play` while the element is on screen, unless motion is reduced (or the
+    screen is still) */
 function useLoop(play: (at: (ms: number, fn: () => void) => void) => number, reset: () => void) {
+  const still = useContext(Still);
   const ref = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   useEffect(() => {
@@ -116,6 +142,7 @@ function useLoop(play: (at: (ms: number, fn: () => void) => void) => number, res
     return () => io.disconnect();
   }, []);
   useEffect(() => {
+    if (still) return;
     if (!inView || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       reset();
       return;
@@ -157,16 +184,18 @@ function Option({
   caption,
   on,
   tap,
+  onPick,
   children,
 }: {
   label: string;
   caption: string;
   on: boolean;
   tap?: number;
+  onPick?: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <div className={`${styles.option} ${on ? styles.optionOn : ""}`}>
+    <div className={`${styles.option} ${on ? styles.optionOn : ""} ${onPick ? styles.pickable : ""}`} onClick={onPick ? own(onPick) : undefined}>
       <div className={styles.optionHead}>
         <span className={styles.radioWrap}>
           <Radio on={on} />
@@ -202,8 +231,11 @@ const rowX = (count: number, i: number) => (324 - (count * 32.219 + (count - 1) 
 
 function Explore4() {
   // 0..3 = which option is picked; the Figma frame shows custom (3)
-  const [sel, setSel] = useState(3);
+  const still = useContext(Still);
+  // still (Figma 582:3502's right phone): nothing picked yet
+  const [sel, setSel] = useState(still ? -1 : 3);
   const [tap, setTap] = useState(0);
+  const pick = (k: number) => (still ? () => { setSel(k); setTap((t) => t + 1); } : undefined);
   const ref = useLoop(
     (at) => {
       const HOLD = 1700;
@@ -226,11 +258,11 @@ function Explore4() {
       </p>
       <p className={styles.ask}>How do you want to batch your tickets?</p>
       {BATCHED.map((o, k) => (
-        <Option key={o.label} label={o.label} caption={o.caption} on={sel === k} tap={sel === k ? tap : 0}>
+        <Option key={o.label} label={o.label} caption={o.caption} on={sel === k} tap={sel === k ? tap : 0} onPick={pick(k)}>
           <BatchedRow hues={o.hues} first={k === 0} />
         </Option>
       ))}
-      <Option label="Custom batching" caption="add batch" on={sel === 3} tap={sel === 3 ? tap : 0}>
+      <Option label="Custom batching" caption="add batch" on={sel === 3} tap={sel === 3 ? tap : 0} onPick={pick(3)}>
         <p className={styles.caption}>Sell your tickets the way you want to</p>
         <div className={styles.batches} style={{ height: "calc(68 * var(--pu))" }}>
           <p className={styles.batchLabel}>Batch 1</p>
@@ -251,8 +283,18 @@ function Explore4() {
 
 function Explore6({ check }: { check?: boolean }) {
   // how many of the six tickets are in batch 1 (the rest are in batch 2); Figma shows 5 / 1
+  const still = useContext(Still);
   const [n1, setN1] = useState(5);
   const [press, setPress] = useState<{ btn: "plus" | "minus"; k: number } | null>(null);
+  const [sel, setSel] = useState(3);
+  const [tap, setTap] = useState(0);
+  const pick = (k: number) => (still ? () => { setSel(k); setTap((t) => t + 1); } : undefined);
+  // batch 2's + takes a ticket from batch 1, − gives it back (batch 1 keeps at least one)
+  const stepBy = (btn: "plus" | "minus") =>
+    own(() => {
+      setPress((p) => ({ btn, k: (p?.k ?? 0) + 1 }));
+      setN1((n) => (btn === "plus" ? Math.max(1, n - 1) : Math.min(5, n + 1)));
+    });
   const ref = useLoop(
     (at) => {
       // + twice (5/1 → 4/2 → 3/3), hold, then − twice back to 5/1
@@ -285,12 +327,12 @@ function Explore6({ check }: { check?: boolean }) {
         transfer these batches when you sell your tickets.
       </p>
       <p className={styles.ask}>How do you want to batch your tickets?</p>
-      {BATCHED.map((o) => (
-        <Option key={o.label} label={o.label} caption={o.caption} on={false}>
+      {BATCHED.map((o, k) => (
+        <Option key={o.label} label={o.label} caption={o.caption} on={sel === k} tap={sel === k ? tap : 0} onPick={pick(k)}>
           <BatchedRow hues={o.hues} first={o.label === "1 batch"} />
         </Option>
       ))}
-      <Option label="Custom batching" caption="add batch" on>
+      <Option label="Custom batching" caption="add batch" on={sel === 3} tap={sel === 3 ? tap : 0} onPick={pick(3)}>
         <p className={styles.caption}>Sell your tickets the way you want to</p>
         <div className={styles.batches} style={{ height: "calc(136 * var(--pu))" }}>
           <p className={styles.batchLabel}>Batch 1</p>
@@ -302,12 +344,14 @@ function Explore6({ check }: { check?: boolean }) {
               <span
                 key={press && y === 68 && press.btn === "minus" ? `m${press.k}` : "m"}
                 className={`${styles.stepBtn} ${styles.minus} ${press && y === 68 && press.btn === "minus" ? styles.pressed : ""}`}
+                onClick={still && y === 68 ? stepBy("minus") : undefined}
               >
                 -
               </span>
               <span
                 key={press && y === 68 && press.btn === "plus" ? `p${press.k}` : "p"}
                 className={`${styles.stepBtn} ${styles.plus} ${press && y === 68 && press.btn === "plus" ? styles.pressed : ""}`}
+                onClick={still && y === 68 ? stepBy("plus") : undefined}
               >
                 +
               </span>
@@ -412,7 +456,9 @@ const V2_OPTIONS = [
 function FinalSell({ v2 }: { v2?: boolean }) {
   const options = v2 ? V2_OPTIONS : FINAL_OPTIONS;
   // nothing picked in the Figma frame (-1); the loop picks each in turn
-  const [sel, setSel] = useState(-1);
+  const still = useContext(Still);
+  // still: the second iteration's frame (582:6833) has "Sell x tickets as a group" picked
+  const [sel, setSel] = useState(still ? 2 : -1);
   const [tap, setTap] = useState(0);
   const ref = useLoop(
     (at) => {
@@ -453,7 +499,8 @@ function FinalSell({ v2 }: { v2?: boolean }) {
           <div
             key={o.label}
             data-demo={k}
-            className={`${styles.fOption} ${sel === k ? styles.fOn : ""}`}
+            className={`${styles.fOption} ${sel === k ? styles.fOn : ""} ${still ? styles.pickable : ""}`}
+            onClick={still ? own(() => { setSel(k); setTap((t) => t + 1); }) : undefined}
           >
             <div className={styles.optionHead}>
               <span className={styles.radioWrap}>
@@ -549,8 +596,14 @@ const Info = ({ orange }: { orange?: boolean }) => (
  * back one after another.
  */
 function StatusScreen({ tones, error }: { tones: Tone[]; error?: boolean }) {
+  const still = useContext(Still);
   const [tap, setTap] = useState(0);
   const [checking, setChecking] = useState(false);
+  const check = own(() => {
+    setTap((t) => t + 1);
+    setChecking(true);
+    window.setTimeout(() => setChecking(false), 900);
+  });
   const ref = useLoop(
     (at) => {
       at(2600, () => {
@@ -593,7 +646,7 @@ function StatusScreen({ tones, error }: { tones: Tone[]; error?: boolean }) {
           </div>
           <div className={styles.sStatusRow}>
             <p className={styles.sStatusLabel}>Transfer status</p>
-            <span className={styles.sCheck}>
+            <span className={`${styles.sCheck} ${still ? styles.pickable : ""}`} onClick={still ? check : undefined}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img key={tap} className={tap ? styles.sSpin : ""} src={`${S}/swap.svg`} alt="" width={22} height={22} />
               Check status
@@ -688,8 +741,9 @@ const SCREENS: Record<Screen, { el: () => React.ReactElement; label: string }> =
   },
 };
 
-export default function TicketmasterPhones({ screens }: { screens: Screen[] }) {
+export default function TicketmasterPhones({ screens, still = false }: { screens: Screen[]; still?: boolean }) {
   return (
+    <Still.Provider value={still}>
     <div className={styles.frame}>
       {screens.map((s) => {
         const { el: El, label } = SCREENS[s];
@@ -702,5 +756,6 @@ export default function TicketmasterPhones({ screens }: { screens: Screen[] }) {
         );
       })}
     </div>
+    </Still.Provider>
   );
 }

@@ -1010,6 +1010,21 @@
   height: calc(822 * var(--pu));
 }
 
+.pickable {
+  cursor: pointer;
+}
+
+.checkOn {
+  border-color: #385cff;
+  background: #385cff;
+}
+
+.checkBox svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .fCheck {
   position: absolute;
   top: calc(489 * var(--pu));

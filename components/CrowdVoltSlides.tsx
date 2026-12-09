@@ -8,7 +8,7 @@ import st from "./CrowdVoltSlides.module.css";
 /**
  * The CrowdVolt case study for /casestudy, built from the portfolio deck (Figma Slides
  * r3rMWYUcp2aXOS6PhlEjSD, slides 4–21) as real elements — type, boxes, lines, the logo cluster, the
- * sketch photos and the CrowdVolt phone screens (TicketmasterPhones, already rebuilt in code).
+ * the CrowdVolt phone screens (TicketmasterPhones, already rebuilt in code).
  *
  * Every slide is laid out in the deck's own coordinates (1920 × 1080, content from x/y 40) on a
  * stage that keeps a fixed 40px margin to the window and scales everything inside by --s
@@ -30,9 +30,12 @@ const fk = (n: number) => `calc(${n} * var(--k))`;
     the 40px top margin and 24px above the bar with the frame's `ref` y (its centre, 558.5, unless a
     slide says otherwise) on that centre — on a short window things get smaller, not narrower */
 const kw = (n: number) => `calc(${n} * var(--kw))`;
-const mid = (x: number, y: number, w?: number, h?: number, ref = 558.5): CSS => ({
+const mid = (x: number, y: number, w?: number, h?: number, ref?: number): CSS => ({
   left: kw(x - 40),
-  top: `calc((var(--H) - 55 * var(--kw) - 24px) / 2 + ${fk(y - ref)})`,
+  top:
+    ref !== undefined
+      ? `calc((var(--H) - 55 * var(--kw) - 24px) / 2 + ${fk(y - ref)})`
+      : `calc((var(--H) - 55 * var(--kw) - 24px) / 2 + (${y} - var(--ref, 558.5)) * var(--k))`,
   ...(w !== undefined ? { width: kw(w) } : {}),
   ...(h !== undefined ? { height: fk(h) } : {}),
 });
@@ -52,7 +55,7 @@ function App({ src, alt, x, y, size, o, inline, drop = 0 }: { src: string; alt: 
 /** Figma 580:3142 — "CrowdVolt is a secondary ticket marketplace", the other ticket apps around it */
 function MarketSlide() {
   return (
-    <div className={st.cover}>
+    <div className={st.cover} style={{ "--ref": 547 } as CSS}>
       <p className={`${st.a} ${st.statement}`} style={{ ...mid(160, 346, 1408), ...d(0) }}>
         CROWDVOLT IS A<br />
         <span className={st.it}>SECONDARY</span>
@@ -130,7 +133,7 @@ function ChoresSlide({ phase }: { phase: number }) {
   return (
     <div className={st.cover}>
       {out && (
-        <p className={`${st.centreLine} ${st.reveal}`} style={mid(40, 476, 1648, undefined, 537)}>
+        <p className={`${st.centreLine} ${st.reveal}`} style={mid(40, 476, 1648, undefined, 525)}>
           JUST SEND US THE TICKETS!
         </p>
       )}
@@ -249,62 +252,32 @@ function NeedsSlide({ phase }: { phase: number }) {
         </NBox>
       </Split>
       <Split side={1} out={out} lag={lagFor(1248)}>
-        <NPath x={1033} y={486} w={431} h={179.5} path="M0 179.5H431V0M423 9.5L431 0L439 9.5" red o={11} />
+        {/* 439 wide so the arrowhead (which pokes 8 past the line) sits inside the wipe's clip */}
+        <NPath x={1033} y={486} w={439} h={179.5} path="M0 179.5H431V0M423 9.5L431 0L439 9.5" red o={11} />
       </Split>
     </div>
   );
 }
 
 /**
- * Figma 582:3459 → 582:3482, one group over two steps. Operations, Design and Engineering branch from
- * one point, two sketch photos below; the next step lifts the diagram up and to the left, the lower
- * photo slides away, and the other photo grows into the big one.
+ * Figma 582:3459 — Operations, Design and Engineering branching from one point. One slide: without
+ * the sketch photos there's nothing for 582:3482's step (the lift and the photo growing) to show.
  */
-const GROW = 415 / 738; // the small photo's width over the big one's
-function SketchSlide({ phase }: { phase: number }) {
-  const big = phase > 0;
+function SketchSlide() {
   const label = (t: string, x: number, y: number, o: number) => (
     <p className={`${st.a} ${st.branch}`} style={{ ...mid(x, y), ...d(o) }}>
       {t}
     </p>
   );
   return (
-    <div className={st.cover}>
-      <div className={st.lift} data-on={big}>
+    <div className={st.cover} style={{ "--ref": 586 } as CSS}>
+      <div className={st.lift}>
         <svg className={st.wipe} style={{ ...mid(566, 395, 627, 350), ...d(0) }} viewBox="0 0 627 350" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 0L339.5 97.5L627 54.5M339.5 97.5L74 350" strokeWidth={1} vectorEffect="non-scaling-stroke" className={st.branchLine} />
         </svg>
         {label("Operations", 316, 347, 1)}
         {label("Design", 1253, 420, 2)}
         {label("Engineering", 420, 776, 3)}
-      </div>
-      <Split side={-1} out={big}>
-        <img
-          className={`${st.a} ${st.photo} ${st.sketch}`}
-          style={{ ...mid(773, 800, 415, 236), ...d(4) }}
-          src="/casestudy/crowdvolt/sketch-1.webp"
-          alt="Paper sketches of the manual transfer flow"
-          draggable={false}
-        />
-      </Split>
-      {/* laid out at its big size; until the next step it's scaled down onto the small spot */}
-      <div className={st.a} style={{ ...mid(845, 451, 738, 453), ...d(5) }}>
-        <img
-          className={`${st.photo} ${st.grow}`}
-          data-on={big}
-          style={
-            {
-              "--dx": kw(1201 + 207.5 - (845 + 369)),
-              "--dy": fk(627 + 118 - (451 + 226.5)),
-              "--g": GROW,
-              "--clip": fk((453 - 236 / GROW) / 2),
-              "--round": fk(24 / GROW),
-            } as CSS
-          }
-          src="/casestudy/crowdvolt/sketch-2.webp"
-          alt="Paper sketches of the batching screens"
-          draggable={false}
-        />
       </div>
     </div>
   );
@@ -315,7 +288,7 @@ function SketchSlide({ phase }: { phase: number }) {
 function NPhone({ screen, x, y, scale = 1, o }: { screen: Screens[number]; x: number; y: number; scale?: number; o: number }) {
   return (
     <div className={`${st.a} ${st.phones} ${st.nPhone}`} style={{ ...mid(x, y), ...d(o), "--pu": `calc(${scale} * var(--k))` } as CSS}>
-      <TicketmasterPhones screens={[screen]} />
+      <TicketmasterPhones screens={[screen]} still />
     </div>
   );
 }
@@ -382,7 +355,7 @@ const USERS: [string, number, number][] = [
 ];
 function OptimalSlide() {
   return (
-    <div className={st.cover}>
+    <div className={st.cover} style={{ "--ref": 519 } as CSS}>
       <p className={`${st.a} ${st.statement}`} style={{ ...mid(160, 146, 1408), ...d(0) }}>
         THE OPTIMAL USER
         <br />
@@ -400,7 +373,7 @@ function OptimalSlide() {
 /** Figma 582:6290 — the second iteration: how to sell (with its checkbox) and ticket delivery, ringed */
 function Iter2Slide() {
   return (
-    <div className={st.cover}>
+    <div className={st.cover} style={{ "--ref": 570 } as CSS}>
       <NPhone screen="sell-v2-check" x={424} y={158} o={0} />
       <NPhone screen="final-delivery" x={901} y={158} o={2} />
       <Ring x={413} y={446} w={426} h={406} ax={424} o={8} />
@@ -457,19 +430,21 @@ function NeedsTwoSlide() {
 /** Figma 582:7528 — the feedback center telling the seller what went wrong */
 function ErrorSlide() {
   return (
-    <div className={st.cover}>
+    <div className={st.cover} style={{ "--ref": 541 } as CSS}>
       <NPhone screen="status-error" x={663} y={104} o={0} />
     </div>
   );
 }
 
-/** a big centred statement that moves up (`lift` frame px) on the next step, a line coming in under it:
-    582:7658 → 582:7795 and 582:7808 → 582:7823 */
-function LiftSlide({ phase, y, lift, title, sub }: { phase: number; y: number; lift: number; title: React.ReactNode; sub: React.ReactNode }) {
+/** a big centred statement that moves up on the next step, a line coming in under it:
+    582:7658 → 582:7795 and 582:7808 → 582:7823. Each step's composition is centred in the room
+    above the bar: the title alone first (Figma y `y0`, its centre `c0`), then the title and the
+    line together (`y1`, `c1`) — the title slides between the two */
+function LiftSlide({ phase, y0, c0, y1, c1, title, sub }: { phase: number; y0: number; c0: number; y1: number; c1: number; title: React.ReactNode; sub: React.ReactNode }) {
   return (
-    <div className={st.cover}>
-      <div className={st.tmTitle} data-phase={phase} style={{ "--lift": fk(-lift) } as CSS}>
-        <p className={`${st.a} ${st.statement}`} style={{ ...mid(160, y, 1408), ...d(0) }}>
+    <div className={st.cover} style={{ "--ref": c1 } as CSS}>
+      <div className={st.liftTitle} data-phase={phase} style={{ "--from": fk(y0 - c0 - (y1 - c1)) } as CSS}>
+        <p className={`${st.a} ${st.statement}`} style={{ ...mid(160, y1, 1408), ...d(0) }}>
           {title}
         </p>
       </div>
@@ -491,7 +466,7 @@ const LEARNED: [number, number, string][] = [
 const CIRCLES = [39, 631.74, 1232.09];
 function LearnedSlide() {
   return (
-    <div className={st.cover}>
+    <div className={st.cover} style={{ "--ref": 505 } as CSS}>
       {LEARNED.map(([x, y, t], i) => (
         <Fragment key={i}>
           <span className={`${st.a} ${st.numRing}`} style={{ ...mid(CIRCLES[i], 361.9), width: fk(68.5), height: fk(68.5), ...d(i * 2) } as CSS}>
@@ -596,8 +571,7 @@ export const SLIDES: Slide[] = [
   })),
   { label: "The needs", step: 2, group: "needs", phase: 0, el: (p) => <NeedsSlide phase={p.phase} /> },
   { label: "The needs", step: 2, group: "needs", phase: 1, el: (p) => <NeedsSlide phase={p.phase} /> },
-  { label: "Get to designing", step: 3, group: "sketch", phase: 0, el: (p) => <SketchSlide phase={p.phase} /> },
-  { label: "Get to designing", step: 3, group: "sketch", phase: 1, el: (p) => <SketchSlide phase={p.phase} /> },
+  { label: "Get to designing", step: 3, el: () => <SketchSlide /> },
   ...[0, 1, 2].map((phase): Slide => ({ label: "Iteration 1", step: 3, group: "iter1", phase, el: (p) => <Iter1Slide phase={p.phase} /> })),
   { label: "The optimal user", step: 3, el: () => <OptimalSlide /> },
   { label: "Iteration 2", step: 3, el: () => <Iter2Slide /> },
@@ -609,14 +583,14 @@ export const SLIDES: Slide[] = [
     step: 4,
     group: "figma",
     phase,
-    el: (p) => <LiftSlide phase={p.phase} y={394} lift={91} title={<>DESIGNED IN FIGMA,<br />LAUNCHED IN CODE</>} sub={<>Building the front-end code enabled this new feature<br />to launch within the day of hand-off</>} />,
+    el: (p) => <LiftSlide phase={p.phase} y0={394} c0={522} y1={303} c1={502} title={<>DESIGNED IN FIGMA,<br />LAUNCHED IN CODE</>} sub={<>Building the front-end code enabled this new feature<br />to launch within the day of hand-off</>} />,
   })),
   ...[0, 1].map((phase): Slide => ({
     label: "We watched",
     step: 4,
     group: "watched",
     phase,
-    el: (p) => <LiftSlide phase={p.phase} y={431} lift={128} title={<>WE WATCHED,<br />AND ANALYZED</>} sub={<>Post launch analysis on PostHog and communication with the operations teams.<br />Help center complaints regarding this flow reduced by 50%</>} />,
+    el: (p) => <LiftSlide phase={p.phase} y0={431} c0={559} y1={303} c1={502} title={<>WE WATCHED,<br />AND ANALYZED</>} sub={<>Post launch analysis on PostHog and communication with the operations teams.<br />Help center complaints regarding this flow reduced by 50%</>} />,
   })),
   { label: "What I learned", step: 5, el: () => <LearnedSlide /> },
 ];

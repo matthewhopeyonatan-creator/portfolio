@@ -339,7 +339,22 @@
 }
 
 .tmTitle[data-phase="1"] {
-  transform: translateY(var(--lift, calc(-75 * var(--k))));
+  transform: translateY(calc(-75 * var(--k)));
+}
+
+.liftTitle {
+  position: absolute;
+  inset: 0;
+  transition: transform 900ms var(--ease-in-out);
+}
+
+.liftTitle > * {
+  position: absolute;
+  margin: 0;
+}
+
+.liftTitle[data-phase="0"] {
+  transform: translateY(var(--from));
 }
 
 /* a line centred across the frame's margins */
@@ -350,7 +365,7 @@
 
 .subline {
   font-size: calc(32 * var(--k));
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
   color: #fff;
 }
@@ -415,7 +430,7 @@
   animation: aIn 900ms var(--ease-intro) 350ms both;
 }
 
-/* ---------- the needs (582:3397 → 582:3428) and the sketches (582:3459 → 582:3482) ---------- */
+/* ---------- the needs (582:3397 → 582:3428) and the branches (582:3459) ---------- */
 
 .nBox {
   display: flex;
@@ -467,40 +482,22 @@
 .lift {
   position: absolute;
   inset: 0;
-  transition: transform 900ms var(--ease-in-out);
 }
 
-.lift[data-on="true"] {
-  transform: translate(calc(-204 * var(--kw)), calc(-223 * var(--k)));
-}
-
-.sketch {
-  border-radius: calc(24 * var(--k));
-}
-
-/* the photo that grows: at its big size, scaled down onto the small spot and its top and bottom
-   clipped to the small one's shape until the next step */
-.grow {
-  width: 100%;
-  height: 100%;
-  border-radius: calc(24 * var(--k));
-  transform: translate(var(--dx), var(--dy)) scale(var(--g));
-  clip-path: inset(var(--clip) 0 round var(--round));
-  transition:
-    transform 1000ms var(--ease-in-out),
-    clip-path 1000ms var(--ease-in-out);
-}
-
-.grow[data-on="true"] {
-  transform: none;
-  clip-path: inset(0 0 round calc(24 * var(--k)));
-}
 
 /* ---------- iteration 1 → the end (582:3502 … 582:7836) ---------- */
 
 /* a single phone at Figma's size: the screen without the case study's frame */
 .nPhone {
   line-height: 0;
+}
+
+/* the slides' line style (.stage svg: no fill, a currentColor stroke) mustn't reach the screens'
+   own drawings — it outlined every ticket in white */
+.stage .nPhone svg {
+  overflow: hidden;
+  fill: initial;
+  stroke: initial;
 }
 
 .ring {
@@ -562,14 +559,8 @@
   color: #fff;
   font-family: var(--font-cv), "Space Grotesk", sans-serif;
   letter-spacing: calc(-0.314 * var(--pu));
-  animation: sheetUp 900ms var(--ease-drawer) 1100ms both;
 }
 
-@keyframes sheetUp {
-  from {
-    transform: translateY(102%);
-  }
-}
 
 .sheetGrab {
   width: calc(41.4 * var(--pu));
@@ -765,9 +756,8 @@
   .soLine,
   .chore,
   .split,
-  .lift,
-  .grow,
-  .dim {
+  .dim,
+  .liftTitle {
     transition-duration: 0s;
   }
 
@@ -778,7 +768,6 @@
   .reveal,
   .revealStatement,
   .ring,
-  .sheet,
   .peek {
     animation: fade 300ms ease both;
   }
