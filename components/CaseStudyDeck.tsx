@@ -157,7 +157,7 @@ export default function CaseStudyDeck() {
           aria-roledescription="slide deck"
           aria-label={`CrowdVolt case study, slide ${index + 1} of ${COUNT}`}
         >
-          {view === "crowdvolt" && <CrowdVoltSlides index={index} />}
+          {view === "crowdvolt" && <CrowdVoltSlides index={index} onNav={step} />}
         </div>
       </section>
     </main>

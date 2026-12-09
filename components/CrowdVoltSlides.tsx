@@ -362,6 +362,113 @@ function FlowRow({ y, redSteps, o }: { y: number; redSteps?: boolean; o: number 
   return <>{out}</>;
 }
 
+/** shared by the Figma-revised slides: 1 px of the 1728 × 1117 frame (--k), centred on the window */
+const fk = (n: number) => `calc(${n} * var(--k))`;
+/** frame position with the frame's vertical centre (558.5) on the stage's */
+const mid = (x: number, y: number, w?: number, h?: number): CSS => ({
+  left: fk(x - 40),
+  top: `calc(var(--H) / 2 + ${fk(y - 558.5)})`,
+  ...(w !== undefined ? { width: fk(w) } : {}),
+  ...(h !== undefined ? { height: fk(h) } : {}),
+});
+
+/** an app icon from the deck (rounded square, Figma's 31.245 corner) */
+function App({ src, alt, x, y, size, o, inline, drop = 0 }: { src: string; alt: string; x?: number; y?: number; size: number; o: number; inline?: boolean; drop?: number }) {
+  const style: CSS = inline
+    ? { width: fk(size), height: fk(size), marginTop: fk(drop), ...d(o), "--float": `${3.4 + o * 0.17}s` }
+    : { ...mid(x!, y!, size, size), ...d(o), "--float": `${3.2 + o * 0.23}s` };
+  return (
+    <span className={`${st.a} ${st.logo} ${st.app} ${inline ? st.appInline : ""}`} style={style}>
+      <img src={`/casestudy/crowdvolt/${src}.webp`} alt={alt} draggable={false} />
+    </span>
+  );
+}
+
+/** Figma 580:3142 — "CrowdVolt is a secondary ticket marketplace", the other ticket apps around it */
+function MarketSlide() {
+  return (
+    <div className={st.cover}>
+      <p className={`${st.a} ${st.statement}`} style={{ ...mid(160, 346, 1408), ...d(0) }}>
+        CROWDVOLT IS A<br />
+        <span className={st.it}>SECONDARY</span>
+        <App src="app-crowdvolt" alt="CrowdVolt" size={107} o={3} inline drop={10} />
+        TICKET
+        <br />
+        MARKETPLACE
+      </p>
+      <App src="app-axs" alt="AXS" x={298} y={300} size={115} o={4} />
+      <App src="app-2" alt="Ticketing app" x={1248} y={288} size={115} o={5} />
+      <App src="app-seatgeek" alt="SeatGeek" x={1452} y={538} size={116} o={6} />
+      <App src="app-ticketmaster" alt="Ticketmaster" x={272} y={671} size={117} o={7} />
+      <App src="app-5" alt="Ticketing app" x={1081} y={689} size={116} o={8} />
+    </div>
+  );
+}
+
+/** Figma 581:3197 → 581:3214 — "Ticketmaster complicates this", centred; on the next step it moves up
+    (226 frame px) and the auto / manual transfer diagram draws in under it */
+function TicketmasterSlide({ phase }: { phase: number }) {
+  const box = (label: string, x: number, y: number, o: number, red?: boolean) => (
+    <span className={`${st.a} ${st.tmBox} ${red ? st.redBox : ""}`} style={{ ...mid(x, y), ...d(o) }}>
+      {label}
+    </span>
+  );
+  const line = (x: number, y: number, w: number, o: number, red?: boolean) => (
+    <svg className={`${st.wipe} ${red ? st.redLine : ""}`} style={{ ...mid(x, y - 0.854, w, 1.708), ...d(o) }} viewBox={`0 0 ${w} 1.708`} preserveAspectRatio="none" aria-hidden="true">
+      <path d={`M0 0.854H${w}`} strokeWidth={1.708} />
+    </svg>
+  );
+  const arrow = (x: number, y: number, w: number, o: number) => (
+    <svg className={st.wipe} style={{ ...mid(x, y - 6.289, w + 0.854, 12.577), ...d(o) }} viewBox={`0 0 ${w + 0.854} 12.577`} aria-hidden="true">
+      <path
+        className={st.solid}
+        d={`M0 6.289V7.143H${w}V5.435H0V6.289ZM${w + 0.604} 6.892C${w + 0.938} 6.559 ${w + 0.938} 6.018 ${w + 0.604} 5.685L${w - 4.83} 0.25C${w - 5.164} -0.083 ${w - 5.705} -0.083 ${w - 6.038} 0.25C${w - 6.372} 0.584 ${w - 6.372} 1.124 ${w - 6.038} 1.458L${w - 1.207} 6.289L${w - 6.038} 11.119C${w - 6.372} 11.453 ${w - 6.372} 11.994 ${w - 6.038} 12.327C${w - 5.705} 12.661 ${w - 5.164} 12.661 ${w - 4.83} 12.327L${w + 0.604} 6.892Z`}
+      />
+    </svg>
+  );
+  const R = 402.51;
+  const M = 758.8;
+  return (
+    <div className={st.cover}>
+      <div className={st.tmTitle} data-phase={phase}>
+        <p className={`${st.a} ${st.statement}`} style={{ ...mid(160, 431, 1408), ...d(0) }}>
+          TICKETMASTER
+          <br />
+          COMPLICATES
+          <App src="app-ticketmaster" alt="Ticketmaster" size={117} o={3} inline drop={11} />
+          THIS
+        </p>
+      </div>
+      {phase === 1 && (
+        <>
+          <span className={`${st.a} ${st.tmLabel}`} style={{ ...mid(78, 640.96), ...d(8) }}>
+            AUTO TRANSFER
+          </span>
+          {box("Seller’s Wallet", R, 629, 9)}
+          {line(614.29, 658.89, 235.694, 10)}
+          <span className={`${st.a} ${st.tmNote}`} style={{ ...mid(863.65, 645.23), ...d(11) }}>
+            (never leaving the CrowdVolt app)
+          </span>
+          {arrow(1188.15, 658.89, 246.795, 12)}
+          {box("Buyer’s Wallet", 1434.95, 629, 13)}
+          <span className={`${st.a} ${st.tmLabel}`} style={{ ...mid(78, 782.71), ...d(14) }}>
+            MANUAL TRANSFER
+          </span>
+          {box("Seller’s Wallet", R, M, 15)}
+          {line(R + 211.78, M + 29.89, 53.8, 16)}
+          {box("Open Ticketmaster", R + 265.58, M, 17, true)}
+          {line(R + 540.56, M + 29.89, 53.8, 18, true)}
+          {box("Find Ticket", R + 594.36, M, 19, true)}
+          {line(R + 769.42, M + 29.89, 53.8, 20, true)}
+          {box("Input Info", R + 823.22, M, 21, true)}
+          {arrow(R + 980.35, M + 29.89, 53.8, 22)}
+          {box("Buyer’s Wallet", R + 1034.15, M, 23)}
+        </>
+      )}
+    </div>
+  );
+}
+
 /**
  * The cover — Figma 580:3134 (portfolio file, 1728 × 1117 frame; --k = 1 frame px, its 40px
  * margins on the stage's). The three title lines rise out of their baselines; the left ticket stub
@@ -422,96 +529,26 @@ function CoverSlide() {
 }
 
 // ── the slides ──────────────────────────────────────────────────────────────────────
-export type Slide = { label: string; section?: string; el: () => React.ReactElement };
+/** `step` = which of the six progress-bar steps the slide belongs to (STEPS); slides sharing a
+    `group` stay mounted from one to the next and get their `phase`, so one can move into the next */
+export type Slide = {
+  label: string;
+  step?: number;
+  group?: string;
+  phase?: number;
+  el: (p: { phase: number }) => React.ReactElement;
+};
+
+export const STEPS = ["understanding", "the problem", "the needs", "get to designing!", "making sure it works", "what i learned"];
 
 export const SLIDES: Slide[] = [
   { label: "Title", el: () => <CoverSlide /> },
-  {
-    label: "Context",
-    section: "CONTEXT",
-    el: () => (
-      <>
-        <Kicker>CONTEXT</Kicker>
-        <Text x={40} y={111} w={810} size={36} o={1}>
-          CrowdVolt is a bid–ask marketplace for electronic music, where fans buy and sell tickets directly
-          between their <Red>external ticket wallets.</Red>
-        </Text>
-        <div className={st.logos} style={at(203, 373, 483, 486)}>
-          {[
-            { src: "logo-4", alt: "AXS", x: 206, y: 373, w: 158 },
-            { src: "logo-2", alt: "Ticketing app", x: 528, y: 435, w: 158 },
-            { src: "logo-crowdvolt", alt: "CrowdVolt", x: 307, y: 484, w: 260 },
-            { src: "logo-3", alt: "Ticketmaster", x: 203, y: 700, w: 160 },
-            { src: "logo-5", alt: "Ticketing app", x: 528, y: 701, w: 158 },
-          ].map((l, i) => (
-            <span
-              key={l.src}
-              className={`${st.a} ${st.logo}`}
-              style={{
-                left: s(l.x - 203),
-                top: s(l.y - 373),
-                width: s(l.w),
-                height: s(l.w),
-                ...d(2 + i),
-                "--float": `${3.2 + i * 0.35}s`,
-              } as CSS}
-            >
-              <img src={`/casestudy/crowdvolt/${l.src}.webp`} alt={l.alt} draggable={false} />
-            </span>
-          ))}
-        </div>
-        <Kicker x={960} o={3}>
-          SUMMARY
-        </Kicker>
-        <Text x={960} y={111} w={848} size={36} o={4}>
-          CrowdVolt does not hold its own ticket inventory. When primary sellers like <Red>Ticketmaster</Red>{" "}
-          require a manual transfer, sellers would need to exit the app and work a complicated system.
-        </Text>
-        <Text x={960} y={373} w={848} size={36} o={5}>
-          I intercept to create a manual ticket transfer flow that prioritizes{" "}
-          <Red>efficiency, ease of use, and trust.</Red>
-        </Text>
-      </>
-    ),
-  },
+  { label: "Understanding", step: 0, el: () => <MarketSlide /> },
+  { label: "Understanding", step: 0, group: "tm", phase: 0, el: (p) => <TicketmasterSlide phase={p.phase} /> },
+  { label: "Understanding", step: 0, group: "tm", phase: 1, el: (p) => <TicketmasterSlide phase={p.phase} /> },
   {
     label: "The problem",
-    section: "CONTEXT",
-    el: () => (
-      <>
-        <Kicker>THE PROBLEM</Kicker>
-        <Title w={1730}>
-          AUTO-TRANSFER
-          <br />
-          IS THE GOLD STANDARD
-        </Title>
-        <Text x={40} y={374} w={1730} lh={1} o={2}>
-          (that doesn’t always happen)
-        </Text>
-        <Text x={40} y={646} w={340} size={32} weight={500} o={3}>
-          AUTO TRANSFER
-        </Text>
-        <Box x={420} y={632} w={248} o={4}>
-          Seller’s Wallet
-        </Box>
-        <Line x={668} y={667} w={276} o={5} />
-        <Text x={960} y={651} w={360} size={24} italic nowrap o={6}>
-          (never leaving the CrowdVolt app)
-        </Text>
-        <Line x={1340} y={667} w={289} o={7} arrow />
-        <Box x={1629} y={632} w={251} o={8}>
-          Buyer’s Wallet
-        </Box>
-        <Text x={40} y={812} w={340} size={32} weight={500} o={9}>
-          MANUAL TRANSFER
-        </Text>
-        <FlowRow y={784} redSteps o={10} />
-      </>
-    ),
-  },
-  {
-    label: "The problem",
-    section: "CONTEXT",
+    step: 1,
     el: () => (
       <>
         <Kicker>THE PROBLEM</Kicker>
@@ -537,7 +574,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "A shift",
-    section: "CONTEXT",
+    step: 1,
     el: () => (
       <>
         <Kicker>A SHIFT</Kicker>
@@ -572,7 +609,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "Goals",
-    section: "CONTEXT",
+    step: 2,
     el: () => (
       <>
         <Kicker>GOALS</Kicker>
@@ -614,7 +651,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "Understanding the problem",
-    section: "DESIGN",
+    step: 3,
     el: () => (
       <>
         <Kicker>UNDERSTANDING THE PROBLEM</Kicker>
@@ -638,7 +675,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "Iteration 1",
-    section: "DESIGN",
+    step: 3,
     el: () => (
       <>
         <Kicker>ITERATION 1</Kicker>
@@ -660,7 +697,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "Iteration 1",
-    section: "DESIGN",
+    step: 3,
     el: () => (
       <>
         <Kicker>ITERATION 1</Kicker>
@@ -677,7 +714,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "Iteration 2",
-    section: "DESIGN",
+    step: 3,
     el: () => (
       <>
         <Kicker>ITERATION 2</Kicker>
@@ -698,7 +735,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "Iteration 3",
-    section: "DESIGN",
+    step: 3,
     el: () => (
       <>
         <Kicker>ITERATION 3</Kicker>
@@ -731,7 +768,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "Iteration 3",
-    section: "DESIGN",
+    step: 3,
     el: () => (
       <>
         <Kicker>ITERATION 3</Kicker>
@@ -751,7 +788,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "Iteration 3",
-    section: "DESIGN",
+    step: 3,
     el: () => (
       <>
         <Kicker>ITERATION 3</Kicker>
@@ -782,7 +819,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "Iteration 4",
-    section: "DESIGN",
+    step: 3,
     el: () => (
       <>
         <Kicker>ITERATION 4</Kicker>
@@ -803,7 +840,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "Final designs",
-    section: "DESIGN",
+    step: 3,
     el: () => (
       <>
         <Kicker>FINAL DESIGNS</Kicker>
@@ -824,7 +861,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "Post-launch care",
-    section: "DESIGN",
+    step: 4,
     el: () => (
       <>
         <Kicker>POST-LAUNCH CARE</Kicker>
@@ -842,7 +879,7 @@ export const SLIDES: Slide[] = [
   },
   {
     label: "What I learned",
-    section: "REFLECTION",
+    step: 5,
     el: () => (
       <>
         <Kicker>WHAT I LEARNED</Kicker>
@@ -887,14 +924,24 @@ export const SLIDES: Slide[] = [
  * Shows slide `index`, keeping the previous one on screen just long enough to fade out under it.
  * The footer (section · MATTHEW HOPE · CROWDVOLT · 2026) stays put and only swaps its label.
  */
-export default function CrowdVoltSlides({ index }: { index: number }) {
+/**
+ * Shows slide `index`, keeping the previous one on screen just long enough to fade out under it.
+ * Slides of one `group` stay mounted and only change `phase`. The progress bar along the bottom
+ * (Figma 580:3168) fills to the current step of six and names it; its chevrons step the deck.
+ */
+export default function CrowdVoltSlides({ index, onNav }: { index: number; onNav: (d: number) => void }) {
   const [shown, setShown] = useState<{ cur: number; prev: number | null; dir: number }>({
     cur: index,
     prev: null,
     dir: 1,
   });
   useEffect(() => {
-    setShown((v) => (v.cur === index ? v : { cur: index, prev: v.cur, dir: index > v.cur ? 1 : -1 }));
+    setShown((v) => {
+      if (v.cur === index) return v;
+      const g = SLIDES[index].group;
+      const same = g !== undefined && g === SLIDES[v.cur].group;
+      return { cur: index, prev: same ? null : v.cur, dir: index > v.cur ? 1 : -1 };
+    });
   }, [index]);
   useEffect(() => {
     if (shown.prev === null) return;
@@ -902,28 +949,46 @@ export default function CrowdVoltSlides({ index }: { index: number }) {
     return () => window.clearTimeout(t);
   }, [shown.prev, shown.cur]);
 
-  const section = SLIDES[shown.cur].section;
-  const El = SLIDES[shown.cur].el;
-  const Prev = shown.prev !== null ? SLIDES[shown.prev].el : null;
+  const cur = SLIDES[shown.cur];
+  const prev = shown.prev !== null ? SLIDES[shown.prev] : null;
+  const keyOf = (i: number) => SLIDES[i].group ?? `s${i}`;
+  const step = cur.step;
+  const nav = (d: number) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onNav(d);
+  };
 
   return (
     <div className={st.root} style={{ "--dir": shown.dir } as CSS}>
-      {Prev && (
-        <div key={`p${shown.prev}`} className={`${st.stage} ${st.out}`} aria-hidden="true">
-          <Prev />
+      {prev && shown.prev !== null && (
+        <div key={`p${keyOf(shown.prev)}`} className={`${st.stage} ${st.out}`} aria-hidden="true">
+          {prev.el({ phase: prev.phase ?? 0 })}
         </div>
       )}
-      <div key={`c${shown.cur}`} className={`${st.stage} ${st.in}`}>
-        <El />
+      <div key={`c${keyOf(shown.cur)}`} className={`${st.stage} ${st.in}`}>
+        {cur.el({ phase: cur.phase ?? 0 })}
       </div>
-      <footer className={st.footer} data-on={!!section}>
-        <span key={section} className={st.footLabel}>
-          {section}
-        </span>
-        <span>MATTHEW HOPE</span>
-        <span>CROWDVOLT</span>
-        <span>2026</span>
-      </footer>
+      <div className={st.progress} data-on={step !== undefined}>
+        <button type="button" className={`${st.chev} ${st.chevLeft}`} onClick={nav(-1)} aria-label="Previous slide">
+          <img src="/casestudy/crowdvolt/chevron.svg" alt="" />
+        </button>
+        <div
+          className={st.bar}
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={(step ?? 0) + 1}
+          aria-valuetext={STEPS[step ?? 0]}
+        >
+          <span className={st.fill} style={{ transform: `scaleX(${((step ?? 0) + 1) / STEPS.length})` }} />
+          <span key={step} className={st.barLabel}>
+            {STEPS[step ?? 0]}
+          </span>
+        </div>
+        <button type="button" className={`${st.chev} ${st.chevRight}`} onClick={nav(1)} aria-label="Next slide">
+          <img src="/casestudy/crowdvolt/chevron.svg" alt="" />
+        </button>
+      </div>
     </div>
   );
 }

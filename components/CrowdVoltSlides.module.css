@@ -8,6 +8,7 @@
      the deck's shape shrinks it (and then it centres) */
   --s: min((100vw - 80px) / 1840, (100dvh - 80px) / 870);
   --H: calc(100dvh - 80px); /* the stage's height: the window inside its 40px margin */
+  --k: calc(var(--s) * 1840 / 1648); /* 1 px of the 1728-wide Figma frames */
   --dir: 1;
   position: absolute;
   inset: 0;
@@ -121,7 +122,6 @@
 
 /* the cover (Figma 580:3134): its own unit, 1 px of the 1728-wide frame, margins on the stage's */
 .cover {
-  --k: calc(var(--s) * 1840 / 1648);
   position: absolute;
   inset: 0;
 }
@@ -255,10 +255,6 @@
   -webkit-user-drag: none;
 }
 
-.logos > .logo {
-  position: absolute;
-}
-
 /* ---------- CrowdVolt phones (TicketmasterPhones, out of its case-study box) ---------- */
 
 .phones > div {
@@ -281,29 +277,175 @@
   border-radius: 0;
 }
 
-/* ---------- footer: section · MATTHEW HOPE · CROWDVOLT · 2026 (deck: Regular 20, grey) ---------- */
+/* ---------- progress bar (Figma 580:3168): the six steps, filled to the current one ---------- */
 
-.footer {
+.progress {
+  --x0: max(40px, (100vw - 1840 * var(--s)) / 2); /* the stage's left edge */
   position: absolute;
-  bottom: 40px;
-  left: max(40px, (100vw - 1840 * var(--s)) / 2);
-  width: calc(1840 * var(--s));
-  display: flex;
-  justify-content: space-between;
-  font-size: max(11px, calc(20 * var(--s)));
-  line-height: 1.34;
-  letter-spacing: -0.005em;
-  color: #8b8b8b;
+  inset: 0;
   pointer-events: none;
-  transition: opacity 400ms var(--ease-out);
+  transition:
+    opacity 400ms var(--ease-out),
+    visibility 0s linear 400ms;
 }
 
-.footer[data-on="false"] {
+.progress[data-on="true"] {
+  transition:
+    opacity 400ms var(--ease-out),
+    visibility 0s;
+}
+
+.progress[data-on="false"] {
   opacity: 0;
+  visibility: hidden;
 }
 
-.footer > :first-child {
-  min-width: 8em;
+.bar {
+  position: absolute;
+  left: calc(var(--x0) + 11.5 * var(--k));
+  top: calc(40px + var(--H) - 34 * var(--k));
+  width: calc(1625 * var(--k));
+  height: calc(47 * var(--k));
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #fff;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #fff, #282828 50%, #999);
+  opacity: 0.5;
+  transform-origin: left;
+  transition: transform 900ms var(--ease-in-out);
+}
+
+.barLabel {
+  position: absolute;
+  left: calc(19.5 * var(--k));
+  top: calc(8 * var(--k));
+  font-size: calc(24 * var(--k));
+  line-height: normal;
+  letter-spacing: normal;
+  color: #fff;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: fade 500ms var(--ease-out) both;
+}
+
+.chev {
+  position: absolute;
+  width: calc(24 * var(--k));
+  height: calc(24 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity var(--dur-hover) var(--ease-out);
+}
+
+.chev img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.chevLeft {
+  left: calc(var(--x0) - 25 * var(--k));
+  top: calc(40px + var(--H) - 18 * var(--k));
+  transform: scaleX(-1);
+}
+
+.chevRight {
+  left: calc(var(--x0) + 1649 * var(--k));
+  top: calc(40px + var(--H) - 22 * var(--k));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chev:hover {
+    opacity: 0.6;
+  }
+}
+
+.chevRight:active {
+  transform: scale(0.97);
+}
+
+.chevLeft:active {
+  transform: scaleX(-1) scale(0.97);
+}
+
+/* ---------- Figma-revised statement slides (580:3142, 581:3197, 581:3214) ---------- */
+
+.statement {
+  font-size: calc(128 * var(--k));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.app {
+  overflow: hidden;
+  border-radius: calc(31.245 * var(--k));
+}
+
+.app img {
+  object-fit: cover;
+}
+
+.appInline {
+  display: inline-block;
+  vertical-align: top;
+  margin-inline: 0.22em;
+}
+
+.tmTitle {
+  position: absolute;
+  inset: 0;
+  transition: transform 900ms var(--ease-in-out);
+}
+
+.tmTitle > * {
+  position: absolute;
+  margin: 0;
+}
+
+.tmTitle[data-phase="1"] {
+  transform: translateY(calc(-226 * var(--k)));
+}
+
+.tmBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: calc(10.248 * var(--k)) calc(20.495 * var(--k));
+  border: calc(1.708 * var(--k)) solid currentColor;
+  font-size: calc(27.327 * var(--k));
+  line-height: 1.32;
+  white-space: nowrap;
+}
+
+.tmLabel {
+  font-size: calc(27.327 * var(--k));
+  font-weight: 500;
+  line-height: 1.32;
+  white-space: nowrap;
+}
+
+.tmNote {
+  font-size: calc(20.495 * var(--k));
+  font-style: italic;
+  line-height: 1.32;
+  white-space: nowrap;
+}
+
+.stage svg path.solid {
+  fill: currentColor;
+  stroke: none;
 }
 
 /* ================= motion ================= */
@@ -358,10 +500,6 @@
 .out {
   pointer-events: none;
   animation: out 280ms var(--ease-out) forwards;
-}
-
-.footLabel {
-  animation: fade 500ms var(--ease-out) both;
 }
 
 @keyframes aIn {
@@ -429,6 +567,10 @@
 
   .after {
     transform: none;
+  }
+
+  .tmTitle {
+    transition-duration: 0s;
   }
 
   .out {
