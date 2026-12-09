@@ -174,7 +174,7 @@
 }
 
 .sub {
-  margin: 8px 0 0;
+  margin: calc(-24 * var(--s)) 0 0; /* tucked up under the name */
   font-size: 24px;
   font-weight: 400;
   line-height: 1.2;
@@ -184,7 +184,7 @@
 .pills {
   display: flex;
   gap: max(16px, calc(32 * var(--s)));
-  margin-top: max(20px, calc(36 * var(--s)));
+  margin-top: max(32px, calc(64 * var(--s)));
 }
 
 .pill {
