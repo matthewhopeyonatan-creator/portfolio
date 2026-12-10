@@ -298,9 +298,12 @@ function SketchSlide({ phase }: { phase: number }) {
 
 /** a phone screen from the CrowdVolt flow (TicketmasterPhones), its top left on the frame's (x, y);
     `scale` = frame px per screen px (the slide's phones are drawn at Figma's own size) */
-function NPhone({ screen, x, y, scale = 1, o }: { screen: Screens[number]; x: number; y: number; scale?: number; o: number }) {
+function NPhone({ screen, x, y, scale = 1, o, h }: { screen: Screens[number]; x: number; y: number; scale?: number; o: number; h?: number }) {
   return (
-    <div className={`${st.a} ${st.phones} ${st.nPhone}`} style={{ ...mid(x, y), ...d(o), "--pu": `calc(${scale} * var(--k))` } as CSS}>
+    <div
+      className={`${st.a} ${st.phones} ${st.nPhone}`}
+      style={{ ...mid(x, y), ...d(o), "--pu": `calc(${scale} * var(--k))`, ...(h ? { "--min-h": fk(h) } : {}) } as CSS}
+    >
       <TicketmasterPhones screens={[screen]} still />
     </div>
   );
@@ -406,8 +409,9 @@ function Iter2Slide() {
         <GroupSheet />
       </div>
       <div className={st.cover} style={pair(386.5, 864.5)}>
-        <NPhone screen="sell-v2-check" x={424} y={158} o={4} />
-        <NPhone screen="final-delivery" x={901} y={158} o={6} />
+        {/* stretched to the length of the screen before each, tops lined up with theirs (asked for) */}
+        <NPhone screen="sell-v2-check" x={424} y={130} o={4} h={858} />
+        <NPhone screen="final-delivery" x={901} y={130} o={6} h={815} />
         <Ring x={413} y={446} w={426} h={406} ax={424} o={10} />
         <Ring x={412} y={873} w={426} h={109} ax={424} o={12} />
         <Ring x={891} y={439} w={426} h={308} ax={901} o={14} />

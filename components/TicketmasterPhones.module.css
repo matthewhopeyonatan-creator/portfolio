@@ -309,7 +309,7 @@
 .final {
   display: block;
   width: calc(402 * var(--pu));
-  height: calc(790 * var(--pu));
+  height: max(calc(790 * var(--pu)), var(--min-h, 0px)); /* --min-h: the deck stretches it to match */
 }
 
 .close {
@@ -1002,7 +1002,7 @@
 
 /* the second iteration runs a little longer, to hold its checkbox */
 .finalTall {
-  height: calc(822 * var(--pu));
+  height: max(calc(822 * var(--pu)), var(--min-h, 0px)); /* --min-h: the deck stretches it to match */
 }
 
 .pickable {

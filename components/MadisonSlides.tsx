@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import st from "./MadisonSlides.module.css";
 
 type CSS = React.CSSProperties & Record<`--${string}`, string | number>;
@@ -224,14 +225,22 @@ function ChainSlide({ phase }: { phase: number }) {
  * Drawn in the frame's own coordinates (uniform scale --k, centred, the frame's y 40 on the top
  * margin) so the rings stay round.
  */
-const PATHS: { x: number; y: number; d: string; through: boolean }[] = [
-  { x: 125, y: 138.5, d: "M 0 116 C 54.5 126 181 157.6 251 204 C 338.5 262 486.5 416.5 731 425 C 975.5 433.5 1513.7 0 1671 0", through: true },
-  { x: 77, y: 417.5, d: "M 0 0 C 139.3 63.5 470.5 188.1 754.5 174.5", through: false },
-  { x: 162.5, y: 609, d: "M 0 50.5 C 194.2 31.7 638.5 -4.7 862.5 0.5 C 1086.5 5.7 1459.8 58.3 1618.5 84", through: true },
-  { x: 142.5, y: 624.5, d: "M 0 130.5 C 357 73.5 458 0 690 0", through: false },
-  { x: 85.5, y: 641.4, d: "M 0 156.1 C 41.8 179.8 173.5 201.6 365.5 99.6 C 557.5 -2.4 688.8 -6.2 749.5 3.6", through: false },
-  { x: 62.5, y: 655.1, d: "M 0 303.4 C 67.5 292 220.9 256.1 294.5 202.9 C 386.5 136.4 566 -8.1 816.5 0.4 C 1016.9 7.2 1475 182.9 1679 269.9", through: true },
-];
+/* tidied (asked for — Figma's six hand-drawn paths crossed each other): six even paths fan in from
+   x 160, across the big ring, ease into the small ring 30 apart without crossing, and the three that
+   go through fan back out to x 1568 — the whole drawing symmetric about the window's middle */
+const NECK = { l: 160, r: 1568, cx: 865, cy: 590 };
+const THROUGH: Record<number, number> = { 0: -220, 2: 0, 5: 220 };
+const PATHS: { x: number; y: number; d: string; through: boolean }[] = [0, 1, 2, 3, 4, 5].map((i) => {
+  const yL = 584.5 + (i - 2.5) * 124;
+  const yM = NECK.cy + (i - 2.5) * 30;
+  const out = THROUGH[i];
+  let d = `M ${NECK.l} ${yL} C ${NECK.l + 360} ${yL} ${NECK.cx - 260} ${yM} ${NECK.cx} ${yM}`;
+  if (out !== undefined) {
+    const yR = NECK.cy + out;
+    d += ` C ${NECK.cx + 260} ${yM} ${NECK.r - 360} ${yR} ${NECK.r} ${yR}`;
+  }
+  return { x: 0, y: 0, d, through: out !== undefined };
+});
 /** the balls: which path, and where Figma has each (centre); `lucky` is the one that gets through */
 const BALLS: { p: number; cx: number; cy: number; lucky?: boolean }[] = [
   { p: 0, cx: 127.5, cy: 261.5 },
@@ -240,7 +249,7 @@ const BALLS: { p: number; cx: number; cy: number; lucky?: boolean }[] = [
   { p: 1, cx: 810.5, cy: 595.5 },
   { p: 2, cx: 168.5, cy: 660.5 },
   { p: 2, cx: 386.5, cy: 638.5 },
-  { p: 2, cx: 1417.5, cy: 646.5, lucky: true },
+  { p: 2, cx: 1360, cy: 585, lucky: true },
   { p: 3, cx: 146.5, cy: 750.5 },
   { p: 4, cx: 84.5, cy: 806.5 },
   { p: 4, cx: 708.5, cy: 681.5 },
@@ -488,6 +497,104 @@ function LowFiSlide() {
 }
 
 /**
+ * The 25Madison carousels: cards running right to left without end (the list twice over). A click
+ * on a card stops the carousel and lifts that page up to fill most of the window (it grows out of
+ * the card); a click anywhere, or Esc, puts it back and the carousel carries on (asked for).
+ * Clicks and keys here never step the deck.
+ */
+function Carousel({ dir, pages, label, style }: { dir: string; pages: string[]; label: string; style: CSS }) {
+  const [open, setOpen] = useState<{ i: number; rect: DOMRect } | null>(null);
+  const [closing, setClosing] = useState(false);
+  const big = useRef<HTMLImageElement>(null);
+  const n = pages.length;
+
+  // the lift: from the card's box to the middle of the window (FLIP on transform)
+  const flip = (reverse: boolean) => {
+    const el = big.current;
+    if (!el || !open || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+    const to = el.getBoundingClientRect();
+    const r = open.rect;
+    const from = `translate(${r.left - to.left}px, ${r.top - to.top}px) scale(${r.width / to.width}, ${r.height / to.height})`;
+    const frames = [{ transform: from }, { transform: "none" }];
+    return el.animate(reverse ? frames.reverse() : frames, {
+      duration: reverse ? 380 : 520,
+      easing: "cubic-bezier(0.77, 0, 0.175, 1)",
+      fill: "both",
+    });
+  };
+  useLayoutEffect(() => {
+    if (open && !closing) flip(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  const close = () => {
+    if (!open || closing) return;
+    setClosing(true);
+    const a = flip(true);
+    const done = () => {
+      setOpen(null);
+      setClosing(false);
+    };
+    if (a) a.onfinish = done;
+    else done();
+  };
+  // keys belong to the lightbox while it's open: Esc closes, nothing reaches the deck
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (e.key === "Escape" || e.key === " " || e.key === "Enter") close();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  });
+
+  return (
+    <div className={st.carousel} style={style}>
+      <div className={st.carouselTrack} data-paused={open !== null}>
+        {[...pages, ...pages].map((p, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={i}
+            src={`/casestudy/madison/${dir}/${p}.webp`}
+            alt={i < n ? `${label}: ${p.slice(3).replace(/-/g, " ")}` : ""}
+            aria-hidden={i >= n || undefined}
+            className={st.iteration}
+            data-lifted={open?.i === i}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!open) setOpen({ i, rect: e.currentTarget.getBoundingClientRect() });
+            }}
+          />
+        ))}
+      </div>
+      {open &&
+        createPortal(
+          <div
+            className={st.lightbox}
+            data-closing={closing}
+            onClick={(e) => {
+              e.stopPropagation();
+              close();
+            }}
+            onTouchEnd={(e) => e.stopPropagation()}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              ref={big}
+              className={st.lightboxImg}
+              src={`/casestudy/madison/${dir}/${pages[open.i % n]}.webp`}
+              alt={`${label}: ${pages[open.i % n].slice(3).replace(/-/g, " ")}`}
+              style={{ "--ar": ((style as Record<string, number>)["--cw"] ?? 636) / ((style as Record<string, number>)["--ch"] ?? 691) } as CSS}
+            />
+          </div>,
+          document.body,
+        )}
+    </div>
+  );
+}
+
+/**
  * Figma 594:45934 — the iterations: KAI's screens from early wizard to final moodboard (Figma
  * renders, each cropped to the slide's 636 × 691 widget from the top) on a carousel running right
  * to left without end; it rises in under the title, then keeps moving.
@@ -510,20 +617,7 @@ function IterationsSlide() {
       <p className={`${st.a} ${st.copy}`} style={{ top: y(95), ...({ "--d": 0 } as CSS) }}>
         A lot (and i mean alot) of iterations on Claude code
       </p>
-      <div className={st.carousel} style={{ top: y(242), "--n": ITERATIONS.length } as CSS}>
-        <div className={st.carouselTrack}>
-          {[...ITERATIONS, ...ITERATIONS].map((n, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={i}
-              src={`/casestudy/madison/iter/${n}.webp`}
-              alt={i < ITERATIONS.length ? `An iteration of KAI: ${n.slice(3).replace(/-/g, " ")}` : ""}
-              aria-hidden={i >= ITERATIONS.length || undefined}
-              className={st.iteration}
-            />
-          ))}
-        </div>
-      </div>
+      <Carousel dir="iter" pages={ITERATIONS} label="An iteration of KAI" style={{ top: y(242), "--n": ITERATIONS.length } as CSS} />
     </>
   );
 }
@@ -665,23 +759,12 @@ function TeamSlide({ phase }: { phase: number }) {
           <p className={st.handoffTitle} style={{ left: fx(864), top: y(118) }}>
             front-end handoff
           </p>
-          <div
-            className={st.carousel}
+          <Carousel
+            dir="handoff"
+            pages={HANDOFF}
+            label="KAI's front end"
             style={{ top: y(310), "--n": HANDOFF.length, "--cw": 960, "--ch": 600, "--cg": 80, "--x0": 384 } as CSS}
-          >
-            <div className={st.carouselTrack}>
-              {[...HANDOFF, ...HANDOFF].map((n, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={i}
-                  src={`/casestudy/madison/handoff/${n}.webp`}
-                  alt={i < HANDOFF.length ? `KAI's front end: ${n.slice(3).replace(/-/g, " ")}` : ""}
-                  aria-hidden={i >= HANDOFF.length || undefined}
-                  className={st.iteration}
-                />
-              ))}
-            </div>
-          </div>
+          />
         </>
       )}
     </div>
@@ -713,17 +796,17 @@ const SLIDES: MSlide[] = [
   { step: 0, sun: 748, group: "chain", phase: 1, el: (p) => <ChainSlide phase={p} /> },
   { step: 1, sun: 748, el: () => <BottleneckSlide /> },
   // no progress bar on these three (asked for)
-  { sun: 220, el: () => <KaiSlide /> },
-  { sun: 220, el: () => <ResultsSlide /> },
-  { sun: 220, el: () => <VoiceSlide /> },
-  { step: 3, sun: 220, group: "brief", phase: 0, el: (p) => <BriefSlide phase={p} /> },
-  { step: 3, sun: 220, group: "brief", phase: 1, el: (p) => <BriefSlide phase={p} /> },
-  { step: 3, sun: 220, el: () => <LowFiSlide /> },
-  { step: 3, sun: 220, el: () => <IterationsSlide /> },
-  { step: 3, sun: 220, el: () => <StatementSlide text="Go beyond the brief and go to the users" /> },
+  { sun: 340, el: () => <KaiSlide /> },
+  { sun: 340, el: () => <ResultsSlide /> },
+  { sun: 340, el: () => <VoiceSlide /> },
+  { step: 3, sun: 340, group: "brief", phase: 0, el: (p) => <BriefSlide phase={p} /> },
+  { step: 3, sun: 340, group: "brief", phase: 1, el: (p) => <BriefSlide phase={p} /> },
+  { step: 3, sun: 340, el: () => <LowFiSlide /> },
+  { step: 3, sun: 340, el: () => <IterationsSlide /> },
+  { step: 3, sun: 340, el: () => <StatementSlide text="Go beyond the brief and go to the users" /> },
   {
     step: 3,
-    sun: 220,
+    sun: 340,
     el: () => (
       <ResearchSlide
         n={1}
@@ -745,7 +828,7 @@ const SLIDES: MSlide[] = [
   },
   {
     step: 3,
-    sun: 220,
+    sun: 340,
     el: () => (
       <ResearchSlide
         n={2}
@@ -763,21 +846,21 @@ const SLIDES: MSlide[] = [
       />
     ),
   },
-  { step: 3, sun: 220, el: () => <StatementSlide text="how do i make this work?" /> },
-  { step: 4, sun: 220, group: "team", phase: 0, el: (p) => <TeamSlide phase={p} /> },
-  { step: 4, sun: 220, group: "team", phase: 1, el: (p) => <TeamSlide phase={p} /> },
-  { step: 4, sun: 220, group: "team", phase: 2, el: (p) => <TeamSlide phase={p} /> },
-  { step: 4, sun: 220, group: "team", phase: 3, el: (p) => <TeamSlide phase={p} /> },
+  { step: 3, sun: 340, el: () => <StatementSlide text="how do i make this work?" /> },
+  { step: 4, sun: 340, group: "team", phase: 0, el: (p) => <TeamSlide phase={p} /> },
+  { step: 4, sun: 340, group: "team", phase: 1, el: (p) => <TeamSlide phase={p} /> },
+  { step: 4, sun: 340, group: "team", phase: 2, el: (p) => <TeamSlide phase={p} /> },
+  { step: 4, sun: 340, group: "team", phase: 3, el: (p) => <TeamSlide phase={p} /> },
   {
     step: 5,
-    sun: 220,
+    sun: 340,
     el: () => (
       <ListSlide title="Next up" lines={["Version 2 in the spring", "User testing with more associates", "Validation to CTO and CEO"]} />
     ),
   },
   {
     step: 6,
-    sun: 220,
+    sun: 340,
     el: () => (
       <ListSlide
         title="What I learned"

@@ -53,16 +53,15 @@
 /* the title's words, on the 40px margins: the bottom row on the bottom margin */
 .titleText {
   position: absolute;
-  left: 40px;
-  right: 40px;
-  /* in the middle of the window, not on the bottom margin (asked for) */
+  /* the row in the middle of the window, in from the sides as Matthew's frame has it (113 of
+     1728), not on the bottom margin (asked for) */
+  left: calc(40px + 73 * var(--kw));
+  right: calc(40px + 73 * var(--kw));
   top: 50%;
   translate: 0 -50%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(12 * var(--k));
-  text-align: center;
+  align-items: flex-end;
+  justify-content: space-between;
   color: #282828;
   animation: textIn 1000ms var(--ease-intro) 1300ms both;
 }
@@ -70,7 +69,6 @@
 .left {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: calc(33 * var(--k));
 }
 
@@ -773,6 +771,66 @@
 /* Figma 594:51834 / 594:51875 — the list's lines, one under another */
 .listLine {
   display: block;
+}
+
+/* a carousel page can be lifted out: the track stops, the page fills most of the window */
+.carouselTrack[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+.iteration {
+  cursor: zoom-in;
+}
+
+.iteration[data-lifted="true"] {
+  visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .iteration {
+    transition: transform var(--dur-hover) var(--ease-out);
+  }
+
+  .iteration:hover {
+    transform: translateY(-6px);
+  }
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  background: rgba(40, 40, 40, 0.45);
+  cursor: zoom-out;
+  animation: lightboxIn 400ms var(--ease-out) both;
+}
+
+.lightbox[data-closing="true"] {
+  animation: lightboxOut 380ms var(--ease-in-out) both;
+}
+
+.lightboxImg {
+  display: block;
+  width: min(calc(100vw - 80px), calc((100dvh - 80px) * var(--ar)));
+  aspect-ratio: var(--ar);
+  height: auto;
+  border-radius: 24px;
+  background: #fff;
+}
+
+@keyframes lightboxIn {
+  from {
+    background: rgba(40, 40, 40, 0);
+  }
+}
+
+@keyframes lightboxOut {
+  to {
+    background: rgba(40, 40, 40, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
