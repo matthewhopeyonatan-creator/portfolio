@@ -53,10 +53,9 @@
 /* the title's words, on the 40px margins: the bottom row on the bottom margin */
 .titleText {
   position: absolute;
-  /* the row in the middle of the window, in from the sides as Matthew's frame has it (113 of
-     1728), not on the bottom margin (asked for) */
-  left: calc(40px + 73 * var(--kw));
-  right: calc(40px + 73 * var(--kw));
+  /* the row in the middle of the window, on the 40px side margins (asked for) */
+  left: 40px;
+  right: 40px;
   top: 50%;
   translate: 0 -50%;
   display: flex;
