@@ -997,6 +997,9 @@ export default function MadisonSlides({ active, index }: { active: boolean; inde
               ))}
             </div>
           </div>
+          {/* a fine grain over the gradient (asked for); overlay, so it shows on the colour and
+              all but disappears on the pale page */}
+          <div className={st.grain} aria-hidden="true" />
           {prev && (
             // same key as when it was the current slide, so the leaving slide keeps its DOM (and its
             // state, e.g. the enlarged chain) instead of remounting and jumping as it fades

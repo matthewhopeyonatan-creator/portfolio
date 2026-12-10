@@ -40,6 +40,23 @@
   filter: blur(calc(515 * var(--b) * var(--kw)));
 }
 
+/* the grain: a static noise tile laid over the sun, blended so it lives on the colour */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/casestudy/madison/grain.webp") 0 0 / 128px 128px repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.22;
+  animation: grainIn 1200ms var(--ease-out) 600ms both;
+}
+
+@keyframes grainIn {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes sunrise {
   from {
     opacity: 0;
