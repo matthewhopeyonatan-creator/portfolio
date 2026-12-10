@@ -312,6 +312,23 @@ function Ring({ x, y, w, h, ax, o }: { x: number; y: number; w: number; h: numbe
   return <span className={st.ring} style={{ ...mid(ax, y, undefined, h), left: `calc(${kw(ax - 40)} + ${fk(x - ax)})`, width: fk(w), ...d(o) }} />;
 }
 
+/** the "Why group tickets?" sheet risen from the foot of the second iteration-1 phone, clipped to it */
+function GroupSheet() {
+  return (
+    <div className={st.sheetClip} style={{ ...mid(887.5, 600, undefined, 388.2), width: fk(375.5) }}>
+      <div className={st.sheet} style={{ "--pu": "calc(0.934 * var(--k))" } as CSS}>
+        <span className={st.sheetGrab} />
+        <img className={st.sheetArt} src="/casestudy/crowdvolt/group-tickets.webp" alt="" draggable={false} />
+        <p className={st.sheetTitle}>Why group tickets?</p>
+        <p className={st.sheetText}>
+          Groups set how buyers can purchase your tickets. Smaller increments mean more flexibility, and a better
+          chance of you selling the tickets.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Figma 582:3502 → 582:4627 → 582:5179, one group over three steps: the first batching screens —
  * custom batching with its "I understand" checkbox, and the options with the "Why group tickets?"
@@ -324,18 +341,7 @@ function Iter1Slide({ phase }: { phase: number }) {
       <div className={st.dim} data-on={phase > 1}>
         <NPhone screen="explore-6-check" x={465} y={130} scale={0.934} o={0} />
         <NPhone screen="explore-4" x={887.5} y={130} scale={0.934} o={2} />
-        {/* the sheet rises from the phone's foot, clipped to it */}
-        <div className={st.sheetClip} style={{ ...mid(887.5, 600, undefined, 388.2), width: fk(375.5) }}>
-          <div className={st.sheet} style={{ "--pu": "calc(0.934 * var(--k))" } as CSS}>
-            <span className={st.sheetGrab} />
-            <img className={st.sheetArt} src="/casestudy/crowdvolt/group-tickets.webp" alt="" draggable={false} />
-            <p className={st.sheetTitle}>Why group tickets?</p>
-            <p className={st.sheetText}>
-              Groups set how buyers can purchase your tickets. Smaller increments mean more flexibility, and a better
-              chance of you selling the tickets.
-            </p>
-          </div>
-        </div>
+        <GroupSheet />
         {phase > 0 && (
           <>
             <Ring x={439} y={265} w={426} h={582} ax={465} o={0} />
@@ -385,13 +391,27 @@ function OptimalSlide() {
 
 /** Figma 582:6290 — the second iteration: how to sell (with its checkbox) and ticket delivery, ringed */
 function Iter2Slide() {
+  // with the two iteration-1 screens before them on the left (asked for): each pair at 0.85, slid
+  // apart about its own middle (frame x 861.5 / 864.5) so the two sit 100 apart, centred between
+  // the margins
+  const pair = (dx: number, cx: number): CSS => ({
+    transform: `translateX(calc(${dx} * var(--kw))) scale(0.85)`,
+    transformOrigin: `calc(40px + ${cx - 40} * var(--kw)) 50%`,
+  });
   return (
     <div className={st.cover} style={{ "--ref": 570 } as CSS}>
-      <NPhone screen="sell-v2-check" x={424} y={158} o={0} />
-      <NPhone screen="final-delivery" x={901} y={158} o={2} />
-      <Ring x={413} y={446} w={426} h={406} ax={424} o={8} />
-      <Ring x={412} y={873} w={426} h={109} ax={424} o={10} />
-      <Ring x={891} y={439} w={426} h={308} ax={901} o={12} />
+      <div className={st.cover} style={pair(-432, 861.5)}>
+        <NPhone screen="explore-6-check" x={465} y={130} scale={0.934} o={0} />
+        <NPhone screen="explore-4" x={887.5} y={130} scale={0.934} o={1} />
+        <GroupSheet />
+      </div>
+      <div className={st.cover} style={pair(386.5, 864.5)}>
+        <NPhone screen="sell-v2-check" x={424} y={158} o={4} />
+        <NPhone screen="final-delivery" x={901} y={158} o={6} />
+        <Ring x={413} y={446} w={426} h={406} ax={424} o={10} />
+        <Ring x={412} y={873} w={426} h={109} ax={424} o={12} />
+        <Ring x={891} y={439} w={426} h={308} ax={901} o={14} />
+      </div>
     </div>
   );
 }

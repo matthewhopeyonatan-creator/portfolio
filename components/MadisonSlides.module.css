@@ -55,10 +55,14 @@
   position: absolute;
   left: 40px;
   right: 40px;
-  bottom: 40px;
+  /* in the middle of the window, not on the bottom margin (asked for) */
+  top: 50%;
+  translate: 0 -50%;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(12 * var(--k));
+  text-align: center;
   color: #282828;
   animation: textIn 1000ms var(--ease-intro) 1300ms both;
 }
@@ -66,6 +70,7 @@
 .left {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: calc(33 * var(--k));
 }
 
