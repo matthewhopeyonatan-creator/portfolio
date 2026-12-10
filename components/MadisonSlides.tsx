@@ -53,7 +53,7 @@ function TitleSlide() {
  * evenly spaced along the oval's path (Figma's note), and the oval's line stops at each pill so
  * none has a line running through it (a mask cut from the pills' measured boxes).
  */
-const INDUSTRIES = ["engineering", "sales", "arborial services", "janitorial services", "metal", "home nursing", "home nursing", "healthcare"];
+const INDUSTRIES = ["engineering", "sales", "arborial services", "janitorial services", "metal", "home nursing", "personal assistants", "healthcare"];
 function IncubateSlide() {
   const box = useRef<HTMLDivElement>(null);
   const pills = useRef<(HTMLSpanElement | null)[]>([]);
