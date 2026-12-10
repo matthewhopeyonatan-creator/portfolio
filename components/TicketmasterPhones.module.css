@@ -491,16 +491,11 @@
   gap: round(calc(2 * var(--pu)), 1px);
 }
 
-/* Default: six tickets and five rules, spaced to fill the card exactly */
-.fRowSplit,
-.fCell {
-  gap: calc(7.35 * var(--pu));
-  gap: round(calc(7.35 * var(--pu)), 1px);
-}
-
-.fCell {
-  display: flex;
-  align-items: center;
+/* Default: six tickets and five rules, spread evenly from edge to edge of the card (the spacing
+   comes out where the pixel-rounded gaps did, but can never overflow into the border) */
+.fRowSplit {
+  justify-content: space-between;
+  gap: 0;
 }
 
 .fDivider {

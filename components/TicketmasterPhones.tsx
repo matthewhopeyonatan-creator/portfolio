@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, Fragment } from "react";
 import styles from "./TicketmasterPhones.module.css";
 
 /**
@@ -482,11 +482,13 @@ function FinalSell({ v2 }: { v2?: boolean }) {
           {t}
         </span>
       );
+      // Default: rules and tickets as siblings, spread edge to edge by the row (space-between), so
+      // rounding at any size can't push the last ticket into the card's border
       return k === 0 ? (
-        <span key={i} className={styles.fCell}>
+        <Fragment key={i}>
           {i ? <span className={styles.fDivider} aria-hidden="true" /> : null}
           {lift}
-        </span>
+        </Fragment>
       ) : (
         lift
       );
