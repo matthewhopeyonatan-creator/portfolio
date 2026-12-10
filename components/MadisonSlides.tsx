@@ -792,6 +792,9 @@ const SLIDES: MSlide[] = [
 ];
 export const MADISON_COUNT = SLIDES.length;
 
+/** the slides that show the progress bar, in order */
+const STEPPED = SLIDES.map((sl, i) => (sl.step !== undefined ? i : -1)).filter((i) => i >= 0);
+
 export default function MadisonSlides({ active, index }: { active: boolean; index: number }) {
   const [shown, setShown] = useState<{ cur: number; prev: number | null }>({ cur: index, prev: null });
   useEffect(() => {
@@ -810,7 +813,8 @@ export default function MadisonSlides({ active, index }: { active: boolean; inde
   const cur = SLIDES[shown.cur];
   const prev = shown.prev !== null ? SLIDES[shown.prev] : null;
   // the dot stands at the slide's step along the seven (both Understanding slides have it at the start)
-  const progress = (cur.step ?? 0) / (MADISON_STEPS.length - 1);
+  // the dot moves a little with every click (asked for), from the first slide with a step to the last
+  const progress = STEPPED.length > 1 ? Math.max(STEPPED.indexOf(shown.cur), 0) / (STEPPED.length - 1) : 0;
 
   return (
     <div className={st.root} data-on={active}>

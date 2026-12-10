@@ -496,8 +496,10 @@
 
 .userFlow {
   display: block;
-  width: calc(702 * var(--k));
-  height: calc(951 * var(--k));
+  /* Figma's 951 tall, but always stopping 40px clear of the progress bar's label */
+  height: min(calc(951 * var(--k)), calc(100dvh - 144px - 49 * var(--k)));
+  width: auto;
+  aspect-ratio: 702 / 951;
   border-radius: calc(24 * var(--k));
   animation: riseUp 1300ms var(--ease-intro) 500ms both;
 }
