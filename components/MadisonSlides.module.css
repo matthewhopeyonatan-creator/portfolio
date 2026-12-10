@@ -542,6 +542,9 @@
 /* Figma 594:45934 — the iterations carousel: 636 × 691 widgets 80 apart, right to left, endless
    (the list twice over; the track slides one list's length, then repeats) */
 .carousel {
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
   /* card width / height / gap and the frame x of the first card in view (defaults: iterations) */
   --cw: 636;
   --ch: 691;
@@ -562,7 +565,8 @@
   left: calc(50% + (var(--x0) - 864 - 2 * (var(--cw) + var(--cg))) * var(--k));
   display: flex;
   gap: calc(var(--cg) * var(--k));
-  animation: marquee calc(var(--n) * 8s) linear infinite;
+  /* moved by JS (Carousel): runs on its own, scrolls and drags */
+  will-change: transform;
 }
 
 .iteration {
@@ -574,11 +578,7 @@
   background: #fff;
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(calc(-1 * var(--n) * (var(--cw) + var(--cg)) * var(--k)));
-  }
-}
+
 
 /* Figma 594:48570 / 594:48481 — a single line in the middle */
 .statement {
@@ -773,9 +773,6 @@
 }
 
 /* a carousel page can be lifted out: the track stops, the page fills most of the window */
-.carouselTrack[data-paused="true"] {
-  animation-play-state: paused;
-}
 
 .iteration {
   cursor: zoom-in;
@@ -859,10 +856,6 @@
   .sourcePop,
   .branch {
     animation: fade 800ms ease both;
-  }
-
-  .carouselTrack {
-    animation: none;
   }
 
   .team[data-phase="2"] .carsonImg {

@@ -508,6 +508,71 @@ function Carousel({ dir, pages, label, style }: { dir: string; pages: string[]; 
   const big = useRef<HTMLImageElement>(null);
   const n = pages.length;
 
+  // the track runs on its own (right to left, one card every 8s) and can also be scrolled left and
+  // right — trackpad / mouse wheel, or dragged (asked for); it wraps round, the list being twice over
+  const box = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const offset = useRef(0);
+  const paused = useRef(false);
+  const drag = useRef<{ x: number; o: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
+  paused.current = open !== null || drag.current !== null;
+  useEffect(() => {
+    const t = track.current;
+    const b = box.current;
+    if (!t || !b) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const setW = () => t.scrollWidth / 2;
+    const wrap = () => {
+      const w = setW();
+      if (w > 0) offset.current = ((offset.current % w) + w) % w;
+      t.style.transform = `translateX(${-offset.current}px)`;
+    };
+    let last = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(now - last, 100) / 1000;
+      last = now;
+      if (!still && !paused.current) offset.current += (setW() / (n * 8)) * dt;
+      wrap();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const onWheel = (e: WheelEvent) => {
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!d || paused.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      offset.current += d;
+      wrap();
+    };
+    b.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      cancelAnimationFrame(raf);
+      b.removeEventListener("wheel", onWheel);
+    };
+  }, [n]);
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (open || e.button !== 0) return;
+    drag.current = { x: e.clientX, o: offset.current, moved: false };
+    paused.current = true;
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const g = drag.current;
+    if (!g) return;
+    const dx = e.clientX - g.x;
+    if (!g.moved && Math.abs(dx) > 5) {
+      g.moved = true;
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+    if (g.moved) offset.current = g.o - dx;
+  };
+  const onPointerUp = () => {
+    dragged.current = !!drag.current?.moved;
+    drag.current = null;
+    paused.current = open !== null;
+  };
+
   // the lift: from the card's box to the middle of the window (FLIP on transform)
   const flip = (reverse: boolean) => {
     const el = big.current;
@@ -550,8 +615,20 @@ function Carousel({ dir, pages, label, style }: { dir: string; pages: string[]; 
   });
 
   return (
-    <div className={st.carousel} style={style}>
-      <div className={st.carouselTrack} data-paused={open !== null}>
+    <div
+      ref={box}
+      className={st.carousel}
+      style={style}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      // a drag (or a click between cards) mustn't step the deck, nor a swipe over it
+      onClick={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
+    >
+      <div ref={track} className={st.carouselTrack}>
         {[...pages, ...pages].map((p, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -561,8 +638,13 @@ function Carousel({ dir, pages, label, style }: { dir: string; pages: string[]; 
             aria-hidden={i >= n || undefined}
             className={st.iteration}
             data-lifted={open?.i === i}
+            draggable={false}
             onClick={(e) => {
               e.stopPropagation();
+              if (dragged.current) {
+                dragged.current = false;
+                return;
+              }
               if (!open) setOpen({ i, rect: e.currentTarget.getBoundingClientRect() });
             }}
           />
