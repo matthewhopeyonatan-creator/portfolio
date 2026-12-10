@@ -626,6 +626,9 @@
 .team {
   position: absolute;
   inset: 0;
+  /* the moves to the corners are measured on the slide's own width (cqw), not the window's (vw),
+     which can differ — that left the headshots short of the corners */
+  container-type: size;
 }
 
 .team > * {
@@ -678,13 +681,13 @@
 .team[data-phase="1"] .headMe,
 .team[data-phase="2"] .headMe,
 .team[data-phase="3"] .headMe {
-  transform: translate(calc(40px - 50vw + 482 * var(--k)), calc(-437 * var(--k)));
+  transform: translate(calc(40px - 50cqw + 482 * var(--k)), calc(-437 * var(--k)));
 }
 
 .team[data-phase="1"] .headCarson,
 .team[data-phase="2"] .headCarson,
 .team[data-phase="3"] .headCarson {
-  transform: translate(calc(50vw - 40px - 346 * var(--k)), calc(-437 * var(--k))) scale(0.375);
+  transform: translate(calc(50cqw - 40px - 346 * var(--k)), calc(-437 * var(--k))) scale(0.375);
   opacity: 0.8;
 }
 
@@ -730,7 +733,7 @@
 /* phase 2: each folder shrinks into the middle of Carson's headshot, one after another */
 .team[data-phase="2"] .source {
   transform: translate(
-      calc(50vw - 40px - 40.5 * var(--k) - var(--fx) * var(--k)),
+      calc(50cqw - 40px - 40.5 * var(--k) - var(--fx) * var(--k)),
       calc((40.5 - var(--fy)) * var(--k))
     )
     scale(0.04);
