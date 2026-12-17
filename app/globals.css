@@ -373,3 +373,11 @@ html.modal-open {
   opacity: 1;
   transform: none;
 }
+
+/* /storage: the page itself never scrolls — the canvas pans instead (StorageCanvas) */
+html.storage-locked,
+html.storage-locked body {
+  overflow: hidden;
+  height: 100%;
+  overscroll-behavior: none;
+}

@@ -2,6 +2,7 @@
 export const navLinks = [
   { label: "about", href: "/about" },
   { label: "projects", href: "/#seasonal-picks" },
+  { label: "storage", href: "/storage" },
 ];
 
 // Footer social links.
@@ -370,4 +371,20 @@ export const grocersSelects: {
     price: "$41.00",
     src: "/graphics/poster-12.webp",
   },
+];
+
+/**
+ * /storage — the endless canvas of work (`components/StorageCanvas`). A test set for now; each
+ * image in `public/storage/`, its long side at most 1400px.
+ */
+export const storageItems: { title: string; src: string; w: number; h: number }[] = [
+  { title: "CrowdVolt re:wind — SF launch party", src: "/storage/rewind-party.webp", w: 1050, h: 1400 },
+  { title: "DJ sketch", src: "/storage/dj-sketch.webp", w: 1400, h: 1400 },
+  { title: "New Music Friday", src: "/storage/new-music-friday.webp", w: 1050, h: 1400 },
+  { title: "CrowdVolt LA pop-up card", src: "/storage/la-popup-card.webp", w: 900, h: 1200 },
+  { title: "RÜFÜS DU SOL — Artist of the Month", src: "/storage/rufus-du-sol.webp", w: 1049, h: 1400 },
+  { title: "Volt Radio — Monthly Recap", src: "/storage/volt-radio.webp", w: 1050, h: 1400 },
+  { title: "Factory Town — Miami Music Week", src: "/storage/factory-town.webp", w: 1000, h: 1000 },
+  { title: "Gorgon City — Enter the Realm", src: "/storage/gorgon-city.webp", w: 1000, h: 1000 },
+  { title: "Zey Zey — Pnk Party Music Week", src: "/storage/zey-zey.webp", w: 1000, h: 1000 },
 ];
