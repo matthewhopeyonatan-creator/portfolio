@@ -591,7 +591,8 @@ export default function StorageCanvas() {
             cards.forEach((s) => {
               s.zIndex = s.data.z;
               s.position.set(cx + gsap.utils.random(-16, 16), cy + gsap.utils.random(-16, 16));
-              s.scale.set(s.data.base);
+              // poster size for now: they grow to full size as they burst out
+              s.scale.set(th / Math.max(s.data.tw, s.data.th));
               s.rotation = 0;
               s.alpha = 0;
               s.data.dealt = true;
@@ -601,13 +602,12 @@ export default function StorageCanvas() {
           });
           // the line softens and fades as the circle closes on it
           if (hello) tl.to(hello, { opacity: 0, filter: "blur(6px)", scale: 0.96, duration: 0.55, ease: "power2.out" }, 0);
-          // the posters fly in one after another, in the order they were set
+          // the posters fly in one after another, in the order they were set, staying small
           const IN = 0.7;
           const GAP = Math.min(0.03, 0.8 / N);
           thumbs.forEach((t, i) => {
             const at = i * GAP;
             tl.to(t.box, { x: 0, y: 0, duration: IN, ease: inOut }, at);
-            tl.to(t.box.scale, { x: 1.6, y: 1.6, duration: IN, ease: inOut }, at);
           });
           const landed = (N - 1) * GAP + IN;
           // as the last lands the stack takes their place
@@ -621,6 +621,7 @@ export default function StorageCanvas() {
           const burst = landed + 0.15;
           cards.forEach((s, i) => {
             tl.to(s, { x: s.data.home.x, y: s.data.home.y, duration: 1.1, ease: "expo.out" }, burst + i * 0.006);
+            tl.to(s.scale, { x: s.data.base, y: s.data.base, duration: 1.1, ease: "expo.out" }, burst + i * 0.006);
           });
           tl.call(() => {
             live = true;
