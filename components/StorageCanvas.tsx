@@ -227,7 +227,7 @@ export default function StorageCanvas() {
 
       // sizes: the long side of a piece is ~340px (−15% / +20%); on phones smaller, ~38% of the
       // window's width, so a few sit on screen at once with room between them
-      const longSide = () => (small() ? W() * 0.36 : Math.min(340, W() * 0.58));
+      const longSide = () => (small() ? W() * 0.4 : Math.min(340, W() * 0.58));
       const sizeCards = () => {
         cards.forEach((s) => {
           s.data.base = (longSide() * s.data.size) / Math.max(s.data.tw, s.data.th);
@@ -243,7 +243,7 @@ export default function StorageCanvas() {
       const field = () => F;
       const layout = () => {
         const area = cards.reduce((t, s) => t + 4 * half(s).x * half(s).y, 0);
-        const room = small() ? 2.7 : 1.6;
+        const room = small() ? 1.7 : 1.6;
         const aspect = W() / H();
         const L = longSide() * 1.2;
         const w = Math.max(W() + L, Math.sqrt(area * room * aspect));
@@ -264,7 +264,7 @@ export default function StorageCanvas() {
         });
         // then ease apart any two that cover too much of each other (measured across the wrap), so no
         // piece is ever mostly hidden — on phones they keep a gap between them
-        const gap = small() ? 22 : 0;
+        const gap = small() ? 12 : 0;
         const allow = small() ? 0 : 0.05; // share of the smaller piece another may cover
         const wrapD = (d: number, span: number) => d - span * Math.round(d / span);
         for (let it = 0; it < 60; it++) {
@@ -452,7 +452,8 @@ export default function StorageCanvas() {
           if (!live || !press || press.card !== s) return;
           if (Math.hypot(e.global.x - press.x, e.global.y - press.y) > 6) return;
           press = null;
-          if (openCard === s) close(s);
+          // while a piece is open, a click anywhere (another piece included) only puts it back
+          if (openCard) close(openCard);
           else open(s);
         });
       });
