@@ -418,6 +418,7 @@ export const storageItems: { title: string; src: string; w: number; h: number; v
   { title: "Autumn Atelier", src: "/storage/autumn-atelier.webp", w: 742, h: 988 },
   { title: "CrowdVolt is hiring — Buddy Buddy", src: "/storage/buddy-buddy-hiring.webp", w: 742, h: 988 },
   { title: "CrowdVolt re:wind — Nook SF", src: "/storage/rewind-nook-sf.webp", w: 742, h: 988 },
+  { title: "Design Meetup membership invite", src: "/storage/membership-invite.webp", w: 742, h: 990, video: "/storage/membership-invite.mp4" },
   { title: "Founders — street poster", src: "/storage/founders-poster.webp", w: 2200, h: 1650 },
   { title: "Behind the Row — Netflix × Design Meetup", src: "/storage/behind-the-row.webp", w: 1080, h: 1440 },
   { title: "Solara — 2nd Wave", src: "/storage/solara-2nd-wave.webp", w: 1080, h: 1440 },
