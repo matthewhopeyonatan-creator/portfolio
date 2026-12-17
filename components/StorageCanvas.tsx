@@ -24,6 +24,7 @@ import styles from "./StorageCanvas.module.css";
 export default function StorageCanvas() {
   const host = useRef<HTMLDivElement>(null);
   const dummy = useRef<HTMLDivElement>(null);
+  const welcome = useRef<HTMLParagraphElement>(null);
 
   // the page doesn't scroll: lock it to the window and pause Lenis while we're here
   useEffect(() => {
@@ -317,6 +318,7 @@ export default function StorageCanvas() {
       };
       // smooth scrolling: drag and wheel set where the canvas is headed, and it eases there each
       // frame (frame-rate independent), so every movement glides in and settles softly
+      let ringTick: ((dt: number) => void) | null = null; // the loading ring, while it turns
       const tick = (t: { deltaMS: number }) => {
         const k = 1 - Math.pow(1 - 0.1, t.deltaMS / 16.67);
         const kd = 1 - Math.pow(1 - 0.18, t.deltaMS / 16.67);
@@ -325,6 +327,7 @@ export default function StorageCanvas() {
         move.x += (move.tx - move.x) * kd;
         move.y += (move.ty - move.y) * kd;
         if (live) place();
+        ringTick?.(t.deltaMS / 1000);
       };
       app.ticker.add(tick);
 
@@ -477,8 +480,10 @@ export default function StorageCanvas() {
 
       // the intro, straight away: deal onto a stack in the middle at full strength, then burst out
       const cx = W() / 2;
-      const cy = H() / 2;
+      const cy = header() + (H() - header()) / 2;
+      const hello = welcome.current;
       if (reduce) {
+        // a fade instead: the line shows until the pictures are in, then the canvas fades up
         cards.forEach((s) => {
           s.alpha = 0;
           s.zIndex = s.data.z;
@@ -487,130 +492,105 @@ export default function StorageCanvas() {
         });
         live = true;
         place();
-        gsap.to(cards, { alpha: 1, duration: 0.6, stagger: 0.01 });
-        drag.enable();
+        const go = () => {
+          if (dead) return;
+          cards.forEach((s) => {
+            s.data.loaded = true;
+            reveal(s);
+          });
+          if (hello) gsap.to(hello, { opacity: 0, duration: 0.4 });
+          gsap.to(cards, { alpha: 1, duration: 0.6, stagger: 0.01 });
+          drag.enable();
+        };
+        Promise.race([allLoaded, new Promise((r) => setTimeout(r, 10000))]).then(go);
       } else {
-        // the snake: a scribbled S across the window — an S (three runs joined by two half-turns)
-        // drawn loosely by hand: it wanders either side of the line, swells and tightens, and curls
-        // over itself here and there. The pieces are dealt onto it head first, small, tilted along
-        // the line, as their pictures arrive; then it slithers into the middle onto a stack and
-        // bursts out over the canvas
-        const side = small() ? 20 : 40;
-        const topRoom = header() + (small() ? 40 : 56);
-        const botRoom = small() ? 40 : 56;
-        // the S on a plan of its own (runs 4 long, turns of radius 1), sampled finely, then drawn by
-        // hand: a slow wander, a quicker wobble, and a few curls where the pen loops back on itself
-        const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-        const ph = [rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28)];
-        const RUN = small() ? 2.2 : 4.5;
-        const TURN = Math.PI;
-        const LEN = 3 * RUN + 2 * TURN;
-        const sAt = (d: number) => {
-          if (d < RUN) return { x: RUN - d, y: 0 };
-          d -= RUN;
-          if (d < TURN) return { x: -Math.sin(d), y: 1 - Math.cos(d) };
-          d -= TURN;
-          if (d < RUN) return { x: d, y: 2 };
-          d -= RUN;
-          if (d < TURN) return { x: RUN + Math.sin(d), y: 3 - Math.cos(d) };
-          d -= TURN;
-          return { x: RUN - Math.min(d, RUN), y: 4 };
-        };
-        const raw: { x: number; y: number }[] = [];
-        const N = 1200;
-        for (let i = 0; i <= N; i++) {
-          const d = (i / N) * LEN;
-          const t = i / N;
-          const p = sAt(d);
-          let x = p.x + 0.28 * Math.sin(t * 7 + ph[0]) + 0.08 * Math.sin(t * 29 + ph[1]);
-          let y = p.y + 0.3 * Math.sin(t * 9 + ph[2]) + 0.07 * Math.sin(t * 33 + ph[3]);
-          // curls: where the bump is up, the pen spins a small loop
-          const curl = Math.pow(Math.max(0, Math.sin(t * Math.PI * 4 + ph[4])), 8);
-          x += 0.32 * curl * Math.cos(t * 120);
-          y += 0.32 * curl * Math.sin(t * 120);
-          raw.push({ x, y });
-        }
-        // fit it into the room under the navbar, inside the side margins
-        const xs = raw.map((p) => p.x);
-        const ys = raw.map((p) => p.y);
-        const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-        const bw = W() - side * 2 - longSide() * 0.5;
-        const bh = H() - topRoom - botRoom - longSide() * 0.3;
-        const pts = raw.map((p) => ({
-          x: W() / 2 + ((p.x - (x0 + x1) / 2) / (x1 - x0)) * bw,
-          y: topRoom + longSide() * 0.15 + bh / 2 + ((p.y - (y0 + y1) / 2) / (y1 - y0)) * bh,
-        }));
-        // measure along it so the pieces sit evenly spaced
-        const len = [0];
-        for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
-        const total = len[len.length - 1];
-        const at = (d: number) => {
-          let i = 1;
-          while (i < len.length - 1 && len[i] < d) i++;
-          const k = (d - len[i - 1]) / (len[i] - len[i - 1] || 1);
-          const a = pts[i - 1];
-          const b = pts[i];
-          return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, angle: Math.atan2(b.y - a.y, b.x - a.x) };
-        };
-        const n = cards.length;
-        const step = total / n;
-        const snake = Math.min(0.9, (step * 2.1) / longSide()); // overlapping like scales
-        const tl = gsap.timeline();
-        const DEAL = Math.min(0.03, 1.6 / n);
-        cards.forEach((s, i) => {
-          const p = at(i * step + step / 2);
-          s.zIndex = i;
-          s.position.set(p.x, p.y);
-          // tilted a little along the line (never upside down)
-          let a = p.angle;
-          if (a > Math.PI / 2) a -= Math.PI;
-          if (a < -Math.PI / 2) a += Math.PI;
-          s.rotation = a * 0.35 + rnd(-0.06, 0.06);
-          s.scale.set(s.data.base * snake);
-          s.data.pop = s.data.base * snake;
-          tl.call(
-            () => {
-              s.data.dealt = true;
-              reveal(s);
-            },
-            undefined,
-            i * DEAL,
-          );
+        // loading: a few pieces in a ring round "welcome to my storage room", turning slowly and
+        // widening as the work loads (each piece pops in as its picture arrives; the ring's are asked
+        // for first). Once everything is in, the ring folds into the middle onto the rest — the line
+        // fading and softening away as it does — and the stack bursts out over the canvas
+        const K = small() ? 8 : 10;
+        const ring = cards.slice(0, K);
+        const rest = cards.slice(K);
+        const ringScale = small() ? 0.55 : 0.5;
+        const pieceR = longSide() * ringScale * 0.6; // about half a ring piece
+        const roomR = Math.min(W() / 2 - room(), (H() - header()) / 2 - room()) - pieceR;
+        const R0 = Math.min(roomR, small() ? 120 : 200);
+        const R1 = Math.max(R0, Math.min(roomR, small() ? 165 : 330));
+        let radius = R0 * 0.85;
+        let spin = -Math.PI / 2;
+        let progress = 0;
+        ring.forEach((s, i) => {
+          s.zIndex = 500 + i;
+          s.scale.set(s.data.base * ringScale);
+          s.data.pop = s.data.base * ringScale;
+          s.data.dealt = true;
+          s.rotation = gsap.utils.random(-0.08, 0.08);
         });
-        // hold the snake until every picture is in (it fills in as they arrive), at most a few seconds
-        const coil = n * DEAL + 0.45;
-        tl.addPause(coil, () => {
-          let go = false;
-          const resume = () => {
-            if (go || dead) return;
-            go = true;
-            cards.forEach((s) => {
-              s.data.loaded = true;
+        const placeRing = () => {
+          ring.forEach((s, i) => {
+            const a = spin + (i / K) * Math.PI * 2;
+            s.position.set(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+          });
+        };
+        placeRing();
+        ring.forEach((s) => reveal(s));
+        const count = () => cards.filter((s) => s.data.loaded).length / cards.length;
+        ringTick = (dt) => {
+          progress += (count() - progress) * Math.min(1, dt * 3);
+          const target = R0 + (R1 - R0) * progress;
+          radius += (target - radius) * Math.min(1, dt * 4);
+          spin += dt * 0.25;
+          placeRing();
+        };
+        if (hello) gsap.fromTo(hello, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out" });
+
+        const started = performance.now();
+        let went = false;
+        const converge = () => {
+          if (went || dead) return;
+          went = true;
+          cards.forEach((s) => {
+            s.data.loaded = true;
+          });
+          // let the ring finish widening, give it a beat, then fold in
+          const wait = Math.max(0, 2200 - (performance.now() - started)) / 1000 + 0.5;
+          const tl = gsap.timeline({ delay: wait });
+          // the rest wait under the middle, out of sight, ready to burst with the ring
+          tl.call(() => {
+            ringTick = null;
+            rest.forEach((s) => {
+              s.zIndex = 0;
+              s.position.set(cx + gsap.utils.random(-16, 16), cy + gsap.utils.random(-16, 16));
+              s.scale.set(s.data.base);
+              s.rotation = 0;
+              s.alpha = 0;
+              s.data.dealt = true;
+              s.data.pop = 0;
               reveal(s);
             });
-            gsap.delayedCall(0.3, () => tl.resume());
-          };
-          allLoaded.then(resume);
-          gsap.delayedCall(8, resume);
-        });
-        // into the middle: the head first, the rest following it in, onto a stack
-        cards.forEach((s, i) => {
-          const sideways = Math.random() < 0.5;
-          const nudge = gsap.utils.random([-24, 24]);
-          const t = coil + i * 0.012;
-          tl.to(s, { x: cx + (sideways ? nudge : 0), y: cy + (sideways ? 0 : nudge), rotation: 0, duration: 0.7, ease: inOut }, t);
-          tl.to(s.scale, { x: s.data.base, y: s.data.base, duration: 0.7, ease: inOut }, t);
-        });
-        // the burst: every piece flies out to its spot together, staggered a hair
-        const burst = coil + n * 0.012 + 0.75;
-        cards.forEach((s, i) => {
-          tl.to(s, { x: s.data.home.x, y: s.data.home.y, duration: 1.1, ease: "expo.out" }, burst + i * 0.006);
-        });
-        tl.call(() => cards.forEach((s) => (s.zIndex = s.data.z)), undefined, burst + 0.15);
-        tl.call(() => {
-          live = true;
-          drag.enable();
-        });
+          });
+          // the line softens and fades as the ring closes on it
+          if (hello) tl.to(hello, { opacity: 0, filter: "blur(6px)", scale: 0.96, duration: 0.55, ease: "power2.out" }, 0);
+          ring.forEach((s, i) => {
+            const t = i * 0.035;
+            const nudge = gsap.utils.random(-20, 20);
+            tl.to(s, { x: cx + nudge, y: cy - nudge / 2, rotation: 0, duration: 0.8, ease: inOut }, t);
+            tl.to(s.scale, { x: s.data.base, y: s.data.base, duration: 0.8, ease: inOut }, t);
+          });
+          tl.to(rest, { alpha: 1, duration: 0.3, ease: "none" }, 0.5);
+          // the burst: every piece flies out to its spot together, staggered a hair
+          const burst = K * 0.035 + 0.85;
+          cards.forEach((s, i) => {
+            tl.to(s, { x: s.data.home.x, y: s.data.home.y, duration: 1.1, ease: "expo.out" }, burst + i * 0.006);
+          });
+          tl.call(() => cards.forEach((s) => (s.zIndex = s.data.z)), undefined, burst + 0.15);
+          tl.call(() => {
+            live = true;
+            drag.enable();
+          });
+        };
+        allLoaded.then(converge);
+        gsap.delayedCall(12, converge);
       }
 
       cleanup = () => {
@@ -641,6 +621,9 @@ export default function StorageCanvas() {
     <div className={styles.stage} data-lenis-prevent>
       <div ref={host} className={styles.canvas} aria-label="Storage: drag around to look through the work" />
       <div ref={dummy} className={styles.dummy} aria-hidden />
+      <p ref={welcome} className={styles.welcome}>
+        welcome to my storage room
+      </p>
     </div>
   );
 }

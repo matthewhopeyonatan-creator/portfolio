@@ -32,3 +32,31 @@
 }
 
 /* the load counter, alone in the middle until the work is in (then the intro plays by itself) */
+
+/* the loading line, in the middle of the ring (Host Grotesk Regular 20, all small caps); it fades
+   in with the ring and softens away as the ring folds into the middle */
+.welcome {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--header-h, 53px) + (100% - var(--header-h, 53px)) / 2);
+  translate: -50% -50%;
+  z-index: 1;
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-sans-stack);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variant-caps: all-small-caps;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .welcome {
+    white-space: normal;
+    width: 9em;
+  }
+}
