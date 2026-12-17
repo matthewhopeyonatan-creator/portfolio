@@ -133,6 +133,7 @@ export default function StorageCanvas() {
         };
       };
       const cards: Card[] = [];
+      const later: (() => void)[] = []; // video loads, started once the pictures are in
       for (let c = 0; c < COPIES; c++) {
         storageItems.forEach((item, k) => {
           const s = new PIXI.Container() as Card;
@@ -151,17 +152,17 @@ export default function StorageCanvas() {
           const video = item.video;
           if (video) {
             // a video starts as its still (so it never holds up the intro) and switches to the moving
-            // version once that has loaded; 8px corners at the canvas's base size (images and stills
-            // have theirs baked in)
-            loadVideo(video)
-              .then((vt) => {
-                if (dead) return;
-                fit(vt);
-                (s as unknown as { fit: typeof fit }).fit = () => {}; // the still mustn't replace it
-                s.data.loaded = true;
-                reveal(s);
-              })
-              .catch(() => {});
+            // version once that has loaded (asked for only after the pictures, so it doesn't slow
+            // them); 8px corners at the canvas's base size (images and stills have theirs baked in)
+            later.push(() =>
+              loadVideo(video)
+                .then((vt) => {
+                  if (dead) return;
+                  fit(vt);
+                  (s as unknown as { fit: typeof fit }).fit = () => {}; // the still mustn't replace it
+                })
+                .catch(() => {}),
+            );
             const r = (8 * Math.max(tw, th)) / 340;
             const m = new PIXI.Graphics().roundRect(-tw / 2, -th / 2, tw, th, r).fill(0xffffff);
             s.addChild(m);
@@ -196,7 +197,10 @@ export default function StorageCanvas() {
         }
       };
       const byItem = new Map<string, Promise<InstanceType<typeof PIXI.Texture>>>();
-      const allLoaded = Promise.all(
+      // started after the loading ring has asked for its posters, so those come first
+      let allLoaded: Promise<unknown> = Promise.resolve();
+      const loadAll = () =>
+        (allLoaded = Promise.all(
         cards.map((s) => {
           const src = (s as unknown as { src: string }).src;
           if (!byItem.has(src)) byItem.set(src, loadImage(src));
@@ -212,7 +216,7 @@ export default function StorageCanvas() {
               s.data.loaded = true;
             });
         }),
-      );
+      ).then(() => later.forEach((f) => f())));
 
       // where the canvas has been moved to: drag (with its throw) + wheel, eased
       const move = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -483,6 +487,7 @@ export default function StorageCanvas() {
       const cy = header() + (H() - header()) / 2;
       const hello = welcome.current;
       if (reduce) {
+        loadAll();
         // a fade instead: the line shows until the pictures are in, then the canvas fades up
         cards.forEach((s) => {
           s.alpha = 0;
@@ -504,47 +509,75 @@ export default function StorageCanvas() {
         };
         Promise.race([allLoaded, new Promise((r) => setTimeout(r, 10000))]).then(go);
       } else {
-        // loading: a few pieces in a ring round "welcome to my storage room", turning slowly and
-        // widening as the work loads (each piece pops in as its picture arrives; the ring's are asked
-        // for first). Once everything is in, the ring folds into the middle onto the rest — the line
-        // fading and softening away as it does — and the stack bursts out over the canvas
-        const K = small() ? 8 : 10;
-        const ring = cards.slice(0, K);
-        const rest = cards.slice(K);
-        const ringScale = small() ? 0.55 : 0.5;
-        const pieceR = longSide() * ringScale * 0.6; // about half a ring piece
-        const roomR = Math.min(W() / 2 - room(), (H() - header()) / 2 - room()) - pieceR;
-        const R0 = Math.min(roomR, small() ? 120 : 200);
-        const R1 = Math.max(R0, Math.min(roomR, small() ? 165 : 330));
-        let radius = R0 * 0.85;
-        let spin = -Math.PI / 2;
-        let progress = 0;
-        ring.forEach((s, i) => {
-          s.zIndex = 500 + i;
-          s.scale.set(s.data.base * ringScale);
-          s.data.pop = s.data.base * ringScale;
-          s.data.dealt = true;
-          s.rotation = gsap.utils.random(-0.08, 0.08);
+        // loading (after yzavoku.com): small posters, all one size (3:4, slight corners, no circles),
+        // set one after another round a circle about "welcome to my storage room" until it's whole,
+        // each as soon as its picture is in; the circle turns slowly. Once it's whole and everything
+        // has loaded, the posters fly into the middle one after another onto the stack — the line
+        // fading and softening away as they close in — and the stack bursts out over the canvas.
+        // The ring's posters are their own little sprites (the canvas's pieces wait, hidden, in the
+        // middle), so the canvas keeps every piece at its real shape
+        const N = small() ? 18 : 26;
+        const tw = small() ? 30 : 42; // poster size, px (3:4)
+        const th = (tw * 4) / 3;
+        const corner = small() ? 2 : 3;
+        const radius = Math.min(small() ? 130 : 240, Math.min(W() / 2 - room(), (H() - header()) / 2 - room()) - th / 2);
+        const posters = storageItems.filter((it) => !it.video && it.h / it.w > 1.2 && it.h / it.w < 1.6);
+        for (let i = posters.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [posters[i], posters[j]] = [posters[j], posters[i]];
+        }
+        const ringLayer = new PIXI.Container();
+        ringLayer.position.set(cx, cy);
+        app.stage.addChild(ringLayer);
+        type Thumb = { box: InstanceType<typeof PIXI.Container>; ready: boolean; a: number };
+        const thumbs: Thumb[] = Array.from({ length: N }, (_, i) => {
+          const it = posters[i % posters.length];
+          const box = new PIXI.Container();
+          const img = new PIXI.Sprite(PIXI.Texture.EMPTY);
+          img.anchor.set(0.5);
+          const m = new PIXI.Graphics().roundRect(-tw / 2, -th / 2, tw, th, corner).fill(0xffffff);
+          box.addChild(img, m);
+          img.mask = m;
+          box.visible = false;
+          ringLayer.addChild(box);
+          const t: Thumb = { box, ready: false, a: -Math.PI / 2 + (i / N) * Math.PI * 2 };
+          box.position.set(Math.cos(t.a) * radius, Math.sin(t.a) * radius);
+          loadImage(it.src)
+            .then((tex) => {
+              img.texture = tex;
+              const k = Math.max(tw / tex.width, th / tex.height); // cover the 3:4 frame
+              img.scale.set(k);
+              t.ready = true;
+            })
+            .catch(() => (t.ready = true));
+          return t;
         });
-        const placeRing = () => {
-          ring.forEach((s, i) => {
-            const a = spin + (i / K) * Math.PI * 2;
-            s.position.set(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
-          });
-        };
-        placeRing();
-        ring.forEach((s) => reveal(s));
-        const count = () => cards.filter((s) => s.data.loaded).length / cards.length;
+        loadAll();
+        // set them round in turn, clockwise from the top, never faster than one every 55ms
+        let next = 0;
+        let wait = 0;
+        let spin = 0;
+        let whole: () => void = () => {};
+        const ringDone = new Promise<void>((r) => (whole = r));
         ringTick = (dt) => {
-          progress += (count() - progress) * Math.min(1, dt * 3);
-          const target = R0 + (R1 - R0) * progress;
-          radius += (target - radius) * Math.min(1, dt * 4);
-          spin += dt * 0.25;
-          placeRing();
+          spin += dt * 0.12;
+          ringLayer.rotation = spin;
+          thumbs.forEach((t) => (t.box.rotation = -spin)); // the posters stay upright
+          wait -= dt;
+          if (next < N && wait <= 0 && thumbs[next].ready) {
+            const box = thumbs[next].box;
+            box.visible = true;
+            box.alpha = 0;
+            box.scale.set(0.6);
+            gsap.to(box, { alpha: 1, duration: 0.3, ease: "power2.out" });
+            gsap.to(box.scale, { x: 1, y: 1, duration: 0.35, ease: "back.out(2)" });
+            next++;
+            wait = 0.055;
+            if (next === N) whole();
+          }
         };
         if (hello) gsap.fromTo(hello, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out" });
 
-        const started = performance.now();
         let went = false;
         const converge = () => {
           if (went || dead) return;
@@ -552,14 +585,11 @@ export default function StorageCanvas() {
           cards.forEach((s) => {
             s.data.loaded = true;
           });
-          // let the ring finish widening, give it a beat, then fold in
-          const wait = Math.max(0, 2200 - (performance.now() - started)) / 1000 + 0.5;
-          const tl = gsap.timeline({ delay: wait });
-          // the rest wait under the middle, out of sight, ready to burst with the ring
+          const tl = gsap.timeline({ delay: 0.5 });
+          // the canvas's pieces wait in a stack in the middle, out of sight until the posters land
           tl.call(() => {
-            ringTick = null;
-            rest.forEach((s) => {
-              s.zIndex = 0;
+            cards.forEach((s) => {
+              s.zIndex = s.data.z;
               s.position.set(cx + gsap.utils.random(-16, 16), cy + gsap.utils.random(-16, 16));
               s.scale.set(s.data.base);
               s.rotation = 0;
@@ -569,28 +599,40 @@ export default function StorageCanvas() {
               reveal(s);
             });
           });
-          // the line softens and fades as the ring closes on it
+          // the line softens and fades as the circle closes on it
           if (hello) tl.to(hello, { opacity: 0, filter: "blur(6px)", scale: 0.96, duration: 0.55, ease: "power2.out" }, 0);
-          ring.forEach((s, i) => {
-            const t = i * 0.035;
-            const nudge = gsap.utils.random(-20, 20);
-            tl.to(s, { x: cx + nudge, y: cy - nudge / 2, rotation: 0, duration: 0.8, ease: inOut }, t);
-            tl.to(s.scale, { x: s.data.base, y: s.data.base, duration: 0.8, ease: inOut }, t);
+          // the posters fly in one after another, in the order they were set
+          const IN = 0.7;
+          const GAP = Math.min(0.03, 0.8 / N);
+          thumbs.forEach((t, i) => {
+            const at = i * GAP;
+            tl.to(t.box, { x: 0, y: 0, duration: IN, ease: inOut }, at);
+            tl.to(t.box.scale, { x: 1.6, y: 1.6, duration: IN, ease: inOut }, at);
           });
-          tl.to(rest, { alpha: 1, duration: 0.3, ease: "none" }, 0.5);
+          const landed = (N - 1) * GAP + IN;
+          // as the last lands the stack takes their place
+          tl.to(cards, { alpha: 1, duration: 0.25, ease: "none" }, landed - 0.25);
+          tl.to(ringLayer, { alpha: 0, duration: 0.25, ease: "none" }, landed - 0.15);
+          tl.call(() => {
+            ringTick = null;
+            ringLayer.destroy({ children: true });
+          }, undefined, landed + 0.1);
           // the burst: every piece flies out to its spot together, staggered a hair
-          const burst = K * 0.035 + 0.85;
+          const burst = landed + 0.15;
           cards.forEach((s, i) => {
             tl.to(s, { x: s.data.home.x, y: s.data.home.y, duration: 1.1, ease: "expo.out" }, burst + i * 0.006);
           });
-          tl.call(() => cards.forEach((s) => (s.zIndex = s.data.z)), undefined, burst + 0.15);
           tl.call(() => {
             live = true;
             drag.enable();
           });
         };
-        allLoaded.then(converge);
-        gsap.delayedCall(12, converge);
+        // fold in once the circle is whole and everything has loaded (or after 12s whatever)
+        Promise.all([ringDone, allLoaded]).then(converge);
+        gsap.delayedCall(12, () => {
+          thumbs.forEach((t) => (t.ready = true));
+          gsap.delayedCall(N * 0.06 + 0.2, converge);
+        });
       }
 
       cleanup = () => {
