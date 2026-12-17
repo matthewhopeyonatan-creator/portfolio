@@ -93,9 +93,15 @@ export default function StorageCanvas() {
           v.addEventListener("error", reject, { once: true });
           v.load();
         });
+      // mipmapped, so a 2000px poster shrunk to a ~300px piece stays clean instead of shimmering
+      const loadImage = (src: string) =>
+        PIXI.Assets.load<InstanceType<typeof PIXI.Texture>>({
+          src,
+          data: { autoGenerateMipmaps: true, scaleMode: "linear", maxAnisotropy: 8 },
+        });
       const textures = await Promise.all(
         storageItems.map((it) =>
-          (it.video ? loadVideo(it.video).catch(() => PIXI.Assets.load(it.src)) : PIXI.Assets.load(it.src)).then((t) => {
+          loadImage(it.src).then((t) => {
             done();
             return t;
           }),
@@ -124,18 +130,37 @@ export default function StorageCanvas() {
 
       // enough pieces to fill the space either side of the window: the set twice while it's small
       const COPIES = storageItems.length < 30 ? 2 : 1;
-      type Card = InstanceType<typeof PIXI.Sprite> & {
-        data: { size: number; speed: number; home: { x: number; y: number }; base: number; z: number };
+      type Card = InstanceType<typeof PIXI.Container> & {
+        data: { size: number; speed: number; home: { x: number; y: number }; base: number; z: number; tw: number; th: number };
       };
       const cards: Card[] = [];
       for (let c = 0; c < COPIES; c++) {
-        textures.forEach((tex) => {
-          const s = new PIXI.Sprite(tex) as Card;
-          s.anchor.set(0.5);
+        textures.forEach((tex, k) => {
+          const s = new PIXI.Container() as Card;
+          const img = new PIXI.Sprite(tex);
+          img.anchor.set(0.5);
+          s.addChild(img);
+          const tw = tex.width;
+          const th = tex.height;
+          const video = storageItems[k].video;
+          if (video) {
+            // a video starts as its still (so it never holds up the intro) and switches to the moving
+            // version once that has loaded; 8px corners at the canvas's base size (images and stills
+            // have theirs baked in)
+            loadVideo(video)
+              .then((vt) => {
+                if (!dead) img.texture = vt;
+              })
+              .catch(() => {});
+            const r = (8 * Math.max(tw, th)) / 340;
+            const m = new PIXI.Graphics().roundRect(-tw / 2, -th / 2, tw, th, r).fill(0xffffff);
+            s.addChild(m);
+            img.mask = m;
+          }
           s.eventMode = "static";
           s.cursor = "pointer";
-          const size = gsap.utils.random(0.8, 1.25, 0.01);
-          s.data = { size, speed: 0.6 + 0.4 * size, home: { x: 0, y: 0 }, base: 0, z: 0 };
+          const size = gsap.utils.random(0.85, 1.2, 0.01);
+          s.data = { size, speed: 0.6 + 0.4 * size, home: { x: 0, y: 0 }, base: 0, z: 0, tw, th };
           s.visible = false;
           world.addChild(s);
           cards.push(s);
@@ -155,34 +180,77 @@ export default function StorageCanvas() {
       let openCard: Card | null = null;
       const settling = new Set<Card>(); // pieces easing back to their place after being closed
 
-      // sizes: the long side of a piece is ~min(340, 58% of the window's width), −20% / +25%
+      // sizes: the long side of a piece is ~340px (−15% / +20%); on phones smaller, ~38% of the
+      // window's width, so a few sit on screen at once with room between them
+      const longSide = () => (small() ? W() * 0.38 : Math.min(340, W() * 0.58));
       const sizeCards = () => {
-        const longSide = Math.min(340, W() * 0.58);
         cards.forEach((s) => {
-          s.data.base = (longSide * s.data.size) / Math.max(s.texture.width, s.texture.height);
+          s.data.base = (longSide() * s.data.size) / Math.max(s.data.tw, s.data.th);
           if (s !== openCard) s.scale.set(s.data.base);
         });
       };
+      const half = (s: Card) => ({ x: (s.data.tw * s.data.base) / 2, y: (s.data.th * s.data.base) / 2 });
 
-      // the field the pieces wrap around in, centred on the window: as many windows as it takes to
-      // hold ~10 pieces each (at least two windows wide and tall); a loose grid (alternate rows offset
-      // half a cell) with a wide jitter, so pieces overlap their neighbours
-      const span = Math.max(2, Math.sqrt(cards.length / 10));
-      const field = () => ({ x0: (0.5 - span / 2) * W(), y0: (0.5 - span / 2) * H(), w: span * W(), h: span * H() });
+      // the field the pieces wrap around in, centred on the window. Its area is the pieces' own area
+      // times a room factor (a touch of overlap on desktop, roomier gaps on phones), never less than
+      // the window plus a piece each way, so the wrap never shows an empty edge
+      let F = { x0: 0, y0: 0, w: 1, h: 1 };
+      const field = () => F;
       const layout = () => {
-        const f = field();
-        const cols = Math.ceil(Math.sqrt(cards.length * (f.w / f.h)));
+        const area = cards.reduce((t, s) => t + 4 * half(s).x * half(s).y, 0);
+        const room = small() ? 2.1 : 1.15;
+        const aspect = W() / H();
+        const L = longSide() * 1.2;
+        const w = Math.max(W() + L, Math.sqrt(area * room * aspect));
+        const h = Math.max(H() + L, w / aspect);
+        F = { x0: W() / 2 - w / 2, y0: H() / 2 - h / 2, w, h };
+        // start from an even grid (alternate rows offset half a cell), jittered a little
+        const cols = Math.max(1, Math.round(Math.sqrt(cards.length * aspect)));
         const rows = Math.ceil(cards.length / cols);
-        const cw = f.w / cols;
-        const ch = f.h / rows;
+        const cw = w / cols;
+        const ch = h / rows;
         cards.forEach((s, i) => {
           const c = i % cols;
           const r = Math.floor(i / cols);
           s.data.home = {
-            x: f.x0 + (c + 0.5) * cw + gsap.utils.random(-0.38, 0.38) * cw + (r % 2 ? cw / 2 : 0),
-            y: f.y0 + (r + 0.5) * ch + gsap.utils.random(-0.38, 0.38) * ch,
+            x: F.x0 + (c + 0.5 + (r % 2 ? 0.5 : 0)) * cw + gsap.utils.random(-0.2, 0.2) * cw,
+            y: F.y0 + (r + 0.5) * ch + gsap.utils.random(-0.2, 0.2) * ch,
           };
         });
+        // then ease apart any two that cover too much of each other (measured across the wrap), so no
+        // piece is ever mostly hidden — on phones they keep a gap between them
+        const gap = small() ? 14 : 0;
+        const allow = small() ? 0 : 0.12; // share of the smaller piece another may cover
+        const wrapD = (d: number, span: number) => d - span * Math.round(d / span);
+        for (let it = 0; it < 60; it++) {
+          let moved = false;
+          for (let i = 0; i < cards.length; i++)
+            for (let j = i + 1; j < cards.length; j++) {
+              const a = cards[i];
+              const b = cards[j];
+              const ha = half(a);
+              const hb = half(b);
+              const dx = wrapD(b.data.home.x - a.data.home.x, w);
+              const dy = wrapD(b.data.home.y - a.data.home.y, h);
+              const ox = ha.x + hb.x + gap - Math.abs(dx);
+              const oy = ha.y + hb.y + gap - Math.abs(dy);
+              if (ox <= 0 || oy <= 0) continue;
+              const small2 = Math.min(ha.x * ha.y, hb.x * hb.y) * 4;
+              if (ox * oy <= allow * small2) continue;
+              moved = true;
+              // push along the easier axis, half each
+              if (ox < oy) {
+                const p = (ox / 2) * 0.6 * Math.sign(dx || 1);
+                a.data.home.x -= p;
+                b.data.home.x += p;
+              } else {
+                const p = (oy / 2) * 0.6 * Math.sign(dy || 1);
+                a.data.home.y -= p;
+                b.data.home.y += p;
+              }
+            }
+          if (!moved) break;
+        }
       };
       const sizeBackdrop = () => {
         backdrop.clear().rect(0, 0, W(), H()).fill({ color: 0xffffff, alpha: 0.001 });
@@ -265,8 +333,12 @@ export default function StorageCanvas() {
       // fading back in step; closing mirrors it, a little quicker, landing where the canvas has it
       const header = () => (document.querySelector("header") as HTMLElement | null)?.offsetHeight ?? 64;
       const room = () => (small() ? 20 : 40);
+      // on phones the open piece keeps a little of the canvas showing round it
       const bigScale = (s: Card) =>
-        Math.min((W() - room() * 2) / s.texture.width, (H() - header() - room() * 2) / s.texture.height);
+        Math.min(
+          (W() * (small() ? 0.84 : 1) - room() * 2) / s.data.tw,
+          ((H() - header()) * (small() ? 0.84 : 1) - room() * 2) / s.data.th,
+        );
       const middleY = () => header() + (H() - header()) / 2;
       const OPEN = reduce ? 0.3 : 0.8;
       const CLOSE = reduce ? 0.25 : 0.65;
@@ -334,16 +406,10 @@ export default function StorageCanvas() {
       window.addEventListener("keydown", onKey);
 
       const onResize = () => {
-        const prev = field();
         requestAnimationFrame(() => {
-          const f = field();
-          cards.forEach((s) => {
-            s.data.home = {
-              x: f.x0 + ((s.data.home.x - prev.x0) / prev.w) * f.w,
-              y: f.y0 + ((s.data.home.y - prev.y0) / prev.h) * f.h,
-            };
-          });
+          // a new window size gets a fresh, evenly spaced layout at the new piece size
           sizeCards();
+          layout();
           sizeBackdrop();
           if (openCard) {
             openCard.scale.set(bigScale(openCard));
@@ -368,26 +434,69 @@ export default function StorageCanvas() {
         gsap.to(cards, { alpha: 1, duration: 0.6, stagger: 0.01 });
         drag.enable();
       } else {
+        // the snake: an S across the window (three runs joined by two half-turns), the pieces dealt
+        // onto it head first, small, then the whole thing slithers into the middle, tail last, and
+        // bursts out over the canvas
+        // the turns stay inside the side margins, and the S sits in the middle of the room under the navbar
+        const side = small() ? 20 : Math.max(40, W() * 0.1);
+        const r = Math.min((H() - header() - (small() ? 120 : 160)) / 4, W() * 0.2);
+        const top = header() + (H() - header() - 4 * r) / 2;
+        const bot = top + 4 * r;
+        const xl = side + r;
+        const xr = W() - side - r;
+        const run = Math.max(1, xr - xl);
+        const turn = Math.PI * r;
+        const total = 3 * run + 2 * turn;
+        const at = (d: number) => {
+          // run 1 right → left on top, turn down on the left, run 2 left → right, turn on the right, run 3
+          if (d < run) return { x: xr - d, y: top };
+          d -= run;
+          if (d < turn) {
+            const a = d / r;
+            return { x: xl - r * Math.sin(a), y: top + r - r * Math.cos(a) };
+          }
+          d -= turn;
+          if (d < run) return { x: xl + d, y: top + 2 * r };
+          d -= run;
+          if (d < turn) {
+            const a = d / r;
+            return { x: xr + r * Math.sin(a), y: top + 3 * r - r * Math.cos(a) };
+          }
+          d -= turn;
+          return { x: xr - Math.min(d, run), y: bot };
+        };
+        const n = cards.length;
+        const step = total / n;
+        const snake = Math.min(1, (step * 2.1) / longSide()); // overlapping like scales
         const tl = gsap.timeline();
-        const DEAL = 0.04;
+        const DEAL = Math.min(0.03, 1.6 / n);
         cards.forEach((s, i) => {
-          const sideways = Math.random() < 0.5;
-          const nudge = gsap.utils.random([-40, 40]);
+          const p = at(i * step + step / 2);
           s.zIndex = i;
+          s.position.set(p.x, p.y);
+          s.scale.set(s.data.base * snake * 0.4);
           tl.call(
             () => {
-              s.position.set(cx + (sideways ? nudge : 0), cy + (sideways ? 0 : nudge));
               s.visible = true;
             },
             undefined,
             i * DEAL,
           );
-          tl.to(s, { x: cx, y: cy, duration: 0.35, ease: "power2.out" }, i * DEAL);
+          tl.to(s.scale, { x: s.data.base * snake, y: s.data.base * snake, duration: 0.35, ease: "back.out(2)" }, i * DEAL);
+        });
+        // into the middle: the head first, the rest following its path in, onto a stack
+        const coil = n * DEAL + 0.35;
+        cards.forEach((s, i) => {
+          const sideways = Math.random() < 0.5;
+          const nudge = gsap.utils.random([-24, 24]);
+          const t = coil + i * 0.012;
+          tl.to(s, { x: cx + (sideways ? nudge : 0), y: cy + (sideways ? 0 : nudge), duration: 0.7, ease: inOut }, t);
+          tl.to(s.scale, { x: s.data.base, y: s.data.base, duration: 0.7, ease: inOut }, t);
         });
         // the burst: every piece flies out to its spot together, staggered a hair
-        const burst = cards.length * DEAL + 0.3;
+        const burst = coil + n * 0.012 + 0.75;
         cards.forEach((s, i) => {
-          tl.to(s, { x: s.data.home.x, y: s.data.home.y, duration: 1.1, ease: "expo.out" }, burst + i * 0.01);
+          tl.to(s, { x: s.data.home.x, y: s.data.home.y, duration: 1.1, ease: "expo.out" }, burst + i * 0.006);
         });
         tl.call(() => cards.forEach((s) => (s.zIndex = s.data.z)), undefined, burst + 0.15);
         tl.call(() => {
