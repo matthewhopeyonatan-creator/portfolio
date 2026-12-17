@@ -17,15 +17,13 @@
  * page colour (and dark mode) shows through.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { storageItems } from "@/data/site";
 import styles from "./StorageCanvas.module.css";
 
 export default function StorageCanvas() {
   const host = useRef<HTMLDivElement>(null);
   const dummy = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
-  const [started, setStarted] = useState(false);
 
   // the page doesn't scroll: lock it to the window and pause Lenis while we're here
   useEffect(() => {
@@ -74,8 +72,6 @@ export default function StorageCanvas() {
       host.current.appendChild(app.canvas);
 
       // load every piece (videos as muted, looping video textures)
-      let loaded = 0;
-      const done = () => setProgress(Math.round((++loaded / storageItems.length) * 100));
       const loadVideo = (src: string) =>
         new Promise<InstanceType<typeof PIXI.Texture>>((resolve, reject) => {
           const v = document.createElement("video");
@@ -99,18 +95,6 @@ export default function StorageCanvas() {
           src,
           data: { autoGenerateMipmaps: true, scaleMode: "linear", maxAnisotropy: 8 },
         });
-      const textures = await Promise.all(
-        storageItems.map((it) =>
-          loadImage(it.src).then((t) => {
-            done();
-            return t;
-          }),
-        ),
-      );
-      if (dead) {
-        app.destroy(true, { children: true });
-        return;
-      }
 
       const W = () => app.screen.width;
       const H = () => app.screen.height;
@@ -125,31 +109,56 @@ export default function StorageCanvas() {
       const world = new PIXI.Container();
       world.sortableChildren = true;
       app.stage.addChild(world);
+      // the lens is only on while the pointer is held: a filter redraws the canvas through a texture,
+      // so it's drawn at the screen's own resolution ('inherit') and taken off again once it's flat,
+      // leaving the pieces drawn straight to the screen, as sharp as they come
       const lens = new BulgePinchFilter({ radius: 1, strength: 0, center: { x: 0.5, y: 0.5 } });
-      world.filters = reduce ? [] : [lens];
+      lens.resolution = "inherit";
 
       // enough pieces to fill the space either side of the window: the set twice while it's small
       const COPIES = storageItems.length < 30 ? 2 : 1;
       type Card = InstanceType<typeof PIXI.Container> & {
-        data: { size: number; speed: number; home: { x: number; y: number }; base: number; z: number; tw: number; th: number };
+        data: {
+          size: number;
+          speed: number;
+          home: { x: number; y: number };
+          base: number;
+          z: number;
+          tw: number;
+          th: number;
+          loaded: boolean;
+          dealt: boolean;
+          pop: number; // the scale it pops in at, once dealt and loaded
+        };
       };
       const cards: Card[] = [];
       for (let c = 0; c < COPIES; c++) {
-        textures.forEach((tex, k) => {
+        storageItems.forEach((item, k) => {
           const s = new PIXI.Container() as Card;
-          const img = new PIXI.Sprite(tex);
+          // the piece's size is known up front (data/site.ts), so it can be laid out before its
+          // picture arrives; the sprite is fitted to that size whatever the file's own size
+          const img = new PIXI.Sprite(PIXI.Texture.EMPTY);
           img.anchor.set(0.5);
           s.addChild(img);
-          const tw = tex.width;
-          const th = tex.height;
-          const video = storageItems[k].video;
+          const tw = item.w;
+          const th = item.h;
+          const fit = (t: InstanceType<typeof PIXI.Texture>) => {
+            img.texture = t;
+            img.scale.set(tw / t.width, th / t.height);
+          };
+          (s as unknown as { fit: typeof fit }).fit = fit;
+          const video = item.video;
           if (video) {
             // a video starts as its still (so it never holds up the intro) and switches to the moving
             // version once that has loaded; 8px corners at the canvas's base size (images and stills
             // have theirs baked in)
             loadVideo(video)
               .then((vt) => {
-                if (!dead) img.texture = vt;
+                if (dead) return;
+                fit(vt);
+                (s as unknown as { fit: typeof fit }).fit = () => {}; // the still mustn't replace it
+                s.data.loaded = true;
+                reveal(s);
               })
               .catch(() => {});
             const r = (8 * Math.max(tw, th)) / 340;
@@ -157,10 +166,11 @@ export default function StorageCanvas() {
             s.addChild(m);
             img.mask = m;
           }
+          (s as unknown as { src: string }).src = item.src;
           s.eventMode = "static";
           s.cursor = "pointer";
           const size = gsap.utils.random(0.85, 1.2, 0.01);
-          s.data = { size, speed: 0.6 + 0.4 * size, home: { x: 0, y: 0 }, base: 0, z: 0, tw, th };
+          s.data = { size, speed: 0.6 + 0.4 * size, home: { x: 0, y: 0 }, base: 0, z: 0, tw, th, loaded: false, dealt: false, pop: 0 };
           s.visible = false;
           world.addChild(s);
           cards.push(s);
@@ -173,8 +183,38 @@ export default function StorageCanvas() {
       }
       cards.forEach((s) => (s.data.z = Math.floor(Math.random() * 100)));
 
+      // a piece shows once it's both been dealt and its picture has arrived (whichever comes last),
+      // popping in; the pictures are asked for in the order they're dealt, so the head comes first
+      const reveal = (s: Card) => {
+        if (!s.data.loaded || !s.data.dealt || s.visible) return;
+        s.visible = true;
+        if (s.data.pop) {
+          const to = s.scale.x;
+          s.scale.set(to * 0.4);
+          gsap.to(s.scale, { x: to, y: to, duration: 0.35, ease: "back.out(2)" });
+        }
+      };
+      const byItem = new Map<string, Promise<InstanceType<typeof PIXI.Texture>>>();
+      const allLoaded = Promise.all(
+        cards.map((s) => {
+          const src = (s as unknown as { src: string }).src;
+          if (!byItem.has(src)) byItem.set(src, loadImage(src));
+          return byItem
+            .get(src)!
+            .then((t) => {
+              if (dead) return;
+              (s as unknown as { fit: (t: InstanceType<typeof PIXI.Texture>) => void }).fit(t);
+              s.data.loaded = true;
+              reveal(s);
+            })
+            .catch(() => {
+              s.data.loaded = true;
+            });
+        }),
+      );
+
       // where the canvas has been moved to: drag (with its throw) + wheel, eased
-      const move = { x: 0, y: 0 };
+      const move = { x: 0, y: 0, tx: 0, ty: 0 };
       const wheel = { x: 0, y: 0, tx: 0, ty: 0 };
       let live = false; // after the burst, positions follow the canvas
       let openCard: Card | null = null;
@@ -182,7 +222,7 @@ export default function StorageCanvas() {
 
       // sizes: the long side of a piece is ~340px (−15% / +20%); on phones smaller, ~38% of the
       // window's width, so a few sit on screen at once with room between them
-      const longSide = () => (small() ? W() * 0.38 : Math.min(340, W() * 0.58));
+      const longSide = () => (small() ? W() * 0.36 : Math.min(340, W() * 0.58));
       const sizeCards = () => {
         cards.forEach((s) => {
           s.data.base = (longSide() * s.data.size) / Math.max(s.data.tw, s.data.th);
@@ -198,7 +238,7 @@ export default function StorageCanvas() {
       const field = () => F;
       const layout = () => {
         const area = cards.reduce((t, s) => t + 4 * half(s).x * half(s).y, 0);
-        const room = small() ? 2.1 : 1.15;
+        const room = small() ? 2.7 : 1.6;
         const aspect = W() / H();
         const L = longSide() * 1.2;
         const w = Math.max(W() + L, Math.sqrt(area * room * aspect));
@@ -219,8 +259,8 @@ export default function StorageCanvas() {
         });
         // then ease apart any two that cover too much of each other (measured across the wrap), so no
         // piece is ever mostly hidden — on phones they keep a gap between them
-        const gap = small() ? 14 : 0;
-        const allow = small() ? 0 : 0.12; // share of the smaller piece another may cover
+        const gap = small() ? 22 : 0;
+        const allow = small() ? 0 : 0.05; // share of the smaller piece another may cover
         const wrapD = (d: number, span: number) => d - span * Math.round(d / span);
         for (let it = 0; it < 60; it++) {
           let moved = false;
@@ -275,9 +315,15 @@ export default function StorageCanvas() {
           s.position.set(p.x, p.y);
         }
       };
-      const tick = () => {
-        wheel.x += (wheel.tx - wheel.x) * 0.12;
-        wheel.y += (wheel.ty - wheel.y) * 0.12;
+      // smooth scrolling: drag and wheel set where the canvas is headed, and it eases there each
+      // frame (frame-rate independent), so every movement glides in and settles softly
+      const tick = (t: { deltaMS: number }) => {
+        const k = 1 - Math.pow(1 - 0.1, t.deltaMS / 16.67);
+        const kd = 1 - Math.pow(1 - 0.18, t.deltaMS / 16.67);
+        wheel.x += (wheel.tx - wheel.x) * k;
+        wheel.y += (wheel.ty - wheel.y) * k;
+        move.x += (move.tx - move.x) * kd;
+        move.y += (move.ty - move.y) * kd;
         if (live) place();
       };
       app.ticker.add(tick);
@@ -287,12 +333,12 @@ export default function StorageCanvas() {
         inertia: true,
         allowContextMenu: true,
         onDrag() {
-          move.x = this.x;
-          move.y = this.y;
+          move.tx = this.x;
+          move.ty = this.y;
         },
         onThrowUpdate() {
-          move.x = this.x;
-          move.y = this.y;
+          move.tx = this.x;
+          move.ty = this.y;
         },
       })[0];
       drag.disable();
@@ -316,6 +362,7 @@ export default function StorageCanvas() {
         if (reduce || !live || openCard) return;
         const r = app.canvas.getBoundingClientRect();
         toLens(e.clientX - r.left, e.clientY - r.top);
+        world.filters = [lens];
         gsap.to(lens, { strength: 0.25, duration: 0.4, delay: 0.1, ease: "power2.out", overwrite: true });
       };
       const onMove = (e: PointerEvent) => {
@@ -323,7 +370,16 @@ export default function StorageCanvas() {
         const r = app.canvas.getBoundingClientRect();
         toLens(e.clientX - r.left, e.clientY - r.top);
       };
-      const onUp = () => gsap.to(lens, { strength: 0, duration: 0.5, ease: "power2.out", overwrite: true });
+      const onUp = () =>
+        gsap.to(lens, {
+          strength: 0,
+          duration: 0.5,
+          ease: "power2.out",
+          overwrite: true,
+          onComplete: () => {
+            world.filters = [];
+          },
+        });
       app.canvas.addEventListener("pointerdown", onDown);
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
@@ -420,77 +476,129 @@ export default function StorageCanvas() {
       window.addEventListener("resize", onResize);
 
       // the intro, straight away: deal onto a stack in the middle at full strength, then burst out
-      setStarted(true);
       const cx = W() / 2;
       const cy = H() / 2;
       if (reduce) {
         cards.forEach((s) => {
           s.alpha = 0;
-          s.visible = true;
           s.zIndex = s.data.z;
+          s.data.dealt = true;
+          reveal(s);
         });
         live = true;
         place();
         gsap.to(cards, { alpha: 1, duration: 0.6, stagger: 0.01 });
         drag.enable();
       } else {
-        // the snake: an S across the window (three runs joined by two half-turns), the pieces dealt
-        // onto it head first, small, then the whole thing slithers into the middle, tail last, and
+        // the snake: a scribbled S across the window — an S (three runs joined by two half-turns)
+        // drawn loosely by hand: it wanders either side of the line, swells and tightens, and curls
+        // over itself here and there. The pieces are dealt onto it head first, small, tilted along
+        // the line, as their pictures arrive; then it slithers into the middle onto a stack and
         // bursts out over the canvas
-        // the turns stay inside the side margins, and the S sits in the middle of the room under the navbar
-        const side = small() ? 20 : Math.max(40, W() * 0.1);
-        const r = Math.min((H() - header() - (small() ? 120 : 160)) / 4, W() * 0.2);
-        const top = header() + (H() - header() - 4 * r) / 2;
-        const bot = top + 4 * r;
-        const xl = side + r;
-        const xr = W() - side - r;
-        const run = Math.max(1, xr - xl);
-        const turn = Math.PI * r;
-        const total = 3 * run + 2 * turn;
+        const side = small() ? 20 : 40;
+        const topRoom = header() + (small() ? 40 : 56);
+        const botRoom = small() ? 40 : 56;
+        // the S on a plan of its own (runs 4 long, turns of radius 1), sampled finely, then drawn by
+        // hand: a slow wander, a quicker wobble, and a few curls where the pen loops back on itself
+        const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+        const ph = [rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28)];
+        const RUN = small() ? 2.2 : 4.5;
+        const TURN = Math.PI;
+        const LEN = 3 * RUN + 2 * TURN;
+        const sAt = (d: number) => {
+          if (d < RUN) return { x: RUN - d, y: 0 };
+          d -= RUN;
+          if (d < TURN) return { x: -Math.sin(d), y: 1 - Math.cos(d) };
+          d -= TURN;
+          if (d < RUN) return { x: d, y: 2 };
+          d -= RUN;
+          if (d < TURN) return { x: RUN + Math.sin(d), y: 3 - Math.cos(d) };
+          d -= TURN;
+          return { x: RUN - Math.min(d, RUN), y: 4 };
+        };
+        const raw: { x: number; y: number }[] = [];
+        const N = 1200;
+        for (let i = 0; i <= N; i++) {
+          const d = (i / N) * LEN;
+          const t = i / N;
+          const p = sAt(d);
+          let x = p.x + 0.28 * Math.sin(t * 7 + ph[0]) + 0.08 * Math.sin(t * 29 + ph[1]);
+          let y = p.y + 0.3 * Math.sin(t * 9 + ph[2]) + 0.07 * Math.sin(t * 33 + ph[3]);
+          // curls: where the bump is up, the pen spins a small loop
+          const curl = Math.pow(Math.max(0, Math.sin(t * Math.PI * 4 + ph[4])), 8);
+          x += 0.32 * curl * Math.cos(t * 120);
+          y += 0.32 * curl * Math.sin(t * 120);
+          raw.push({ x, y });
+        }
+        // fit it into the room under the navbar, inside the side margins
+        const xs = raw.map((p) => p.x);
+        const ys = raw.map((p) => p.y);
+        const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+        const bw = W() - side * 2 - longSide() * 0.5;
+        const bh = H() - topRoom - botRoom - longSide() * 0.3;
+        const pts = raw.map((p) => ({
+          x: W() / 2 + ((p.x - (x0 + x1) / 2) / (x1 - x0)) * bw,
+          y: topRoom + longSide() * 0.15 + bh / 2 + ((p.y - (y0 + y1) / 2) / (y1 - y0)) * bh,
+        }));
+        // measure along it so the pieces sit evenly spaced
+        const len = [0];
+        for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+        const total = len[len.length - 1];
         const at = (d: number) => {
-          // run 1 right → left on top, turn down on the left, run 2 left → right, turn on the right, run 3
-          if (d < run) return { x: xr - d, y: top };
-          d -= run;
-          if (d < turn) {
-            const a = d / r;
-            return { x: xl - r * Math.sin(a), y: top + r - r * Math.cos(a) };
-          }
-          d -= turn;
-          if (d < run) return { x: xl + d, y: top + 2 * r };
-          d -= run;
-          if (d < turn) {
-            const a = d / r;
-            return { x: xr + r * Math.sin(a), y: top + 3 * r - r * Math.cos(a) };
-          }
-          d -= turn;
-          return { x: xr - Math.min(d, run), y: bot };
+          let i = 1;
+          while (i < len.length - 1 && len[i] < d) i++;
+          const k = (d - len[i - 1]) / (len[i] - len[i - 1] || 1);
+          const a = pts[i - 1];
+          const b = pts[i];
+          return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, angle: Math.atan2(b.y - a.y, b.x - a.x) };
         };
         const n = cards.length;
         const step = total / n;
-        const snake = Math.min(1, (step * 2.1) / longSide()); // overlapping like scales
+        const snake = Math.min(0.9, (step * 2.1) / longSide()); // overlapping like scales
         const tl = gsap.timeline();
         const DEAL = Math.min(0.03, 1.6 / n);
         cards.forEach((s, i) => {
           const p = at(i * step + step / 2);
           s.zIndex = i;
           s.position.set(p.x, p.y);
-          s.scale.set(s.data.base * snake * 0.4);
+          // tilted a little along the line (never upside down)
+          let a = p.angle;
+          if (a > Math.PI / 2) a -= Math.PI;
+          if (a < -Math.PI / 2) a += Math.PI;
+          s.rotation = a * 0.35 + rnd(-0.06, 0.06);
+          s.scale.set(s.data.base * snake);
+          s.data.pop = s.data.base * snake;
           tl.call(
             () => {
-              s.visible = true;
+              s.data.dealt = true;
+              reveal(s);
             },
             undefined,
             i * DEAL,
           );
-          tl.to(s.scale, { x: s.data.base * snake, y: s.data.base * snake, duration: 0.35, ease: "back.out(2)" }, i * DEAL);
         });
-        // into the middle: the head first, the rest following its path in, onto a stack
-        const coil = n * DEAL + 0.35;
+        // hold the snake until every picture is in (it fills in as they arrive), at most a few seconds
+        const coil = n * DEAL + 0.45;
+        tl.addPause(coil, () => {
+          let go = false;
+          const resume = () => {
+            if (go || dead) return;
+            go = true;
+            cards.forEach((s) => {
+              s.data.loaded = true;
+              reveal(s);
+            });
+            gsap.delayedCall(0.3, () => tl.resume());
+          };
+          allLoaded.then(resume);
+          gsap.delayedCall(8, resume);
+        });
+        // into the middle: the head first, the rest following it in, onto a stack
         cards.forEach((s, i) => {
           const sideways = Math.random() < 0.5;
           const nudge = gsap.utils.random([-24, 24]);
           const t = coil + i * 0.012;
-          tl.to(s, { x: cx + (sideways ? nudge : 0), y: cy + (sideways ? 0 : nudge), duration: 0.7, ease: inOut }, t);
+          tl.to(s, { x: cx + (sideways ? nudge : 0), y: cy + (sideways ? 0 : nudge), rotation: 0, duration: 0.7, ease: inOut }, t);
           tl.to(s.scale, { x: s.data.base, y: s.data.base, duration: 0.7, ease: inOut }, t);
         });
         // the burst: every piece flies out to its spot together, staggered a hair
@@ -533,11 +641,6 @@ export default function StorageCanvas() {
     <div className={styles.stage} data-lenis-prevent>
       <div ref={host} className={styles.canvas} aria-label="Storage: drag around to look through the work" />
       <div ref={dummy} className={styles.dummy} aria-hidden />
-      {!started && (
-        <p className={styles.loading} aria-live="polite">
-          {progress}%
-        </p>
-      )}
     </div>
   );
 }

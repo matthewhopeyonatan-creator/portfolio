@@ -32,15 +32,3 @@
 }
 
 /* the load counter, alone in the middle until the work is in (then the intro plays by itself) */
-.loading {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  margin: 0;
-  color: var(--color-ink);
-  font-size: 24px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
