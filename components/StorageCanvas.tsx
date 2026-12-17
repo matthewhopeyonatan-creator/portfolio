@@ -165,9 +165,9 @@ export default function StorageCanvas() {
       };
 
       // the field the pieces wrap around in, centred on the window: as many windows as it takes to
-      // hold ~8 pieces each (at least two windows wide and tall); a loose grid (alternate rows offset
+      // hold ~10 pieces each (at least two windows wide and tall); a loose grid (alternate rows offset
       // half a cell) with a wide jitter, so pieces overlap their neighbours
-      const span = Math.max(2, Math.sqrt(cards.length / 8));
+      const span = Math.max(2, Math.sqrt(cards.length / 10));
       const field = () => ({ x0: (0.5 - span / 2) * W(), y0: (0.5 - span / 2) * H(), w: span * W(), h: span * H() });
       const layout = () => {
         const f = field();
