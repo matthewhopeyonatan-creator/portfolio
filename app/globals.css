@@ -375,9 +375,14 @@ html.modal-open {
 }
 
 /* /storage: the page itself never scrolls — the canvas pans instead (StorageCanvas) */
-html.storage-locked,
-html.storage-locked body {
+html.storage-locked {
   overflow: hidden;
-  height: 100%;
   overscroll-behavior: none;
+}
+
+/* the page holds nothing but the navbar in flow, so give it the window's height — the shop's
+   overflow-x on body would otherwise clip everything below the navbar (the light / dark sign) */
+:root.storage-locked,
+:root.storage-locked body {
+  height: 100%; /* :root to outrank lenis.css's html.lenis { height: auto } */
 }

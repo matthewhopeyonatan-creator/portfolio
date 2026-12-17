@@ -377,7 +377,7 @@ export const grocersSelects: {
  * /storage — the endless canvas of work (`components/StorageCanvas`). A test set for now; each
  * image in `public/storage/`, its long side at most 1400px.
  */
-export const storageItems: { title: string; src: string; w: number; h: number }[] = [
+export const storageItems: { title: string; src: string; w: number; h: number; video?: string }[] = [
   { title: "CrowdVolt re:wind — SF launch party", src: "/storage/rewind-party.webp", w: 1050, h: 1400 },
   { title: "DJ sketch", src: "/storage/dj-sketch.webp", w: 1400, h: 1400 },
   { title: "New Music Friday", src: "/storage/new-music-friday.webp", w: 1050, h: 1400 },
@@ -387,4 +387,31 @@ export const storageItems: { title: string; src: string; w: number; h: number }[
   { title: "Factory Town — Miami Music Week", src: "/storage/factory-town.webp", w: 1000, h: 1000 },
   { title: "Gorgon City — Enter the Realm", src: "/storage/gorgon-city.webp", w: 1000, h: 1000 },
   { title: "Zey Zey — Pnk Party Music Week", src: "/storage/zey-zey.webp", w: 1000, h: 1000 },
+  { title: "No More Excuses", src: "/storage/no-more-excuses.webp", w: 1050, h: 1400 },
+  { title: "Ultra Music Festival", src: "/storage/ultra.webp", w: 1000, h: 1000 },
+  { title: "Solid Grooves Giveaway", src: "/storage/solid-grooves.webp", w: 1080, h: 1350 },
+  { title: "Land to Sea — the calendar", src: "/storage/land-to-sea-calendar.webp", w: 1050, h: 1400 },
+  { title: "Land to Sea — the note", src: "/storage/land-to-sea-note.webp", w: 1050, h: 1400 },
+  { title: "Chili Boy", src: "/storage/chili-boy.webp", w: 600, h: 600 },
+  { title: "The Mood Room — recap", src: "/storage/mood-room-recap.webp", w: 1050, h: 1400 },
+  { title: "Designers and a room full of flowers", src: "/storage/ikebana-recap.webp", w: 1050, h: 1400 },
+  { title: "Up for Coffee?", src: "/storage/up-for-coffee.webp", w: 1050, h: 1400 },
+  { title: "Fatboy recap", src: "/storage/fatboy-recap.webp", w: 720, h: 960, video: "/storage/fatboy-recap.mp4" },
+  { title: "Golden Hours", src: "/storage/golden-hours.webp", w: 1050, h: 1400 },
+  { title: "Spotify × Design Meetup — Backstage Pass", src: "/storage/spotify-backstage.webp", w: 1050, h: 1400 },
+  { title: "Figma × Design Meetup — SF intern picnic", src: "/storage/sf-intern-picnic.webp", w: 1051, h: 1400 },
+  { title: "At Scale — Google × Design Meetup", src: "/storage/at-scale.webp", w: 1050, h: 1400 },
+  { title: "iDesignMeetup", src: "/storage/idesignmeetup.webp", w: 1050, h: 1400 },
+  { title: "Design Fest — booths", src: "/storage/design-fest-booths.webp", w: 1400, h: 1400 },
+  { title: "DCC Cafe — Fall 2024", src: "/storage/dcc-cafe.webp", w: 1400, h: 1400 },
+  { title: "Design Fest", src: "/storage/design-fest.webp", w: 1400, h: 1400 },
+  { title: "DCC Field Day", src: "/storage/field-day.webp", w: 1400, h: 890 },
+  { title: "Summer Spotlights", src: "/storage/summer-spotlights.webp", w: 1400, h: 1400 },
+  { title: "What is DCC?", src: "/storage/what-is-dcc.webp", w: 1400, h: 1400 },
+  { title: "Shapes", src: "/storage/shapes.webp", w: 500, h: 700 },
+  { title: "I finally got Adobe Illustrator", src: "/storage/adobe-illustrator.webp", w: 1280, h: 1024 },
+  { title: "Designs for Humans — DCC showcase", src: "/storage/designs-for-humans.webp", w: 1400, h: 1400 },
+  { title: "The Mood Room", src: "/storage/mood-room-cover.webp", w: 720, h: 960, video: "/storage/mood-room-cover.mp4" },
+  { title: "iDesignMeetup recap", src: "/storage/apple-recap.webp", w: 720, h: 960, video: "/storage/apple-recap.mp4" },
+  { title: "Spotify × Design Meetup recap", src: "/storage/spotify-recap.webp", w: 720, h: 960, video: "/storage/spotify-recap.mp4" },
 ];

@@ -3,6 +3,7 @@
 .stage {
   position: fixed;
   inset: 0;
+  z-index: 0; /* under the light / dark sign (10) and the navbar (50) */
   overflow: hidden;
   touch-action: none;
 }
@@ -30,45 +31,16 @@
   visibility: hidden;
 }
 
-/* "play", alone in the middle, set like the navbar's links */
-.play {
+/* the load counter, alone in the middle until the work is in (then the intro plays by itself) */
+.loading {
   position: absolute;
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  padding: 8px 4px;
-  border: 0;
-  background: none;
+  margin: 0;
   color: var(--color-ink);
-  font: inherit;
   font-size: 24px;
   line-height: 1;
-  cursor: pointer;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 0% 1px;
-  transition:
-    background-size var(--dur-hover) var(--ease-out),
-    scale var(--dur-press) var(--ease-out);
-}
-
-.play:disabled {
-  cursor: progress;
   font-variant-numeric: tabular-nums;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .play:not(:disabled):hover {
-    background-size: 100% 1px;
-  }
-}
-
-.play:active {
-  scale: 0.97;
-}
-
-.play:focus-visible {
-  outline: 1px solid var(--color-ink);
-  outline-offset: 4px;
+  pointer-events: none;
 }
