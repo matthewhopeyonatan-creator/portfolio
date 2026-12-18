@@ -465,4 +465,11 @@ export const storageItems: { title: string; src: string; w: number; h: number; v
   { title: "DCC coffee chats", src: "/storage/dcc-coffee-chats.webp", w: 2200, h: 2200 },
   { title: "DCC info session 2", src: "/storage/dcc-info-session.webp", w: 2200, h: 2200 },
   { title: "Whales — Virtual Gallery", src: "/storage/whales-gallery.webp", w: 1080, h: 1440, video: "/storage/whales-gallery.mp4" },
+  { title: "Analeah — night portrait", src: "/storage/analeah-walking.webp", w: 1238, h: 2200 },
+  { title: "DCC applications close tonight", src: "/storage/dcc-applications-close.webp", w: 2200, h: 2200 },
+  { title: "Shmood — DCC Fall 2024 final showcase", src: "/storage/shmood-showcase.webp", w: 1920, h: 1080 },
+  { title: "Tokyo Tower", src: "/storage/tokyo-tower.webp", w: 1170, h: 1447 },
+  { title: "Manhattan Bridge", src: "/storage/manhattan-bridge.webp", w: 1170, h: 1438 },
+  { title: "Kamo River, Kyoto", src: "/storage/kamo-river.webp", w: 2200, h: 1466 },
+  { title: "Stairwell portrait", src: "/storage/stairwell-portrait.webp", w: 1238, h: 2200 },
 ];
