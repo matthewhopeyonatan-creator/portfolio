@@ -437,4 +437,11 @@ export const storageItems: { title: string; src: string; w: number; h: number; v
   { title: "Designing Interface Futures — demo night", src: "/storage/interface-futures.webp", w: 1081, h: 1440 },
   { title: "Design Meetup membership", src: "/storage/reel-0903.webp", w: 1080, h: 1440, video: "/storage/reel-0903.mp4" },
   { title: "Phone demo", src: "/storage/clip-8804.webp", w: 900, h: 720, video: "/storage/clip-8804.mp4" },
+  { title: "Pottery plate", src: "/storage/pottery-plate.webp", w: 818, h: 612 },
+  { title: "Design Horror Stories — Confessions and Confections", src: "/storage/horror-stories.webp", w: 1080, h: 1440 },
+  { title: "Autumn Atelier — Coffee with Creatives (brown)", src: "/storage/autumn-atelier-brown.webp", w: 1080, h: 1350 },
+  { title: "Design Meetup Cafe — San Francisco", src: "/storage/design-meetup-cafe.webp", w: 1040, h: 1440 },
+  { title: "DCC applications are open", src: "/storage/dcc-applications-open.webp", w: 2200, h: 2200 },
+  { title: "DCC coffee chats", src: "/storage/dcc-coffee-chats.webp", w: 2200, h: 2200 },
+  { title: "DCC info session 2", src: "/storage/dcc-info-session.webp", w: 2200, h: 2200 },
 ];
