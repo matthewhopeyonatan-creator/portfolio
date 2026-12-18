@@ -3,14 +3,13 @@
 /**
  * /storage — an endless canvas of work (after davidebaratta.com/archive, which is PixiJS + GSAP).
  *
- * It plays by itself once the work has loaded: the pieces deal onto a stack in the middle, fast and
- * at full strength, each landing a little off true; then the stack bursts out over a loose,
- * overlapping grid. From there the canvas goes on forever in every direction — drag (with a throw
- * that glides to a stop), or scroll / trackpad either way. Pieces that leave one edge come back on
- * the other, and each moves at a speed tied to its size, so the bigger ones feel nearer. While the
- * pointer is held down a lens bulges the whole canvas around it. Click a piece to bring it to the
- * middle, as big as the window allows, the rest fading back; click it, the background or Esc to
- * put it back. Videos play on the canvas, muted and looping.
+ * It plays by itself: a ring of small posters fills in round "welcome to my storage room" while the
+ * work loads, then folds into the middle and bursts out over an even, spaced-out grid (no overlaps).
+ * From there the canvas goes on forever in every direction — drag (with a throw that glides to a
+ * stop), or scroll / trackpad either way, eased. Pieces that leave one edge come back on the other,
+ * all moving together so the spacing holds. While the pointer is held down a lens bulges the canvas
+ * around it. Click a piece to bring it to the middle, as big as the window allows, the rest fading
+ * back; any click or Esc puts it back. Videos play on the canvas, muted and looping.
  *
  * No vertical page scroll here: the page is locked to the window and Lenis is paused. PixiJS and
  * GSAP are loaded only on this page (dynamic imports). The canvas is transparent, so the shop's
@@ -172,7 +171,7 @@ export default function StorageCanvas() {
           s.eventMode = "static";
           s.cursor = "pointer";
           const size = gsap.utils.random(0.85, 1.2, 0.01);
-          s.data = { size, speed: 0.6 + 0.4 * size, home: { x: 0, y: 0 }, base: 0, z: 0, tw, th, loaded: false, dealt: false, pop: 0 };
+          s.data = { size, speed: 1, home: { x: 0, y: 0 }, base: 0, z: 0, tw, th, loaded: false, dealt: false, pop: 0 };
           s.visible = false;
           world.addChild(s);
           cards.push(s);
@@ -243,7 +242,7 @@ export default function StorageCanvas() {
       const field = () => F;
       const layout = () => {
         const area = cards.reduce((t, s) => t + 4 * half(s).x * half(s).y, 0);
-        const room = small() ? 1.7 : 1.6;
+        const room = small() ? 1.7 : 2;
         const aspect = W() / H();
         const L = longSide() * 1.2;
         const w = Math.max(W() + L, Math.sqrt(area * room * aspect));
@@ -262,12 +261,13 @@ export default function StorageCanvas() {
             y: F.y0 + (r + 0.5) * ch + gsap.utils.random(-0.2, 0.2) * ch,
           };
         });
-        // then ease apart any two that cover too much of each other (measured across the wrap), so no
-        // piece is ever mostly hidden — on phones they keep a gap between them
-        const gap = small() ? 12 : 0;
-        const allow = small() ? 0 : 0.05; // share of the smaller piece another may cover
+        // then ease apart any two that touch (measured across the wrap), so nothing overlaps and every
+        // piece keeps a clear gap round it. Every piece scrolls at the same speed, so this spacing
+        // holds however far the canvas is dragged (per-piece parallax drifted them into clumps)
+        const gap = small() ? 12 : 24;
+        const allow = 0;
         const wrapD = (d: number, span: number) => d - span * Math.round(d / span);
-        for (let it = 0; it < 60; it++) {
+        for (let it = 0; it < 200; it++) {
           let moved = false;
           for (let i = 0; i < cards.length; i++)
             for (let j = i + 1; j < cards.length; j++) {
