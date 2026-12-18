@@ -248,6 +248,26 @@ export const grocersSelects: {
   /** a big one: two to a row instead of three */
   wide?: boolean;
 }[] = [
+  // row 1: Whales (moving), Golden Hours, Up for Coffee?
+  {
+    title: "Whales — Virtual Gallery",
+    source: "Whales × July AI",
+    price: "$212.00",
+    src: "/graphics/poster-23.webp",
+    video: "/graphics/select-23.mp4",
+  },
+  {
+    title: "Golden Hours",
+    source: "Personal",
+    price: "$164.00",
+    src: "/graphics/poster-24.webp",
+  },
+  {
+    title: "Up for Coffee?",
+    source: "Cozy Cafe Hours",
+    price: "$96.00",
+    src: "/graphics/poster-25.webp",
+  },
   {
     title: "The Mood Room",
     source: "Design Meetup × Adobe Firefly",
@@ -444,4 +464,5 @@ export const storageItems: { title: string; src: string; w: number; h: number; v
   { title: "DCC applications are open", src: "/storage/dcc-applications-open.webp", w: 2200, h: 2200 },
   { title: "DCC coffee chats", src: "/storage/dcc-coffee-chats.webp", w: 2200, h: 2200 },
   { title: "DCC info session 2", src: "/storage/dcc-info-session.webp", w: 2200, h: 2200 },
+  { title: "Whales — Virtual Gallery", src: "/storage/whales-gallery.webp", w: 1080, h: 1440, video: "/storage/whales-gallery.mp4" },
 ];
