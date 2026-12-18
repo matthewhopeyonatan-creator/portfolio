@@ -1,4 +1,4 @@
-/* Layout from Figma (nav left · logo centred · cart right · 2px rule), scaled down to a compact bar.
+/* Layout from Figma (nav left · logo centred · cart right · 0.7px rule), scaled down to a compact bar.
    Sticky: slides up out of view while scrolling down, slides back in on scroll up. */
 .header {
   position: sticky;
@@ -10,11 +10,25 @@
   height: var(--header-h);
   padding: 0 var(--gutter);
   background: var(--color-bg);
-  border-bottom: 2px solid var(--color-ink); /* the navbar keeps a 2px rule (every other line is --rule) */
   transform: translate3d(0, 0, 0);
   /* reveal: quick and decisive — this fires every time the scroll direction flips */
   transition: transform 240ms var(--ease-out);
   will-change: transform;
+}
+
+/* the navbar's rule, 0.7px (asked for; was 2px): a 1px line scaled down, since browsers round a
+   border thinner than a pixel up to a whole one */
+.header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-ink);
+  transform: scaleY(0.7);
+  transform-origin: bottom;
+  pointer-events: none;
 }
 
 /* Home-page intro: wait above the screen, then glide down after the hero has landed.
