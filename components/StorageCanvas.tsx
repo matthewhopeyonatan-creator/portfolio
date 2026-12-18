@@ -124,6 +124,7 @@ export default function StorageCanvas() {
           home: { x: number; y: number };
           base: number;
           z: number;
+          layer: number; // 0 back, 1 front
           tw: number;
           th: number;
           loaded: boolean;
@@ -152,7 +153,7 @@ export default function StorageCanvas() {
           if (video) {
             // a video starts as its still (so it never holds up the intro) and switches to the moving
             // version once that has loaded (asked for only after the pictures, so it doesn't slow
-            // them); 8px corners at the canvas's base size (images and stills have theirs baked in)
+            // them)
             later.push(() =>
               loadVideo(video)
                 .then((vt) => {
@@ -162,27 +163,28 @@ export default function StorageCanvas() {
                 })
                 .catch(() => {}),
             );
-            const r = (8 * Math.max(tw, th)) / 340;
-            const m = new PIXI.Graphics().roundRect(-tw / 2, -th / 2, tw, th, r).fill(0xffffff);
-            s.addChild(m);
-            img.mask = m;
           }
           (s as unknown as { src: string }).src = item.src;
           s.eventMode = "static";
           s.cursor = "pointer";
           const size = gsap.utils.random(0.85, 1.2, 0.01);
-          s.data = { size, speed: 1, home: { x: 0, y: 0 }, base: 0, z: 0, tw, th, loaded: false, dealt: false, pop: 0 };
+          s.data = { size, speed: 1, home: { x: 0, y: 0 }, base: 0, z: 0, layer: 0, tw, th, loaded: false, dealt: false, pop: 0 };
           s.visible = false;
           world.addChild(s);
           cards.push(s);
         });
       }
-      // shuffle so copies of the same piece don't sit together; layer them at random so overlaps vary
+      // shuffle so copies of the same piece don't sit together, then deal them into two layers, back
+      // and front, alternately (so neighbours on the grid are on different layers): within a layer
+      // nothing touches; a front piece may lie slightly over a back one
       for (let i = cards.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [cards[i], cards[j]] = [cards[j], cards[i]];
       }
-      cards.forEach((s) => (s.data.z = Math.floor(Math.random() * 100)));
+      cards.forEach((s, i) => {
+        s.data.layer = i % 2;
+        s.data.z = s.data.layer * 100 + Math.floor(Math.random() * 100);
+      });
 
       // a piece shows once it's both been dealt and its picture has arrived (whichever comes last),
       // popping in; the pictures are asked for in the order they're dealt, so the head comes first
@@ -242,7 +244,7 @@ export default function StorageCanvas() {
       const field = () => F;
       const layout = () => {
         const area = cards.reduce((t, s) => t + 4 * half(s).x * half(s).y, 0);
-        const room = small() ? 1.7 : 2;
+        const room = small() ? 1.45 : 1.5;
         const aspect = W() / H();
         const L = longSide() * 1.2;
         const w = Math.max(W() + L, Math.sqrt(area * room * aspect));
@@ -261,11 +263,12 @@ export default function StorageCanvas() {
             y: F.y0 + (r + 0.5) * ch + gsap.utils.random(-0.2, 0.2) * ch,
           };
         });
-        // then ease apart any two that touch (measured across the wrap), so nothing overlaps and every
-        // piece keeps a clear gap round it. Every piece scrolls at the same speed, so this spacing
-        // holds however far the canvas is dragged (per-piece parallax drifted them into clumps)
+        // then ease pieces apart (measured across the wrap): two on the same layer never touch and keep
+        // a clear gap; a front piece may cover a back one only slightly (at most ~15% of the smaller),
+        // so the layers overlap a little and nothing is ever mostly hidden. Every piece scrolls at the
+        // same speed, so this holds however far the canvas is dragged
         const gap = small() ? 12 : 24;
-        const allow = 0;
+        const cross = small() ? 0.1 : 0.15;
         const wrapD = (d: number, span: number) => d - span * Math.round(d / span);
         for (let it = 0; it < 200; it++) {
           let moved = false;
@@ -277,11 +280,13 @@ export default function StorageCanvas() {
               const hb = half(b);
               const dx = wrapD(b.data.home.x - a.data.home.x, w);
               const dy = wrapD(b.data.home.y - a.data.home.y, h);
-              const ox = ha.x + hb.x + gap - Math.abs(dx);
-              const oy = ha.y + hb.y + gap - Math.abs(dy);
+              const same = a.data.layer === b.data.layer;
+              const g = same ? gap : 0;
+              const ox = ha.x + hb.x + g - Math.abs(dx);
+              const oy = ha.y + hb.y + g - Math.abs(dy);
               if (ox <= 0 || oy <= 0) continue;
               const small2 = Math.min(ha.x * ha.y, hb.x * hb.y) * 4;
-              if (ox * oy <= allow * small2) continue;
+              if (!same && ox * oy <= cross * small2) continue;
               moved = true;
               // push along the easier axis, half each
               if (ox < oy) {
