@@ -244,7 +244,7 @@ export default function StorageCanvas() {
       const field = () => F;
       const layout = () => {
         const area = cards.reduce((t, s) => t + 4 * half(s).x * half(s).y, 0);
-        const room = small() ? 1.45 : 1.5;
+        const room = small() ? 1.7 : 1.8;
         const aspect = W() / H();
         const L = longSide() * 1.2;
         const w = Math.max(W() + L, Math.sqrt(area * room * aspect));
