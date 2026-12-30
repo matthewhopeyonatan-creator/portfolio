@@ -248,7 +248,7 @@ export const grocersSelects: {
   /** a big one: two to a row instead of three */
   wide?: boolean;
 }[] = [
-  // row 1: Whales (moving), Golden Hours, Up for Coffee?
+  // row 1: Whales (moving), Golden Hours, Design Meetup 2026 (moving)
   {
     title: "Whales — Virtual Gallery",
     source: "Whales × July AI",
@@ -263,10 +263,11 @@ export const grocersSelects: {
     src: "/graphics/poster-24.webp",
   },
   {
-    title: "Up for Coffee?",
-    source: "Cozy Cafe Hours",
+    title: "Design Meetup 2026",
+    source: "Design Meetup Socials",
     price: "$96.00",
-    src: "/graphics/poster-25.webp",
+    src: "/graphics/poster-26.webp",
+    video: "/graphics/select-26.mp4",
   },
   {
     title: "The Mood Room",
@@ -472,4 +473,8 @@ export const storageItems: { title: string; src: string; w: number; h: number; v
   { title: "Manhattan Bridge", src: "/storage/manhattan-bridge.webp", w: 1170, h: 1438 },
   { title: "Kamo River, Kyoto", src: "/storage/kamo-river.webp", w: 2200, h: 1466 },
   { title: "Stairwell portrait", src: "/storage/stairwell-portrait.webp", w: 1238, h: 2200 },
+  { title: "Design Meetup 2026", src: "/storage/dm-2026-title.webp", w: 1080, h: 1440, video: "/storage/dm-2026-title.mp4" },
+  { title: "Design Meetup 2026 — 3 cities, 40+ events", src: "/storage/dm-2026-cities.webp", w: 1080, h: 1440, video: "/storage/dm-2026-cities.mp4" },
+  { title: "Design Meetup 2026 — conversations this year", src: "/storage/dm-2026-conversations.webp", w: 1080, h: 1440, video: "/storage/dm-2026-conversations.mp4" },
+  { title: "Design Meetup 2026 — 10,000 creatives", src: "/storage/dm-2026-creatives.webp", w: 1080, h: 1440, video: "/storage/dm-2026-creatives.mp4" },
 ];
