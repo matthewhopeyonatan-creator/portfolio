@@ -399,15 +399,14 @@ export default function StorageCanvas() {
       // open / close a piece: one movement on the shop's in-out curve — it grows as it travels to
       // the middle (as big as the window allows under the navbar, on the side margins), the rest
       // fading back in step; closing mirrors it, a little quicker, landing where the canvas has it
-      const header = () => (document.querySelector("header") as HTMLElement | null)?.offsetHeight ?? 64;
       const room = () => (small() ? 20 : 40);
       // on phones the open piece keeps a little of the canvas showing round it
       const bigScale = (s: Card) =>
         Math.min(
           (W() * (small() ? 0.84 : 1) - room() * 2) / s.data.tw,
-          ((H() - header()) * (small() ? 0.84 : 1) - room() * 2) / s.data.th,
+          (H() * (small() ? 0.84 : 1) - room() * 2) / s.data.th,
         );
-      const middleY = () => header() + (H() - header()) / 2;
+      const middleY = () => H() / 2; // the canvas starts under the navbar
       const OPEN = reduce ? 0.3 : 0.8;
       const CLOSE = reduce ? 0.25 : 0.65;
       const close = (s: Card) => {
@@ -490,7 +489,7 @@ export default function StorageCanvas() {
 
       // the intro, straight away: deal onto a stack in the middle at full strength, then burst out
       const cx = W() / 2;
-      const cy = header() + (H() - header()) / 2;
+      const cy = H() / 2;
       const hello = welcome.current;
       if (reduce) {
         loadAll();
@@ -526,7 +525,7 @@ export default function StorageCanvas() {
         const tw = small() ? 30 : 42; // poster size, px (3:4)
         const th = (tw * 4) / 3;
         const corner = small() ? 2 : 3;
-        const radius = Math.min(small() ? 130 : 240, Math.min(W() / 2 - room(), (H() - header()) / 2 - room()) - th / 2);
+        const radius = Math.min(small() ? 130 : 240, Math.min(W() / 2 - room(), H() / 2 - room()) - th / 2);
         const posters = storageItems.filter((it) => !it.video && it.h / it.w > 1.2 && it.h / it.w < 1.6);
         for (let i = posters.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));

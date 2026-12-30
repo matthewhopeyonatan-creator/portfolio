@@ -1,8 +1,10 @@
-/* /storage: the canvas fills the window under the navbar (the navbar sits on top, as everywhere);
-   the page never scrolls — html gets .storage-locked (globals.css) */
+/* /storage: the canvas fills the window from the navbar's bottom edge down. It must not run underneath
+   the navbar: with the solid navbar over it, Chrome drew the canvas short by the navbar's height, which
+   cut every piece off in a straight line above the bottom of the window. The page never scrolls — html gets .storage-locked (globals.css) */
 .stage {
   position: fixed;
   inset: 0;
+  top: round(var(--header-h, 53px), 1px); /* on a whole pixel, so the canvas stays sharp */
   z-index: 0; /* under the light / dark sign (10) and the navbar (50) */
   overflow: hidden;
   touch-action: none;
@@ -38,7 +40,7 @@
 .welcome {
   position: absolute;
   left: 50%;
-  top: calc(var(--header-h, 53px) + (100% - var(--header-h, 53px)) / 2);
+  top: 50%;
   translate: -50% -50%;
   z-index: 1;
   margin: 0;
